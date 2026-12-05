@@ -40,6 +40,23 @@ module.exports = {
       to: { path: '^apps/demo/src/app/' },
     },
     {
+      name: 'no-cross-feature-imports',
+      severity: 'error',
+      comment: 'Features stay independent. Shared code goes to common, wiring goes to the app.',
+      from: { path: '^apps/demo/src/features/([^/]+)/' },
+      to: { path: '^apps/demo/src/features/', pathNot: '^apps/demo/src/features/$1/' },
+    },
+    {
+      name: 'features-through-index',
+      severity: 'error',
+      comment: "Outside a feature, import only its index.ts, so the feature's insides can change.",
+      from: { pathNot: '^apps/demo/src/features/' },
+      to: {
+        path: '^apps/demo/src/features/[^/]+/.+',
+        pathNot: '^apps/demo/src/features/[^/]+/index[.]ts$',
+      },
+    },
+    {
       name: 'not-to-unresolvable',
       severity: 'error',
       from: {},

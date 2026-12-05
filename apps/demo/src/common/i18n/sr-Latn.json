@@ -13,6 +13,8 @@
     "count_few": "{{count, number}} incidenta",
     "count_other": "{{count, number}} incidenata",
     "title": "Incidenti",
-    "description": "Pozivi 911 za vatrogasce i hitnu pomoć u Sijetlu."
+    "description": "Pozivi 911 za vatrogasce i hitnu pomoć u Sijetlu.",
+    "loading": "Učitavanje incidenata…",
+    "loadError": "Incidenti nisu učitani."
   }
 }

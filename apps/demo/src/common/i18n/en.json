@@ -12,6 +12,8 @@
     "count_one": "{{count, number}} incident",
     "count_other": "{{count, number}} incidents",
     "title": "Incidents",
-    "description": "Fire and medical 911 calls dispatched by the Seattle Fire Department."
+    "description": "Fire and medical 911 calls dispatched by the Seattle Fire Department.",
+    "loading": "Loading incidents…",
+    "loadError": "Could not load incidents."
   }
 }

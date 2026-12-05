@@ -1,4 +1,4 @@
-import type { Locale } from '../common/i18n';
+import type { Locale } from '../i18n';
 
 // One file per customer. A new brand needs no component changes.
 export interface Brand {

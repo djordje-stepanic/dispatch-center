@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import type { Brand } from '../brands';
+import type { Brand } from '../common/brands';
 import { useLocale } from '../common/i18n';
+import { IncidentsSummary, type IncidentsStore } from '../features/incidents';
 import styles from './app.module.css';
 import { ExternalLinkIcon } from './icons';
 import { Logo } from './logo';
@@ -8,7 +9,12 @@ import { ThemeSwitch } from './theme-switch';
 
 const dataSourceUrl = 'https://data.seattle.gov/d/kzjm-xkqj';
 
-export function App({ brand }: { brand: Brand }) {
+interface AppProps {
+  brand: Brand;
+  incidents: IncidentsStore;
+}
+
+export function App({ brand, incidents }: AppProps) {
   const { t } = useTranslation();
   const locale = useLocale();
 
@@ -45,6 +51,7 @@ export function App({ brand }: { brand: Brand }) {
         <div className={styles.pageHeader}>
           <h1 className={styles.pageTitle}>{t('incidents.title')}</h1>
           <p className={styles.pageDescription}>{t('incidents.description')}</p>
+          <IncidentsSummary store={incidents} />
         </div>
       </main>
     </>

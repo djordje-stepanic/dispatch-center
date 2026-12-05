@@ -26,3 +26,10 @@ const rules: [IncidentCategory, RegExp][] = [
 export function categorize(title: string): IncidentCategory {
   return rules.find(([, pattern]) => pattern.test(title))?.[0] ?? 'other';
 }
+
+/** What the user fills in. The server adds the id, the category comes from the title. */
+export interface IncidentDraft {
+  title: string;
+  address: string;
+  time: number;
+}

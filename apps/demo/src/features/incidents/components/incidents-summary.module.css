@@ -1,0 +1,6 @@
+.summary {
+  margin: var(--dc-space-2) 0 0;
+  font-size: var(--dc-font-size-sm);
+  color: var(--dc-color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
