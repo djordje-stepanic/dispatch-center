@@ -11,9 +11,23 @@ export interface DataGridColumn<T> {
   /** Custom content for the cell, for example a badge. Defaults to the accessor value. */
   cell?: (row: T) => ReactNode;
   hidden?: boolean;
+  /** Default true. */
+  sortable?: boolean;
+  filter?: DataGridFilter;
   /** CSS width, e.g. "12rem". The table has a fixed layout, so columns don't jump between pages. */
   width?: string;
   align?: 'start' | 'end';
+}
+
+export type DataGridFilter =
+  { type: 'text' } | { type: 'select'; options: readonly { value: string; label: string }[] };
+
+/** Same words as aria-sort, so the value goes straight to the header. */
+type SortDirection = 'ascending' | 'descending';
+
+export interface SortState {
+  columnId: string;
+  direction: SortDirection;
 }
 
 // Texts come from the app, so the library has no language of its own.
@@ -25,4 +39,9 @@ export interface DataGridLabels {
   previousPage: string;
   nextPage: string;
   lastPage: string;
+  /** Name of the filter area. */
+  filters: string;
+  /** First option of a select filter. */
+  all: string;
+  clearFilters: string;
 }

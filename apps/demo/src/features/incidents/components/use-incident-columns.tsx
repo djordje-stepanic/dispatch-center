@@ -1,7 +1,7 @@
 import { Badge, type BadgeTone, type DataGridColumn } from '@dispatch-center/ui';
 import { useTranslation } from 'react-i18next';
 import { useLocale } from '../../../common/i18n';
-import type { Incident, IncidentCategory } from '../model/incident';
+import { incidentCategories, type Incident, type IncidentCategory } from '../model/incident';
 
 const categoryTone: Record<IncidentCategory, BadgeTone> = {
   fire: 'danger',
@@ -41,6 +41,7 @@ export function useIncidentColumns(timeZone: string): DataGridColumn<Incident>[]
       id: 'type',
       label: t('incidents.columns.type'),
       accessor: (incident) => incident.title,
+      filter: { type: 'text' },
       width: '15rem',
     },
     {
@@ -52,18 +53,27 @@ export function useIncidentColumns(timeZone: string): DataGridColumn<Incident>[]
           {t(`incidents.categories.${incident.category}`)}
         </Badge>
       ),
+      filter: {
+        type: 'select',
+        options: incidentCategories.map((category) => ({
+          value: category,
+          label: t(`incidents.categories.${category}`),
+        })),
+      },
       width: '9rem',
     },
     {
       id: 'address',
       label: t('incidents.columns.address'),
       accessor: (incident) => incident.address,
+      filter: { type: 'text' },
       width: '18rem',
     },
     {
       id: 'id',
       label: t('incidents.columns.id'),
       accessor: (incident) => incident.id,
+      filter: { type: 'text' },
       width: '9rem',
     },
   ];

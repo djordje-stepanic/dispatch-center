@@ -1,5 +1,15 @@
-export type IncidentCategory =
-  'medical' | 'fire' | 'alarm' | 'traffic' | 'rescue' | 'hazard' | 'other';
+// Order of the category filter: the most common first.
+export const incidentCategories = [
+  'medical',
+  'alarm',
+  'fire',
+  'traffic',
+  'rescue',
+  'hazard',
+  'other',
+] as const;
+
+export type IncidentCategory = (typeof incidentCategories)[number];
 
 export interface Incident {
   id: string;

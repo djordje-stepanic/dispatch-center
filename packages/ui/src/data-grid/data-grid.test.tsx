@@ -17,7 +17,7 @@ const rows: Row[] = Array.from({ length: 120 }, (_, index) => ({
 }));
 
 const columns: DataGridColumn<Row>[] = [
-  { id: 'name', label: 'Name', accessor: (row) => row.name },
+  { id: 'name', label: 'Name', accessor: (row) => row.name, filter: { type: 'text' } },
   { id: 'count', label: 'Count', accessor: (row) => row.count, align: 'end' },
   { id: 'secret', label: 'Secret', accessor: (row) => row.id, hidden: true },
 ];
@@ -29,6 +29,9 @@ const labels: DataGridLabels = {
   previousPage: 'Previous page',
   nextPage: 'Next page',
   lastPage: 'Last page',
+  filters: 'Filters',
+  all: 'All',
+  clearFilters: 'Clear filters',
 };
 
 function renderGrid(props: Partial<Parameters<typeof DataGrid<Row>>[0]> = {}) {
@@ -126,5 +129,34 @@ describe('DataGrid', () => {
     renderGrid();
 
     expect(screen.getByRole('region', { name: 'Things' })).toHaveAttribute('tabindex', '0');
+  });
+
+  it('sorts by a column and says so in the header', async () => {
+    const user = userEvent.setup();
+    renderGrid();
+    const header = screen.getByRole('columnheader', { name: 'Count' });
+
+    await user.click(within(header).getByRole('button'));
+    expect(header).toHaveAttribute('aria-sort', 'ascending');
+    expect(firstCell()).toHaveTextContent('Row 1');
+
+    await user.click(within(header).getByRole('button'));
+    expect(header).toHaveAttribute('aria-sort', 'descending');
+    expect(firstCell()).toHaveTextContent('Row 120');
+  });
+
+  it('filters by a column, goes back to the first page and can clear the filter', async () => {
+    const user = userEvent.setup();
+    renderGrid();
+    await user.click(screen.getByRole('button', { name: 'Next page' }));
+
+    await user.type(screen.getByRole('searchbox', { name: 'Name' }), 'row 11');
+
+    expect(await screen.findByText('1–11 of 11')).toBeInTheDocument();
+    expect(firstCell()).toHaveTextContent('Row 11');
+
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(await screen.findByText('1–50 of 120')).toBeInTheDocument();
+    expect(screen.getByRole('searchbox', { name: 'Name' })).toHaveValue('');
   });
 });

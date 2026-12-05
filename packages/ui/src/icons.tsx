@@ -38,3 +38,18 @@ export const ChevronLastIcon = () => (
     <path d="m7 18 6-6-6-6M17 6v12" />
   </Icon>
 );
+export const ArrowUpIcon = () => (
+  <Icon>
+    <path d="M12 19V5M6 11l6-6 6 6" />
+  </Icon>
+);
+export const ArrowDownIcon = () => (
+  <Icon>
+    <path d="M12 5v14M6 13l6 6 6-6" />
+  </Icon>
+);
+export const SortIcon = () => (
+  <Icon>
+    <path d="m8 9 4-4 4 4M8 15l4 4 4-4" />
+  </Icon>
+);

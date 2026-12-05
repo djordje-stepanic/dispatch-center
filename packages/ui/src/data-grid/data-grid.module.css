@@ -17,6 +17,11 @@
   overscroll-behavior: contain;
 }
 
+.scroll[data-stale] {
+  opacity: 0.6;
+  transition: opacity var(--dc-duration-normal) var(--dc-easing);
+}
+
 .scroll:focus-visible {
   outline-offset: -2px;
 }
@@ -62,6 +67,42 @@
 
 .table td {
   height: 2.75rem;
+}
+
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dc-space-1);
+  max-width: 100%;
+  min-height: var(--dc-target-size);
+  margin: 0 calc(-1 * var(--dc-space-2));
+  padding: 0 var(--dc-space-2);
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  border-radius: var(--dc-radius-sm);
+  cursor: pointer;
+}
+
+.sortButton:hover,
+th[aria-sort] .sortButton {
+  color: var(--dc-color-text);
+}
+
+.sortButton svg {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+/* The neutral sort icon only shows on hover, so sorted columns stand out. */
+th:not([aria-sort]) .sortButton svg {
+  opacity: 0;
+}
+
+th:not([aria-sort]) .sortButton:is(:hover, :focus-visible) svg {
+  opacity: 0.6;
 }
 
 .table [data-align='end'] {
@@ -112,4 +153,40 @@
 .pageButtons {
   display: flex;
   gap: var(--dc-space-1);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--dc-space-3);
+  padding: var(--dc-space-3);
+  border-bottom: var(--dc-border-width) solid var(--dc-color-border);
+}
+
+.field {
+  display: flex;
+  flex: 1 1 10rem;
+  flex-direction: column;
+  gap: var(--dc-space-1);
+  max-width: 16rem;
+  font-size: var(--dc-font-size-xs);
+  font-weight: var(--dc-font-weight-medium);
+  color: var(--dc-color-text-muted);
+}
+
+.input {
+  min-height: var(--dc-target-size);
+  padding: 0 var(--dc-space-2);
+  font: inherit;
+  font-size: var(--dc-font-size-md);
+  font-weight: var(--dc-font-weight-regular);
+  color: var(--dc-color-text);
+  background: var(--dc-color-surface);
+  border: var(--dc-border-width) solid var(--dc-color-border-strong);
+  border-radius: var(--dc-radius-md);
+}
+
+.clear {
+  margin-left: auto;
 }

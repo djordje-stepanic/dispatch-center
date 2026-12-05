@@ -38,6 +38,9 @@
     "firstPage": "First page",
     "previousPage": "Previous page",
     "nextPage": "Next page",
-    "lastPage": "Last page"
+    "lastPage": "Last page",
+    "filters": "Filters",
+    "all": "All",
+    "clearFilters": "Clear filters"
   }
 }

@@ -3,4 +3,10 @@
 export { Badge, type BadgeProps, type BadgeTone } from './badge/badge';
 export { Button, type ButtonProps, type ButtonVariant } from './button/button';
 export { DataGrid, type DataGridProps } from './data-grid/data-grid';
-export type { CellValue, DataGridColumn, DataGridLabels } from './data-grid/types';
+export type {
+  CellValue,
+  DataGridColumn,
+  DataGridFilter,
+  DataGridLabels,
+  SortState,
+} from './data-grid/types';

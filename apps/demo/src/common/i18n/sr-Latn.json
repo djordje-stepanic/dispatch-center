@@ -39,6 +39,9 @@
     "firstPage": "Prva strana",
     "previousPage": "Prethodna strana",
     "nextPage": "Sledeća strana",
-    "lastPage": "Poslednja strana"
+    "lastPage": "Poslednja strana",
+    "filters": "Filteri",
+    "all": "Sve",
+    "clearFilters": "Obriši filtere"
   }
 }
