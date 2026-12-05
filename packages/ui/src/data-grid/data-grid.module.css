@@ -16,7 +16,8 @@
   flex: 1;
   min-height: 0;
   overflow: auto;
-  overscroll-behavior: contain;
+  /* Sideways only. On phones a vertical swipe on the rows must still scroll the page. */
+  overscroll-behavior-x: contain;
 }
 
 .scroll[data-stale] {
