@@ -38,7 +38,7 @@ describe('IncidentsSummary', () => {
     await act(() => loading);
     expect(screen.getByText('1 incident')).toBeInTheDocument();
 
-    await act(() => store.add({ title: 'Car Fire', address: '', time: 20 }));
+    await act(() => store.add({ title: 'Car Fire', category: 'fire', address: '', time: 20 }));
     expect(screen.getByText('2 incidents')).toBeInTheDocument();
   });
 

@@ -42,10 +42,11 @@ describe('mock incidents API', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it('creates an incident with a new id and a category from the title', async () => {
+  it('creates an incident with a new id', async () => {
     const incidentsApi = api();
     const created = await incidentsApi.create({
       title: 'Car Fire',
+      category: 'fire',
       address: 'Pike St',
       time: 150_000,
     });
@@ -60,18 +61,32 @@ describe('mock incidents API', () => {
     const incidentsApi = api();
     const updated = await incidentsApi.update('F1', {
       title: 'Aid Response',
+      category: 'rescue',
       address: 'Pike St',
       time: 300_000,
     });
 
-    expect(updated).toMatchObject({ id: 'F1', address: 'Pike St' });
+    // The location isn't in the form, so it stays as it was.
+    expect(updated).toEqual({
+      id: 'F1',
+      title: 'Aid Response',
+      category: 'rescue',
+      address: 'Pike St',
+      time: 300_000,
+      location: { lat: 47.59998, lon: -122.32636 },
+    });
     const { incidents } = await incidentsApi.list();
     expect(incidents.map((item) => item.id)).toEqual(['F1', 'F2']);
   });
 
   it('rejects an update of an unknown incident', async () => {
     await expect(
-      api().update('missing', { title: 'Aid Response', address: '', time: 0 }),
+      api().update('missing', {
+        title: 'Aid Response',
+        category: 'medical',
+        address: '',
+        time: 0,
+      }),
     ).rejects.toBeInstanceOf(ApiError);
   });
 

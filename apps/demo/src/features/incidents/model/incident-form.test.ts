@@ -4,19 +4,29 @@ import { validateIncidentForm } from './incident-form';
 const seattle = 'America/Los_Angeles';
 const now = Date.UTC(2026, 11, 5, 20, 0); // 12:00 in Seattle
 
-const valid = { title: ' Car Fire ', time: '2026-12-05T08:30', address: ' 306 6th Ave S ' };
+const valid = {
+  title: ' Car Fire ',
+  category: 'fire',
+  time: '2026-12-05T08:30',
+  address: ' 306 6th Ave S ',
+} as const;
 
 describe('validateIncidentForm', () => {
   it('turns valid values into a trimmed draft in UTC', () => {
     expect(validateIncidentForm(valid, seattle, now)).toEqual({
       errors: { title: undefined, time: undefined, address: undefined },
-      draft: { title: 'Car Fire', address: '306 6th Ave S', time: Date.UTC(2026, 11, 5, 16, 30) },
+      draft: {
+        title: 'Car Fire',
+        category: 'fire',
+        address: '306 6th Ave S',
+        time: Date.UTC(2026, 11, 5, 16, 30),
+      },
     });
   });
 
   it('needs a title and a time, the address is optional', () => {
     const { errors, draft } = validateIncidentForm(
-      { title: '   ', time: '', address: '' },
+      { ...valid, title: '   ', time: '', address: '' },
       seattle,
       now,
     );

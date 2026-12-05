@@ -1,13 +1,19 @@
-import { Button, Form, FormField, Input } from '@dispatch-center/ui';
+import { Button, Form, FormField, Input, Select } from '@dispatch-center/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocale } from '../../../common/i18n';
-import type { IncidentDraft } from '../model/incident';
+import {
+  categorize,
+  incidentCategories,
+  type IncidentCategory,
+  type IncidentDraft,
+} from '../model/incident';
 import {
   maxAddressLength,
   maxTitleLength,
   validateIncidentForm,
   type IncidentFormError,
+  type IncidentFormErrors,
   type IncidentFormValues,
 } from '../model/incident-form';
 import { fromZonedInput } from '../model/zoned-time';
@@ -35,13 +41,17 @@ export function IncidentForm({ initial, timeZone, onSave, onCancel }: IncidentFo
   const { t } = useTranslation();
   const locale = useLocale();
   const [values, setValues] = useState(initial);
+  // The category follows the call type until the user picks one.
+  const [categoryPicked, setCategoryPicked] = useState(
+    initial.category !== categorize(initial.title),
+  );
   // Errors show after the first save and then follow the typing. "now" is fixed at that save.
   const [checkedAt, setCheckedAt] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
 
   const errors = checkedAt === null ? {} : validateIncidentForm(values, timeZone, checkedAt).errors;
-  const messages: Record<keyof IncidentFormValues, Messages> = {
+  const messages: Record<keyof IncidentFormErrors, Messages> = {
     title: {
       required: t('incidentForm.errors.titleRequired'),
       tooLong: t('incidentForm.errors.tooLong', { max: maxTitleLength }),
@@ -53,7 +63,7 @@ export function IncidentForm({ initial, timeZone, onSave, onCancel }: IncidentFo
     },
     address: { tooLong: t('incidentForm.errors.tooLong', { max: maxAddressLength }) },
   };
-  const errorFor = (field: keyof IncidentFormValues) => {
+  const errorFor = (field: keyof IncidentFormErrors) => {
     const error = errors[field];
     return error && messages[field][error];
   };
@@ -61,8 +71,17 @@ export function IncidentForm({ initial, timeZone, onSave, onCancel }: IncidentFo
   const zoneTime = fromZonedInput(values.time, timeZone) ?? fromZonedInput(initial.time, timeZone);
   const zone = zoneName(timeZone, locale, zoneTime ?? 0);
 
-  function change(field: keyof IncidentFormValues, value: string) {
+  function change(field: 'time' | 'address', value: string) {
     setValues({ ...values, [field]: value });
+  }
+
+  function changeTitle(title: string) {
+    setValues({ ...values, title, category: categoryPicked ? values.category : categorize(title) });
+  }
+
+  function changeCategory(category: IncidentCategory) {
+    setCategoryPicked(true);
+    setValues({ ...values, category });
   }
 
   async function save(draft: IncidentDraft) {
@@ -98,10 +117,29 @@ export function IncidentForm({ initial, timeZone, onSave, onCancel }: IncidentFo
           <Input
             {...control}
             value={values.title}
-            onChange={(event) => change('title', event.target.value)}
+            onChange={(event) => {
+              changeTitle(event.target.value);
+            }}
             autoComplete="off"
             enterKeyHint="next"
           />
+        )}
+      </FormField>
+      <FormField label={t('incidentForm.category')} hint={t('incidentForm.categoryHint')}>
+        {(control) => (
+          <Select
+            {...control}
+            value={values.category}
+            onChange={(event) => {
+              changeCategory(event.target.value as IncidentCategory);
+            }}
+          >
+            {incidentCategories.map((category) => (
+              <option key={category} value={category}>
+                {t(`incidents.categories.${category}`)}
+              </option>
+            ))}
+          </Select>
         )}
       </FormField>
       <FormField

@@ -1,9 +1,10 @@
-import type { IncidentDraft } from './incident';
+import type { IncidentCategory, IncidentDraft } from './incident';
 import { fromZonedInput } from './zoned-time';
 
 /** What the inputs hold. Text only, so the inputs stay controlled while the user types. */
 export interface IncidentFormValues {
   title: string;
+  category: IncidentCategory;
   /** "YYYY-MM-DDTHH:mm" in the dispatch center's time zone. */
   time: string;
   address: string;
@@ -11,9 +12,10 @@ export interface IncidentFormValues {
 
 export type IncidentFormError = 'required' | 'tooLong' | 'invalid' | 'future';
 
-export type IncidentFormErrors = Partial<
-  Record<keyof IncidentFormValues, IncidentFormError | undefined>
->;
+// The category comes from a list, so it can't be wrong.
+type CheckedField = Exclude<keyof IncidentFormValues, 'category'>;
+
+export type IncidentFormErrors = Partial<Record<CheckedField, IncidentFormError | undefined>>;
 
 export const maxTitleLength = 80;
 export const maxAddressLength = 120;
@@ -43,5 +45,8 @@ export function validateIncidentForm(
   };
 
   const valid = !Object.values(errors).some(Boolean);
-  return { errors, draft: valid && time !== null ? { title, address, time } : null };
+  return {
+    errors,
+    draft: valid && time !== null ? { title, category: values.category, address, time } : null,
+  };
 }

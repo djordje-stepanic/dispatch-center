@@ -178,6 +178,10 @@ th:not([aria-sort]) .sortButton:is(:hover, :focus-visible) svg {
   opacity: 0.6;
 }
 
+.table [data-align='center'] {
+  text-align: center;
+}
+
 .table [data-align='end'] {
   text-align: end;
 }
@@ -247,6 +251,10 @@ th:not([aria-sort]) .sortButton:is(:hover, :focus-visible) svg {
     0 0 / 300% 100%;
   border-radius: var(--dc-radius-full);
   animation: dc-shimmer 1.6s linear infinite;
+}
+
+[data-align='center'] > .skeleton {
+  margin-inline: auto;
 }
 
 [data-align='end'] > .skeleton {

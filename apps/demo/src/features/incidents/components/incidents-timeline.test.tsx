@@ -101,7 +101,14 @@ describe('IncidentsTimeline', () => {
   it('shows a new incident in its day right after it is saved', async () => {
     const store = await renderLoadedTimeline();
 
-    await act(() => store.add({ title: 'Rescue Elevator', address: '306 6th Ave S', time: now }));
+    await act(() =>
+      store.add({
+        title: 'Rescue Elevator',
+        category: 'rescue',
+        address: '306 6th Ave S',
+        time: now,
+      }),
+    );
 
     expect(screen.getByText('Rescue Elevator')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 3, name: 'Today 2 events' })).toBeInTheDocument();

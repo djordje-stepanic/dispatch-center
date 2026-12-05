@@ -7,7 +7,7 @@ function incident(id: string, time: number): Incident {
   return { id, title: 'Aid Response', category: 'medical', address: '', time, location: null };
 }
 
-const draft: IncidentDraft = { title: 'Car Fire', address: 'Pike St', time: 25 };
+const draft: IncidentDraft = { title: 'Car Fire', category: 'fire', address: 'Pike St', time: 25 };
 
 function fakeApi(overrides: Partial<IncidentsApi> = {}): IncidentsApi {
   return {

@@ -22,7 +22,8 @@ export interface DataGridColumn<T> {
    * When the columns are wider than the screen, the table scrolls sideways.
    */
   width?: string;
-  align?: 'start' | 'end';
+  /** Center fits a column of icons, end fits numbers. */
+  align?: 'start' | 'center' | 'end';
   /** Stays in view while the table scrolls sideways, like a frozen column in a spreadsheet.
    *  "start" works for the first visible column, "end" for the last. */
   pinned?: 'start' | 'end';

@@ -53,6 +53,24 @@ describe('SidePanel', () => {
     });
   });
 
+  it('puts the page back where it was when it closes', async () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const { rerender } = renderPanel(true);
+    // Safari on iOS scrolls the page to the field when the keyboard opens.
+    vi.spyOn(window, 'scrollY', 'get').mockReturnValue(602);
+
+    rerender(
+      <SidePanel open={false} onClose={vi.fn()} title="New incident" closeLabel="Close">
+        <input />
+      </SidePanel>,
+    );
+
+    await waitFor(() => {
+      expect(scrollTo).toHaveBeenCalledWith({ left: 0, top: 0, behavior: 'instant' });
+    });
+    vi.restoreAllMocks();
+  });
+
   describe('with an on-screen keyboard', () => {
     afterEach(() => {
       vi.unstubAllGlobals();

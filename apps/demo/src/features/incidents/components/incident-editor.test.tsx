@@ -50,7 +50,7 @@ async function setupTable(update: IncidentsApi['update']) {
 }
 
 const saved = (draft: Parameters<IncidentsApi['create']>[0]): Promise<Incident> =>
-  Promise.resolve({ ...draft, id: 'NEW-1', category: 'fire', location: null });
+  Promise.resolve({ ...draft, id: 'NEW-1', location: null });
 
 describe('IncidentEditor', () => {
   beforeAll(async () => {
@@ -98,6 +98,7 @@ describe('IncidentEditor', () => {
     await userEvent.click(screen.getByRole('button', { name: 'New incident' }));
 
     await userEvent.type(screen.getByRole('textbox', { name: 'Call type' }), 'Car Fire');
+    expect(screen.getByRole('combobox', { name: 'Category' })).toHaveDisplayValue('Fire');
     await userEvent.type(
       screen.getByRole('textbox', { name: 'Address (optional)' }),
       ' 306 6th Ave S ',
@@ -106,12 +107,35 @@ describe('IncidentEditor', () => {
 
     expect(await screen.findByRole('status')).toHaveTextContent('Incident added: Car Fire');
     expect(create).toHaveBeenCalledWith(
-      expect.objectContaining({ title: 'Car Fire', address: '306 6th Ave S' }),
+      expect.objectContaining({ title: 'Car Fire', category: 'fire', address: '306 6th Ave S' }),
     );
     expect(store.incidents).toHaveLength(1);
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
+  });
+
+  it('fills in the category from the call type until the user picks one', async () => {
+    const create = vi.fn(saved);
+    const store = setup(create);
+    await act(() => store.load());
+    await userEvent.click(screen.getByRole('button', { name: 'New incident' }));
+    const title = screen.getByRole('textbox', { name: 'Call type' });
+    const category = screen.getByRole('combobox', { name: 'Category' });
+    expect(category).toHaveAccessibleDescription(
+      'Filled in from the call type. You can change it.',
+    );
+
+    await userEvent.type(title, 'Aid Response');
+    expect(category).toHaveDisplayValue('Medical');
+
+    await userEvent.selectOptions(category, 'Rescue');
+    await userEvent.type(title, ' Yellow');
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Aid Response Yellow', category: 'rescue' }),
+    );
   });
 
   it('keeps the form open with the values when saving fails', async () => {
@@ -143,7 +167,7 @@ describe('IncidentEditor', () => {
 
   it('edits an incident from its row, starting from the saved values', async () => {
     const update = vi.fn((id: string, draft: Parameters<IncidentsApi['update']>[1]) =>
-      Promise.resolve({ ...draft, id, category: 'fire' as const, location: null }),
+      Promise.resolve({ ...draft, id, location: null }),
     );
     const store = await setupTable(update);
 
@@ -152,6 +176,7 @@ describe('IncidentEditor', () => {
     const dialog = screen.getByRole('dialog', { name: 'Edit incident' });
     const title = within(dialog).getByRole('textbox', { name: 'Call type' });
     expect(title).toHaveValue('Car Fire');
+    expect(within(dialog).getByRole('combobox', { name: 'Category' })).toHaveDisplayValue('Fire');
     expect(within(dialog).getByLabelText('Time')).toHaveValue('2026-12-05T08:30');
     expect(within(dialog).getByRole('textbox', { name: 'Address (optional)' })).toHaveValue(
       '306 6th Ave S',
@@ -164,6 +189,7 @@ describe('IncidentEditor', () => {
     expect(await screen.findByRole('status')).toHaveTextContent('Incident updated: Brush Fire');
     expect(update).toHaveBeenCalledWith('F260001', {
       title: 'Brush Fire',
+      category: 'fire',
       time: carFire.time,
       address: '306 6th Ave S',
     });

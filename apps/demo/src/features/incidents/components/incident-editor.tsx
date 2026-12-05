@@ -2,7 +2,7 @@ import { Button, SidePanel } from '@dispatch-center/ui';
 import { observer } from 'mobx-react-lite';
 import { createContext, use, useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { Incident, IncidentDraft } from '../model/incident';
+import { categorize, type Incident, type IncidentDraft } from '../model/incident';
 import type { IncidentFormValues } from '../model/incident-form';
 import { toZonedInput } from '../model/zoned-time';
 import type { IncidentsStore } from '../store/incidents-store';
@@ -68,11 +68,17 @@ export const IncidentEditor = observer(function IncidentEditor({
 
   const editor: Editor = {
     create: () => {
-      openForm(null, { title: '', time: toZonedInput(Date.now(), store.timeZone), address: '' });
+      openForm(null, {
+        title: '',
+        category: categorize(''),
+        time: toZonedInput(Date.now(), store.timeZone),
+        address: '',
+      });
     },
     edit: (incident) => {
       openForm(incident.id, {
         title: incident.title,
+        category: incident.category,
         time: toZonedInput(incident.time, store.timeZone),
         address: incident.address,
       });

@@ -38,9 +38,10 @@ export function categorize(title: string): IncidentCategory {
   return rules.find(([, pattern]) => pattern.test(title))?.[0] ?? 'other';
 }
 
-/** What the user fills in. The server adds the id, the category comes from the title. */
+/** What the user fills in. The server adds the id. */
 export interface IncidentDraft {
   title: string;
+  category: IncidentCategory;
   address: string;
   time: number;
 }

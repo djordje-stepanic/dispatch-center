@@ -32,14 +32,14 @@ export function useIncidentColumns(
         </time>
       ),
       // Safari writes "Dec 5, 2026 at 7:52 AM", a bit longer than Chrome.
-      width: '12.5rem',
+      width: '11.5rem',
     },
     {
       id: 'type',
       label: t('incidents.columns.type'),
       accessor: (incident) => incident.title,
       filter: { type: 'text' },
-      width: '15rem',
+      width: '13.5rem',
     },
     {
       id: 'category',
@@ -57,21 +57,21 @@ export function useIncidentColumns(
           label: t(`incidents.categories.${category}`),
         })),
       },
-      width: '9rem',
+      width: '7rem',
     },
     {
       id: 'address',
       label: t('incidents.columns.address'),
       accessor: (incident) => incident.address,
       filter: { type: 'text' },
-      width: '18rem',
+      width: '15rem',
     },
     {
       id: 'id',
       label: t('incidents.columns.id'),
       accessor: (incident) => incident.id,
       filter: { type: 'text' },
-      width: '9rem',
+      width: '7.5rem',
     },
     {
       id: 'actions',
@@ -93,7 +93,7 @@ export function useIncidentColumns(
       sortable: false,
       // Always at hand at the end of the row, like the time at the start.
       pinned: 'end',
-      align: 'end',
+      align: 'center',
       width: '3.5rem',
     },
   ];

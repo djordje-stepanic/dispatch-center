@@ -206,13 +206,45 @@ test('edits an incident from its row', async ({ page }) => {
   const callType = panel.getByRole('textbox', { name: 'Call type' });
   await expect(callType).not.toHaveValue('');
   await callType.fill('Brush Fire');
+  const category = panel.getByRole('combobox', { name: 'Category' });
+  await expect(category).toHaveValue('fire');
+  await category.selectOption('Hazard');
   await panel.getByRole('button', { name: 'Save' }).click();
 
   await expect(page.getByRole('status')).toHaveText('Incident updated: Brush Fire');
   await expect(panel).toBeHidden();
   // Same time, so the row stays where it was, and nothing was added.
   await expect(firstRow).toContainText('Brush Fire');
+  await expect(firstRow).toContainText('Hazard');
   await expect(page.getByText(firstPage)).toBeVisible();
+});
+
+test('centers the edit button in its column', async ({ page }) => {
+  await page.goto('/');
+  const cell = table(page).getByRole('row').nth(1).getByRole('cell').last();
+  const button = cell.getByRole('button');
+  await expect(button).toBeVisible();
+
+  const [cellBox, buttonBox] = await Promise.all([cell.boundingBox(), button.boundingBox()]);
+  const middle = (box: { x: number; width: number } | null) => (box ? box.x + box.width / 2 : 0);
+  expect(Math.abs(middle(buttonBox) - middle(cellBox))).toBeLessThan(1);
+});
+
+test('puts the page back where it was after the side panel closes', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.getByText(firstPage)).toBeVisible();
+
+  await page.getByRole('button', { name: 'New incident' }).click();
+  const panel = page.getByRole('dialog', { name: 'New incident' });
+  // What Safari on iOS does when the keyboard opens for the first field.
+  await page.evaluate(() => {
+    window.scrollTo(0, 600);
+  });
+  await panel.getByRole('button', { name: 'Cancel' }).click();
+
+  await expect(panel).toBeHidden();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
 
 test('adds an incident from the side panel', async ({ page }) => {
@@ -234,6 +266,7 @@ test('adds an incident from the side panel', async ({ page }) => {
   await expect(callType).toBeFocused();
 
   await callType.fill('Car Fire');
+  await expect(panel.getByRole('combobox', { name: 'Category' })).toHaveValue('fire');
   await panel.getByRole('button', { name: 'Save' }).click();
 
   await expect(page.getByRole('status')).toHaveText('Incident added: Car Fire');

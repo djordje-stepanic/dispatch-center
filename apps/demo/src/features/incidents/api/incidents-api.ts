@@ -1,4 +1,4 @@
-import { categorize, type Incident, type IncidentDraft } from '../model/incident';
+import type { Incident, IncidentDraft } from '../model/incident';
 import { insertByTime, replaceById } from '../model/incident-list';
 import { decodeSnapshot } from './snapshot';
 
@@ -51,10 +51,6 @@ export function createMockIncidentsApi({ snapshotUrl, latency = 400 }: MockOptio
     return server;
   }
 
-  function toIncident(id: string, draft: IncidentDraft): Incident {
-    return { ...draft, id, category: categorize(draft.title), location: null };
-  }
-
   return {
     async list() {
       const [{ incidents, timeZone }] = await Promise.all([data(), wait(latency)]);
@@ -64,17 +60,19 @@ export function createMockIncidentsApi({ snapshotUrl, latency = 400 }: MockOptio
     async create(draft) {
       const [current] = await Promise.all([data(), wait(latency)]);
       created += 1;
-      const incident = toIncident(`NEW-${String(created)}`, draft);
+      const incident: Incident = { ...draft, id: `NEW-${String(created)}`, location: null };
       current.incidents = insertByTime(current.incidents, incident);
       return incident;
     },
 
     async update(id, draft) {
       const [current] = await Promise.all([data(), wait(latency)]);
-      if (!current.incidents.some((item) => item.id === id)) {
+      const saved = current.incidents.find((item) => item.id === id);
+      if (!saved) {
         throw new ApiError(`Incident ${id} not found`);
       }
-      const incident = toIncident(id, draft);
+      // Fields the form doesn't show, like the location, stay as they were.
+      const incident = { ...saved, ...draft };
       current.incidents = replaceById(current.incidents, incident);
       return incident;
     },

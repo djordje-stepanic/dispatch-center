@@ -19,6 +19,8 @@ export function SidePanel({ open, onClose, title, closeLabel, children }: SidePa
   const dialogRef = useRef<HTMLDialogElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
+  // Where the page was when the panel opened.
+  const pageScrollRef = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
     onCloseRef.current = onClose;
@@ -43,6 +45,12 @@ export function SidePanel({ open, onClose, title, closeLabel, children }: SidePa
     // The browser can still close the dialog on its own, e.g. a second Escape in Chrome.
     function closed() {
       onCloseRef.current();
+      // Safari on iOS scrolls the page behind the panel to the focused field when the keyboard
+      // opens. Put the page back, so the user sees the same rows as before.
+      const { x, y } = pageScrollRef.current;
+      if (window.scrollX !== x || window.scrollY !== y) {
+        window.scrollTo({ left: x, top: y, behavior: 'instant' });
+      }
     }
     dialog.addEventListener('cancel', cancel);
     dialog.addEventListener('click', clickOutside);
@@ -62,6 +70,7 @@ export function SidePanel({ open, onClose, title, closeLabel, children }: SidePa
     if (open) {
       delete dialog.dataset.closing;
       if (!dialog.open) {
+        pageScrollRef.current = { x: window.scrollX, y: window.scrollY };
         dialog.showModal();
         // Start in the content, e.g. the first form field, not on the close button.
         bodyRef.current?.querySelector<HTMLElement>('input, select, textarea')?.focus();
