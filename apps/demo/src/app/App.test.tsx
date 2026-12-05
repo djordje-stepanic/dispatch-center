@@ -31,12 +31,12 @@ describe('App', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Incidenti' })).toBeInTheDocument();
   });
 
-  it('links to the data source', () => {
+  it('opens the data source in a new tab and says so', () => {
     render(<App brand={defaultBrand} />);
+    const link = screen.getByRole('link', { name: 'Seattle Open Data (opens in a new tab)' });
 
-    expect(screen.getByRole('link', { name: 'Seattle Open Data' })).toHaveAttribute(
-      'href',
-      'https://data.seattle.gov/d/kzjm-xkqj',
-    );
+    expect(link).toHaveAttribute('href', 'https://data.seattle.gov/d/kzjm-xkqj');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
   });
 });

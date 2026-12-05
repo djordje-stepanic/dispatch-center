@@ -5,7 +5,8 @@
     "theme": {
       "useDark": "Switch to dark theme",
       "useLight": "Switch to light theme"
-    }
+    },
+    "opensInNewTab": "(opens in a new tab)"
   },
   "incidents": {
     "count_one": "{{count, number}} incident",

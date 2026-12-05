@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import type { Brand } from '../brands';
 import { useLocale } from '../common/i18n';
 import styles from './app.module.css';
+import { ExternalLinkIcon } from './icons';
 import { Logo } from './logo';
 import { ThemeSwitch } from './theme-switch';
 
@@ -25,8 +26,16 @@ export function App({ brand }: { brand: Brand }) {
           <span className={styles.tagline}>{brand.tagline[locale]}</span>
         </div>
         <div className={styles.actions}>
-          <a className={styles.source} href={dataSourceUrl}>
+          {/* New tab, so the app and its state stay where they are. */}
+          <a
+            className={styles.source}
+            href={dataSourceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${t('app.dataSource')} ${t('app.opensInNewTab')}`}
+          >
             {t('app.dataSource')}
+            <ExternalLinkIcon />
           </a>
           <ThemeSwitch />
         </div>

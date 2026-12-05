@@ -5,7 +5,8 @@
     "theme": {
       "useDark": "Prebaci na tamnu temu",
       "useLight": "Prebaci na svetlu temu"
-    }
+    },
+    "opensInNewTab": "(otvara se u novom tabu)"
   },
   "incidents": {
     "count_one": "{{count, number}} incident",
