@@ -28,6 +28,8 @@ export function useIncidentColumns(timeZone: string): DataGridColumn<Incident>[]
     {
       id: 'time',
       label: t('incidents.columns.time'),
+      // On a phone the rest of the row scrolls sideways; the time says which call it is.
+      pinned: true,
       accessor: (incident) => incident.time,
       cell: (incident) => (
         <time dateTime={new Date(incident.time).toISOString()}>

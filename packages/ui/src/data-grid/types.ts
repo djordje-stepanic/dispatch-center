@@ -21,6 +21,9 @@ export interface DataGridColumn<T> {
    */
   width?: string;
   align?: 'start' | 'end';
+  /** Stays in view while the table scrolls sideways, like a frozen column in a spreadsheet.
+   *  Works for the first visible column. */
+  pinned?: boolean;
 }
 
 export type DataGridFilter =

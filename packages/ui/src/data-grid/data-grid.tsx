@@ -1,6 +1,6 @@
 import { useDeferredValue, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Button } from '../button/button';
-import { ColGroup, HeaderRow } from './header-row';
+import { ColGroup, HeaderRow, isPinned } from './header-row';
 import { Toolbar } from './toolbar';
 import { paginate } from './paginate';
 import { Pagination } from './pagination';
@@ -32,6 +32,12 @@ const defaultPageSizes = [25, 50, 100];
 const skeletonWidths = ['72%', '48%', '86%', '60%', '78%', '54%', '66%'];
 const skeletonRows = Array.from({ length: 12 }, (_, index) => index);
 
+/** Is the table scrolled away from its start, and is there more of it at the end? */
+function sideways(region: HTMLElement) {
+  const left = Math.abs(region.scrollLeft);
+  return { fromStart: left > 0, moreAtEnd: left < region.scrollWidth - region.clientWidth - 1 };
+}
+
 export function DataGrid<T>({
   rows,
   columns,
@@ -60,6 +66,10 @@ export function DataGrid<T>({
   const stickyInnerRef = useRef<HTMLDivElement>(null);
   const [stuck, setStuck] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const tableRef = useRef<HTMLTableElement>(null);
+  // For the shadows that show the table goes on to the side.
+  const [scrolledFromStart, setScrolledFromStart] = useState(false);
+  const [moreAtEnd, setMoreAtEnd] = useState(false);
   // Set when the user pages or sorts, so the first of the new rows is brought into view.
   const revealRef = useRef(false);
 
@@ -80,6 +90,25 @@ export function DataGrid<T>({
       { rootMargin: `-${top}px 0px 0px 0px`, threshold: [0, 1] },
     );
     observer.observe(thead);
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+
+  // The table width changes with the screen and with hidden columns, not only on scroll.
+  useEffect(() => {
+    const region = scrollRef.current;
+    const table = tableRef.current;
+    if (!region || !table) {
+      return;
+    }
+    const observer = new ResizeObserver(() => {
+      const edges = sideways(region);
+      setScrolledFromStart(edges.fromStart);
+      setMoreAtEnd(edges.moreAtEnd);
+    });
+    observer.observe(region);
+    observer.observe(table);
     return () => {
       observer.disconnect();
     };
@@ -171,7 +200,11 @@ export function DataGrid<T>({
   }
 
   return (
-    <div className={[styles.grid, className].filter(Boolean).join(' ')}>
+    <div
+      className={[styles.grid, className].filter(Boolean).join(' ')}
+      data-scrolled={scrolledFromStart || undefined}
+      data-more={moreAtEnd || undefined}
+    >
       <Toolbar
         columns={columns}
         hidden={hidden}
@@ -199,89 +232,106 @@ export function DataGrid<T>({
           </table>
         </div>
       </div>
-      {/* Focusable, so keyboard users can scroll a table wider than the screen. */}
-      <div
-        ref={scrollRef}
-        className={styles.scroll}
-        role="region"
-        aria-labelledby={captionId}
-        tabIndex={0}
-        // Dim the old rows while new filter results are on the way.
-        data-stale={filters !== deferredFilters || undefined}
-        // The header copy follows when the table scrolls sideways.
-        onScroll={(event) => {
-          if (stickyInnerRef.current) {
-            stickyInnerRef.current.scrollLeft = event.currentTarget.scrollLeft;
-          }
-        }}
-      >
-        <table className={styles.table} aria-busy={status === 'loading' || undefined}>
-          <caption id={captionId} className={styles.caption}>
-            {label}
-          </caption>
-          <ColGroup columns={visibleColumns} />
-          <thead ref={theadRef}>
-            <HeaderRow columns={visibleColumns} sort={sort} onSort={toggleSort} />
-          </thead>
-          {/* The key starts the fade-in again only when the view changes, not on every page. */}
-          <tbody
-            key={view}
-            className={styles.body}
-            data-view={view}
-            aria-hidden={view === 'loading' || undefined}
+      <div className={styles.scrollFrame}>
+        {/* Focusable, so keyboard users can scroll a table wider than the screen. */}
+        <div
+          ref={scrollRef}
+          className={styles.scroll}
+          role="region"
+          aria-labelledby={captionId}
+          tabIndex={0}
+          // Dim the old rows while new filter results are on the way.
+          data-stale={filters !== deferredFilters || undefined}
+          // The header copy follows when the table scrolls sideways.
+          onScroll={(event) => {
+            if (stickyInnerRef.current) {
+              stickyInnerRef.current.scrollLeft = event.currentTarget.scrollLeft;
+            }
+            const edges = sideways(event.currentTarget);
+            setScrolledFromStart(edges.fromStart);
+            setMoreAtEnd(edges.moreAtEnd);
+          }}
+        >
+          <table
+            ref={tableRef}
+            className={styles.table}
+            aria-busy={status === 'loading' || undefined}
           >
-            {view === 'rows' &&
-              // Keyed by position on the page, so paging and sorting only change the text in
-              // the rows (like row recycling in AG Grid). With a key per incident React removes
-              // all rows first, the page gets short for a moment and Safari jumps to the top.
-              pageRows.map((row, rowIndex) => (
-                <tr key={rowIndex}>
-                  {visibleColumns.map((column) => (
-                    <td key={column.id} data-align={column.align}>
-                      {column.cell ? column.cell(row) : column.accessor(row)}
-                    </td>
-                  ))}
+            <caption id={captionId} className={styles.caption}>
+              {label}
+            </caption>
+            <ColGroup columns={visibleColumns} />
+            <thead ref={theadRef}>
+              <HeaderRow columns={visibleColumns} sort={sort} onSort={toggleSort} />
+            </thead>
+            {/* The key starts the fade-in again only when the view changes, not on every page. */}
+            <tbody
+              key={view}
+              className={styles.body}
+              data-view={view}
+              aria-hidden={view === 'loading' || undefined}
+            >
+              {view === 'rows' &&
+                // Keyed by position on the page, so paging and sorting only change the text in
+                // the rows (like row recycling in AG Grid). With a key per incident React removes
+                // all rows first, the page gets short for a moment and Safari jumps to the top.
+                pageRows.map((row, rowIndex) => (
+                  <tr key={rowIndex}>
+                    {visibleColumns.map((column, columnIndex) => (
+                      <td
+                        key={column.id}
+                        data-align={column.align}
+                        data-pinned={isPinned(visibleColumns, columnIndex)}
+                      >
+                        {column.cell ? column.cell(row) : column.accessor(row)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              {view === 'loading' &&
+                skeletonRows.map((rowIndex) => (
+                  <tr key={rowIndex}>
+                    {visibleColumns.map((column, columnIndex) => (
+                      <td
+                        key={column.id}
+                        data-align={column.align}
+                        data-pinned={isPinned(visibleColumns, columnIndex)}
+                      >
+                        <span
+                          className={styles.skeleton}
+                          style={{
+                            width:
+                              skeletonWidths[(rowIndex + columnIndex * 3) % skeletonWidths.length],
+                          }}
+                        />
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              {(view === 'empty' || view === 'error') && (
+                <tr className={styles.message}>
+                  <td colSpan={visibleColumns.length}>
+                    <div className={styles.messageContent}>
+                      {view === 'error' ? (
+                        <>
+                          <p role="alert">{labels.loadError}</p>
+                          {onRetry && <Button onClick={onRetry}>{labels.retry}</Button>}
+                        </>
+                      ) : (
+                        <>
+                          <p>{hasFilters ? labels.noResults : labels.noRows}</p>
+                          {hasFilters && (
+                            <Button onClick={clearFilters}>{labels.clearFilters}</Button>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  </td>
                 </tr>
-              ))}
-            {view === 'loading' &&
-              skeletonRows.map((rowIndex) => (
-                <tr key={rowIndex}>
-                  {visibleColumns.map((column, columnIndex) => (
-                    <td key={column.id} data-align={column.align}>
-                      <span
-                        className={styles.skeleton}
-                        style={{
-                          width:
-                            skeletonWidths[(rowIndex + columnIndex * 3) % skeletonWidths.length],
-                        }}
-                      />
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            {(view === 'empty' || view === 'error') && (
-              <tr className={styles.message}>
-                <td colSpan={visibleColumns.length}>
-                  <div className={styles.messageContent}>
-                    {view === 'error' ? (
-                      <>
-                        <p role="alert">{labels.loadError}</p>
-                        {onRetry && <Button onClick={onRetry}>{labels.retry}</Button>}
-                      </>
-                    ) : (
-                      <>
-                        <p>{hasFilters ? labels.noResults : labels.noRows}</p>
-                        {hasFilters && (
-                          <Button onClick={clearFilters}>{labels.clearFilters}</Button>
-                        )}
-                      </>
-                    )}
-                  </div>
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
       <Pagination
         pageWindow={pageWindow}

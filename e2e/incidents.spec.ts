@@ -96,23 +96,47 @@ test('keeps the column headers under the top bar while the page scrolls', async 
   await expect(page.getByText(firstPage)).toBeVisible();
 
   // Which column header is right under the top bar, near the left edge of the table.
-  const headerUnderBar = () =>
-    page.evaluate(() => {
+  const headerUnderBar = (x = 40) =>
+    page.evaluate((left) => {
       const bar = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
-      return document.elementFromPoint(40, bar + 12)?.closest('th')?.textContent ?? null;
-    });
+      return document.elementFromPoint(left, bar + 12)?.closest('th')?.textContent ?? null;
+    }, x);
 
   await page.evaluate(() => window.scrollTo(0, 1200));
   await expect.poll(headerUnderBar).toBe('Time');
 
-  // It follows the table when it scrolls sideways.
+  // Time stays in place when the table scrolls sideways, the other headers follow the rows.
   await page
     .getByRole('region', { name: 'Incidents' })
-    .evaluate((region) => region.scrollTo({ left: 220 }));
-  await expect.poll(headerUnderBar).toBe('Type');
+    .evaluate((region) => region.scrollTo({ left: 400 }));
+  await expect.poll(headerUnderBar).toBe('Time');
+  await expect.poll(() => headerUnderBar(240)).toBe('Address');
 
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect.poll(headerUnderBar).toBeNull();
+});
+
+test('keeps the time in view when the table scrolls sideways', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'On larger screens every column fits');
+  await page.goto('/');
+  await expect(page.getByText(firstPage)).toBeVisible();
+  const region = page.getByRole('region', { name: 'Incidents' });
+  const firstRow = table(page).getByRole('row').nth(1);
+  const box = await firstRow.boundingBox();
+  const cellAt = (x: number) =>
+    page.evaluate(
+      ({ left, top }) => {
+        const cell = document.elementFromPoint(left, top)?.closest('td');
+        return cell ? cell.cellIndex : null;
+      },
+      { left: x, top: (box?.y ?? 0) + (box?.height ?? 0) / 2 },
+    );
+
+  await region.evaluate((element) => element.scrollTo({ left: 400 }));
+
+  // The left edge still shows the time, the rest of the row has moved under it.
+  await expect.poll(() => cellAt(40)).toBe(0);
+  await expect.poll(() => cellAt(240)).toBe(3);
 });
 
 // Where the first row is, measured from the bottom of the top bar. Negative means under it.

@@ -15,6 +15,13 @@ globalThis.IntersectionObserver = class {
   readonly thresholds = [];
 } as unknown as typeof IntersectionObserver;
 
+// jsdom doesn't measure layout, so nothing ever resizes.
+globalThis.ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+
 // jsdom has no modal dialog or Web Animations yet. Just enough for the tests: open, close
 // and the close event. Focus trapping and the backdrop are the browser's job.
 HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {

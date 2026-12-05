@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { DataGrid } from './data-grid';
@@ -275,6 +275,41 @@ describe('DataGrid', () => {
   // The copy comes before the table in the page, so its thead is the first one.
   const headerCopy = (container: HTMLElement) =>
     container.querySelector<HTMLElement>('thead') ?? document.body;
+
+  it('keeps a pinned first column in place', () => {
+    renderGrid({
+      columns: columns.map((column, index) => (index === 0 ? { ...column, pinned: true } : column)),
+    });
+    const table = screen.getByRole('table');
+
+    expect(within(table).getByRole('columnheader', { name: 'Name' })).toHaveAttribute(
+      'data-pinned',
+    );
+    expect(firstCell()).toHaveAttribute('data-pinned');
+    expect(within(table).getByRole('columnheader', { name: 'Count' })).not.toHaveAttribute(
+      'data-pinned',
+    );
+  });
+
+  it('marks when the table is scrolled sideways and when there is more to the side', () => {
+    const { container } = renderGrid();
+    const grid = container.firstElementChild;
+    const region = screen.getByRole('region', { name: 'Things' });
+    Object.defineProperties(region, {
+      scrollWidth: { value: 1000 },
+      clientWidth: { value: 400 },
+    });
+
+    region.scrollLeft = 0;
+    fireEvent.scroll(region);
+    expect(grid).toHaveAttribute('data-more');
+    expect(grid).not.toHaveAttribute('data-scrolled');
+
+    region.scrollLeft = 600;
+    fireEvent.scroll(region);
+    expect(grid).toHaveAttribute('data-scrolled');
+    expect(grid).not.toHaveAttribute('data-more');
+  });
 
   it('keeps the sticky header copy away from keyboard and screen reader users', () => {
     const { container } = renderGrid();

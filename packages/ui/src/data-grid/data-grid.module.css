@@ -11,6 +11,8 @@
   border: var(--dc-border-width) solid var(--dc-color-border);
   border-radius: var(--dc-radius-lg);
   box-shadow: var(--dc-shadow-sm);
+  --dc-grid-header-height: 2.75rem;
+  --dc-grid-edge-shadow: light-dark(rgb(16 24 40 / 0.1), rgb(0 0 0 / 0.5));
 }
 
 /* Zero height, so it takes no space. When stuck, its content covers the rows under the bar.
@@ -31,6 +33,34 @@
 .stickyHeadInner {
   overflow: hidden;
   box-shadow: var(--dc-shadow-sm);
+}
+
+/* The frame doesn't scroll, so its shadow stays at the end edge while the table goes on to
+   the side (like Ant Design). It also covers the header copy, which sits above the rows. */
+.scrollFrame {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.scrollFrame::after {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  width: 1.5rem;
+  pointer-events: none;
+  content: '';
+  background: linear-gradient(to left, var(--dc-grid-edge-shadow), transparent);
+  opacity: 0;
+  transition: opacity var(--dc-duration-fast) var(--dc-easing);
+}
+
+.grid[data-more] .scrollFrame::after {
+  opacity: 1;
 }
 
 /* The app can give the grid a height. Then only the rows scroll and the header stays. */
@@ -86,7 +116,9 @@
   position: sticky;
   top: 0;
   z-index: 1;
-  height: 2.5rem;
+  /* Same height as a row. The sort button inside is the touch target, so no extra padding. */
+  height: var(--dc-grid-header-height);
+  padding-block: 0;
   font-size: var(--dc-font-size-sm);
   font-weight: var(--dc-font-weight-medium);
   color: var(--dc-color-text-muted);
@@ -142,6 +174,27 @@ th:not([aria-sort]) .sortButton:is(:hover, :focus-visible) svg {
 
 .table [data-align='end'] {
   text-align: end;
+}
+
+/* A pinned column stays at the start while the rest of the table scrolls under it. */
+.table [data-pinned] {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--dc-color-surface);
+  transition: box-shadow var(--dc-duration-fast) var(--dc-easing);
+}
+
+.table th[data-pinned] {
+  z-index: 2;
+  background: var(--dc-color-surface-muted);
+}
+
+/* The line and shadow show only once something has scrolled under the column. */
+.grid[data-scrolled] .table [data-pinned] {
+  box-shadow:
+    inset -1px 0 var(--dc-color-border),
+    6px 0 8px -4px var(--dc-grid-edge-shadow);
 }
 
 /* On the cells, not the tbody: Safari on iOS doesn't paint a tbody with a running animation. */
