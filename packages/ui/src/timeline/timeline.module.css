@@ -1,0 +1,132 @@
+.timeline {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: clip;
+  background: var(--dc-color-surface);
+  border: var(--dc-border-width) solid var(--dc-color-border);
+  border-radius: var(--dc-radius-lg);
+  box-shadow: var(--dc-shadow-sm);
+}
+
+.header {
+  flex: none;
+  padding: var(--dc-space-3) var(--dc-space-4);
+  border-bottom: var(--dc-border-width) solid var(--dc-color-border);
+}
+
+/* The app gives the timeline a height. The list fills it and scrolls inside. */
+.body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.scroller {
+  position: absolute;
+  inset: 0;
+  /* Sideways only. A vertical swipe at the end of the list may still scroll the page. */
+  overscroll-behavior-x: contain;
+}
+
+.day {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dc-space-3);
+  min-height: 2.25rem;
+  margin: 0;
+  padding: 0 var(--dc-space-4);
+  font-size: var(--dc-font-size-sm);
+  font-weight: var(--dc-font-weight-medium);
+  color: var(--dc-color-text);
+  background: var(--dc-color-surface-muted);
+  border-bottom: var(--dc-border-width) solid var(--dc-color-border);
+}
+
+.count {
+  font-weight: var(--dc-font-weight-regular);
+  font-variant-numeric: tabular-nums;
+  color: var(--dc-color-text-muted);
+}
+
+.item {
+  border-bottom: var(--dc-border-width) solid var(--dc-color-border);
+}
+
+.body[data-view] > * {
+  animation: dc-fade var(--dc-duration-normal) var(--dc-easing);
+}
+
+.placeholder {
+  display: flex;
+  flex-direction: column;
+}
+
+.skeletonItem {
+  display: flex;
+  gap: var(--dc-space-3);
+  align-items: center;
+  height: 3.75rem;
+  padding: 0 var(--dc-space-4);
+  border-bottom: var(--dc-border-width) solid var(--dc-color-border);
+}
+
+.skeleton {
+  display: block;
+  height: 0.75rem;
+  background: linear-gradient(
+      90deg,
+      var(--dc-color-surface-hover) 30%,
+      var(--dc-color-surface-muted) 50%,
+      var(--dc-color-surface-hover) 70%
+    )
+    0 0 / 300% 100%;
+  border-radius: var(--dc-radius-full);
+  animation: dc-shimmer 1.6s linear infinite;
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--dc-space-3);
+  padding: var(--dc-space-7) var(--dc-space-4);
+  color: var(--dc-color-text-muted);
+  text-align: center;
+}
+
+.message p {
+  margin: 0;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes dc-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes dc-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}

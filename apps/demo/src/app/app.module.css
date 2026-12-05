@@ -133,6 +133,19 @@
   translate: none;
 }
 
+.workspace {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dc-space-5);
+}
+
+/* The events scroll inside the timeline. On phones it sits under the table and leaves some
+   of the page in view, so a swipe there still scrolls the page. */
+.timeline {
+  height: 70dvh;
+  min-height: 24rem;
+}
+
 /* Phones: keep only what is needed to work. */
 @media (width < 40rem) {
   .tagline,
@@ -156,6 +169,33 @@
     flex-direction: column;
     width: 100%;
     min-height: 0;
+  }
+
+  .workspace {
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* Tablets: the table keeps most of the height. */
+  .timeline {
+    flex: 0 0 40%;
+    height: auto;
+    min-height: 0;
+  }
+}
+
+/* Wide screens: the timeline is a column next to the table, like a live log beside the list. */
+@media (width >= 64rem) and (height >= 36rem) {
+  .workspace {
+    flex-direction: row;
+  }
+
+  .workspace > * {
+    min-width: 0;
+  }
+
+  .timeline {
+    flex: 0 0 26rem;
   }
 }
 

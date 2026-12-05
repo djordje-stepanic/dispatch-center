@@ -6,6 +6,7 @@ export { DataGrid, type DataGridProps } from './data-grid/data-grid';
 export { Input, Select } from './field/field';
 export { Form, FormField, type FormFieldProps, type FormProps } from './form/form';
 export { SidePanel, type SidePanelProps } from './side-panel/side-panel';
+export { Timeline, type TimelineLabels, type TimelineProps } from './timeline/timeline';
 export type {
   CellValue,
   DataGridColumn,

@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 const firstPage = '1–50 of 100,000';
 const table = (page: Page) => page.getByRole('table', { name: 'Incidents' });
+const timeline = (page: Page) => page.getByRole('region', { name: 'Timeline' });
 
 async function openFilters(page: Page) {
   // On phones the filters are folded behind a button.
@@ -42,10 +43,15 @@ test('shows an error and loads again on retry', async ({ page }) => {
   );
   await page.goto('/');
 
-  await expect(page.getByRole('alert')).toHaveText("Couldn't load the data.");
+  // Both views show what went wrong, and either one can load the data again.
+  await expect(page.getByRole('alert')).toHaveText([
+    "Couldn't load the data.",
+    "Couldn't load the events.",
+  ]);
   fail = false;
-  await page.getByRole('button', { name: 'Try again' }).click();
+  await timeline(page).getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByText(firstPage)).toBeVisible();
+  await expect(timeline(page).getByRole('heading', { level: 3 }).first()).toBeVisible();
 });
 
 test('moves between pages', async ({ page }) => {
@@ -234,6 +240,23 @@ test('adds an incident from the side panel', async ({ page }) => {
   await expect(panel).toBeHidden();
   await expect(page.getByText('1–50 of 100,001')).toBeVisible();
   await expect(table(page).getByRole('row').nth(1)).toContainText('Car Fire');
+  await expect(timeline(page).getByText('Car Fire').first()).toBeVisible();
+});
+
+test('shows the newest 10,000 events by day and renders only the visible ones', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.getByText('The newest 10,000 events, by day')).toBeVisible();
+  const days = timeline(page).getByRole('heading', { level: 3 });
+  await expect(days.first()).toHaveText(/ \d+ events?$/);
+
+  // The oldest day is at the end of the list.
+  await timeline(page)
+    .locator('[data-virtuoso-scroller]')
+    .evaluate((list) => list.scrollTo({ top: list.scrollHeight }));
+  await expect(days.first()).toHaveText(/^\w+day, November \d+ /);
+  expect(await timeline(page).locator('time').count()).toBeLessThan(60);
 });
 
 for (const theme of ['light', 'dark'] as const) {

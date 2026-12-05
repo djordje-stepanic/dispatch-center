@@ -36,7 +36,13 @@
     "new": "Novi incident",
     "added": "Incident dodat: {{title}}",
     "edit": "Izmeni incident {{id}}",
-    "updated": "Incident izmenjen: {{title}}"
+    "updated": "Incident izmenjen: {{title}}",
+    "timeline": {
+      "title": "Vremenska linija",
+      "description_one": "Najnoviji {{count, number}} događaj, po danima",
+      "description_few": "Najnovija {{count, number}} događaja, po danima",
+      "description_other": "Najnovijih {{count, number}} događaja, po danima"
+    }
   },
   "grid": {
     "rowsPerPage": "Redova po strani",
@@ -55,6 +61,17 @@
     "retry": "Pokušaj ponovo",
     "noRows": "Ovde još nema ničega.",
     "noResults": "Nema rezultata za ove filtere."
+  },
+  "timeline": {
+    "today": "Danas",
+    "yesterday": "Juče",
+    "count_one": "{{count, number}} događaj",
+    "count_few": "{{count, number}} događaja",
+    "count_other": "{{count, number}} događaja",
+    "loading": "Učitavanje događaja…",
+    "loadError": "Događaji nisu učitani.",
+    "retry": "Pokušaj ponovo",
+    "empty": "Još nema događaja."
   },
   "incidentForm": {
     "newTitle": "Novi incident",

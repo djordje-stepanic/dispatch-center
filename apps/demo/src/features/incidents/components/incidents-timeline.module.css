@@ -1,0 +1,91 @@
+/* Like an incident card in an operations console: a colored edge for the category,
+   then the time, the call type and where it is. */
+.event {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--dc-space-3);
+  align-items: start;
+  padding: var(--dc-space-3) var(--dc-space-4);
+}
+
+.event::before {
+  position: absolute;
+  top: var(--dc-space-2);
+  bottom: var(--dc-space-2);
+  left: 0;
+  width: 0.1875rem;
+  content: '';
+  background: var(--tone, var(--dc-color-border-strong));
+  border-radius: 0 var(--dc-radius-full) var(--dc-radius-full) 0;
+}
+
+.event[data-tone='info'] {
+  --tone: var(--dc-color-info);
+}
+
+.event[data-tone='success'] {
+  --tone: var(--dc-color-success);
+}
+
+.event[data-tone='warning'] {
+  --tone: var(--dc-color-warning);
+}
+
+.event[data-tone='danger'] {
+  --tone: var(--dc-color-danger);
+}
+
+.time {
+  min-width: 4.5rem;
+  font-size: var(--dc-font-size-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--dc-line-height);
+  color: var(--dc-color-text-muted);
+  white-space: nowrap;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.title,
+.address {
+  overflow: hidden;
+  margin: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title {
+  font-weight: var(--dc-font-weight-medium);
+}
+
+.address {
+  display: flex;
+  align-items: center;
+  gap: var(--dc-space-1);
+  font-size: var(--dc-font-size-sm);
+  color: var(--dc-color-text-muted);
+}
+
+.address span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--dc-font-size-lg);
+  font-weight: var(--dc-font-weight-bold);
+  line-height: var(--dc-line-height-tight);
+}
+
+.description {
+  margin: var(--dc-space-1) 0 0;
+  font-size: var(--dc-font-size-sm);
+  color: var(--dc-color-text-muted);
+}

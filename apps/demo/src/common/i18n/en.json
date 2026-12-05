@@ -35,7 +35,12 @@
     "new": "New incident",
     "added": "Incident added: {{title}}",
     "edit": "Edit incident {{id}}",
-    "updated": "Incident updated: {{title}}"
+    "updated": "Incident updated: {{title}}",
+    "timeline": {
+      "title": "Timeline",
+      "description_one": "The newest {{count, number}} event, by day",
+      "description_other": "The newest {{count, number}} events, by day"
+    }
   },
   "grid": {
     "rowsPerPage": "Rows per page",
@@ -54,6 +59,16 @@
     "retry": "Try again",
     "noRows": "Nothing here yet.",
     "noResults": "No results match these filters."
+  },
+  "timeline": {
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "count_one": "{{count, number}} event",
+    "count_other": "{{count, number}} events",
+    "loading": "Loading events…",
+    "loadError": "Couldn't load the events.",
+    "retry": "Try again",
+    "empty": "No events yet."
   },
   "incidentForm": {
     "newTitle": "New incident",

@@ -5,6 +5,7 @@ import {
   IncidentEditor,
   IncidentsSummary,
   IncidentsTable,
+  IncidentsTimeline,
   NewIncidentButton,
   type IncidentsStore,
 } from '../features/incidents';
@@ -64,7 +65,11 @@ export function App({ brand, incidents }: AppProps) {
             </div>
             <NewIncidentButton store={incidents} />
           </div>
-          <IncidentsTable store={incidents} />
+          {/* Side by side on a wide screen, the table above the timeline on smaller ones. */}
+          <div className={styles.workspace}>
+            <IncidentsTable store={incidents} />
+            <IncidentsTimeline store={incidents} className={styles.timeline} />
+          </div>
         </IncidentEditor>
       </main>
     </div>

@@ -1,18 +1,9 @@
-import { Badge, Button, type BadgeTone, type DataGridColumn } from '@dispatch-center/ui';
+import { Badge, Button, type DataGridColumn } from '@dispatch-center/ui';
 import { useTranslation } from 'react-i18next';
 import { useLocale } from '../../../common/i18n';
-import { incidentCategories, type Incident, type IncidentCategory } from '../model/incident';
+import { incidentCategories, type Incident } from '../model/incident';
+import { categoryTone } from './category-tone';
 import { PencilIcon } from './icons';
-
-const categoryTone: Record<IncidentCategory, BadgeTone> = {
-  fire: 'danger',
-  hazard: 'warning',
-  alarm: 'warning',
-  medical: 'info',
-  rescue: 'success',
-  traffic: 'neutral',
-  other: 'neutral',
-};
 
 /** Times are shown in the dispatch center's time zone, the way operators there read them. */
 export function useIncidentColumns(
