@@ -259,6 +259,43 @@ test('shows the newest 10,000 events by day and renders only the visible ones', 
   expect(await timeline(page).locator('time').count()).toBeLessThan(60);
 });
 
+test('moves through the timeline with the keyboard and opens an event', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const days = timeline(page).getByRole('heading', { level: 3 });
+  await expect(days.first()).toBeVisible();
+  const focused = timeline(page).locator(':focus');
+
+  // Tab lands on the list, the list hands the focus to the newest event.
+  await timeline(page).locator('[data-virtuoso-scroller]').focus();
+  await expect(focused).toHaveAttribute('data-timeline-index', '0');
+
+  // End is 10,000 events away: the list scrolls there first, then the event gets focus.
+  await page.keyboard.press('End');
+  await expect(focused).toHaveAttribute('data-timeline-index', '9999');
+  await expect(days.first()).toHaveText(/^\w+day, November \d+ /);
+  await page.keyboard.press('Home');
+  await expect(focused).toHaveAttribute('data-timeline-index', '0');
+  await page.keyboard.press('ArrowDown');
+  await expect(focused).toHaveAttribute('data-timeline-index', '1');
+
+  // Right goes to the first event of the next day, and that day shows at the top.
+  const [firstDay = '', size = '0'] =
+    /^(.+) (\d+) events?$/.exec((await days.first().textContent()) ?? '')?.slice(1) ?? [];
+  await page.keyboard.press('ArrowRight');
+  await expect(focused).toHaveAttribute('data-timeline-index', size);
+  await expect(days.first()).not.toHaveText(new RegExp(`^${firstDay} `));
+  await expect(focused).toBeInViewport();
+
+  const callType = (await focused.locator('p').first().textContent()) ?? '';
+  await page.keyboard.press('Enter');
+  const panel = page.getByRole('dialog', { name: 'Edit incident' });
+  await expect(panel.getByRole('textbox', { name: 'Call type' })).toHaveValue(callType);
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await expect(focused).toContainText(callType);
+});
+
 for (const theme of ['light', 'dark'] as const) {
   test(`has no accessibility violations axe can find (${theme} theme)`, async ({ page }) => {
     // No motion: axe would measure the colors halfway through a fade-in.

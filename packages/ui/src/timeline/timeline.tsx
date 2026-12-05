@@ -1,7 +1,8 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { GroupedVirtuoso } from 'react-virtuoso';
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { GroupedVirtuoso, type GroupedVirtuosoHandle } from 'react-virtuoso';
 import { Button } from '../button/button';
 import { dayKeyIn, groupByDay, previousDay } from './group-by-day';
+import { groupStarts, nextIndex } from './keyboard';
 import styles from './timeline.module.css';
 
 type TimelineStatus = 'loading' | 'error' | 'ready';
@@ -26,6 +27,8 @@ export interface TimelineProps<T> {
   /** Unix time in milliseconds. */
   getTime: (item: T) => number;
   renderItem: (item: T) => ReactNode;
+  /** Click, Enter or Space on an event, for example to open it for editing. */
+  onSelect: (item: T) => void;
   /** Accessible name of the list. */
   label: string;
   labels: TimelineLabels;
@@ -61,6 +64,7 @@ export function Timeline<T>({
   getKey,
   getTime,
   renderItem,
+  onSelect,
   label,
   labels,
   header,
@@ -88,6 +92,53 @@ export function Timeline<T>({
     timeZone: 'UTC',
   });
   const view = status === 'ready' ? (items.length > 0 ? 'items' : 'empty') : status;
+  const listRef = useRef<GroupedVirtuosoHandle>(null);
+  const scrollerRef = useRef<HTMLElement | null>(null);
+  // Roving focus: one event is the active one, Tab comes back to it.
+  // Kept by key, so it stays on the same event when new ones come in at the top.
+  const [activeKey, setActiveKey] = useState<string>();
+  const [focusInside, setFocusInside] = useState(false);
+  // The list is virtualized, so an event far away is scrolled to first and focused once it renders.
+  const focusOnRender = useRef<number | null>(null);
+  const activeIndex = Math.max(
+    0,
+    items.findIndex((item) => getKey(item) === activeKey),
+  );
+  const starts = groupStarts(groups.map((group) => group.count));
+
+  function focusItem(index: number) {
+    const item = items[index];
+    if (item === undefined) {
+      return;
+    }
+    setActiveKey(getKey(item));
+    const element = scrollerRef.current?.querySelector<HTMLElement>(
+      `[data-timeline-index="${String(index)}"]`,
+    );
+    if (element) {
+      // The browser scrolls it into view, below the sticky day (scroll-padding in the CSS).
+      element.focus();
+      return;
+    }
+    focusOnRender.current = index;
+    // At the top, so a jump to another day shows that day's heading.
+    listRef.current?.scrollToIndex({ index, align: 'start' });
+  }
+
+  function handleKeyDown(event: KeyboardEvent, index: number, item: T) {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      onSelect(item);
+      return;
+    }
+    const target = nextIndex(event.key, index, starts, items.length);
+    if (target === undefined) {
+      return;
+    }
+    // The keys move the focus, not the scroll position.
+    event.preventDefault();
+    focusItem(target);
+  }
 
   function dayLabel(day: string) {
     if (day === today) {
@@ -109,10 +160,33 @@ export function Timeline<T>({
         aria-label={label}
         aria-busy={status === 'loading' || undefined}
         data-view={view}
+        onFocus={() => {
+          setFocusInside(true);
+        }}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) {
+            setFocusInside(false);
+          }
+        }}
       >
         {view === 'items' && (
           <GroupedVirtuoso
+            ref={listRef}
+            scrollerRef={(element) => {
+              // Virtuoso can also scroll the window; this list always has its own scroller.
+              scrollerRef.current = element instanceof HTMLElement ? element : null;
+            }}
             className={styles.scroller}
+            // The list is one Tab stop. Tab lands on the list and focus goes on to the active
+            // event; while an event has focus, the next Tab leaves the timeline.
+            tabIndex={focusInside ? -1 : 0}
+            onFocus={(event) => {
+              if (event.target === event.currentTarget) {
+                focusItem(activeIndex);
+              }
+            }}
+            // A few events above and below the screen are rendered, so the arrows find them.
+            increaseViewportBy={240}
             groupCounts={groups.map((group) => group.count)}
             // Rendered in a sticky header, so the day stays in view while its events scroll.
             groupContent={(groupIndex) => {
@@ -128,8 +202,33 @@ export function Timeline<T>({
             }}
             itemContent={(index) => {
               const item = items[index];
-              return item === undefined ? null : (
-                <div className={styles.item}>{renderItem(item)}</div>
+              if (item === undefined) {
+                return null;
+              }
+              return (
+                <div
+                  ref={(element) => {
+                    if (element && focusOnRender.current === index) {
+                      focusOnRender.current = null;
+                      element.focus();
+                    }
+                  }}
+                  className={styles.item}
+                  role="button"
+                  tabIndex={-1}
+                  data-timeline-index={index}
+                  onFocus={() => {
+                    setActiveKey(getKey(item));
+                  }}
+                  onClick={() => {
+                    onSelect(item);
+                  }}
+                  onKeyDown={(event) => {
+                    handleKeyDown(event, index, item);
+                  }}
+                >
+                  {renderItem(item)}
+                </div>
               );
             }}
             computeItemKey={(index) => {

@@ -1,4 +1,5 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { VirtuosoMockContext } from 'react-virtuoso';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -6,6 +7,7 @@ import { initI18n } from '../../../common/i18n';
 import type { IncidentsApi } from '../api/incidents-api';
 import type { Incident } from '../model/incident';
 import { IncidentsStore } from '../store/incidents-store';
+import { IncidentEditor } from './incident-editor';
 import { IncidentsTimeline } from './incidents-timeline';
 
 // 2026-12-05 16:30 UTC is 08:30 in Seattle.
@@ -39,6 +41,16 @@ function Sized({ children }: { children: ReactNode }) {
   );
 }
 
+// Events open the incident panel, so the timeline lives inside the editor, like in the app.
+function renderTimeline(store: IncidentsStore) {
+  render(
+    <IncidentEditor store={store}>
+      <IncidentsTimeline store={store} />
+    </IncidentEditor>,
+    { wrapper: Sized },
+  );
+}
+
 async function renderLoadedTimeline() {
   const created: Incident = {
     ...carFire,
@@ -53,7 +65,7 @@ async function renderLoadedTimeline() {
     update: vi.fn(),
   };
   const store = new IncidentsStore(api);
-  render(<IncidentsTimeline store={store} />, { wrapper: Sized });
+  renderTimeline(store);
   await act(() => store.load());
   return store;
 }
@@ -95,9 +107,21 @@ describe('IncidentsTimeline', () => {
     expect(screen.getByRole('heading', { level: 3, name: 'Today 2 events' })).toBeInTheDocument();
   });
 
+  it('opens an event for editing with Enter, starting from its saved values', async () => {
+    await renderLoadedTimeline();
+
+    act(() => {
+      screen.getByRole('button', { name: /Car Fire/ }).focus();
+    });
+    await userEvent.keyboard('{Enter}');
+
+    const panel = screen.getByRole('dialog', { name: 'Edit incident' });
+    expect(within(panel).getByRole('textbox', { name: 'Call type' })).toHaveValue('Car Fire');
+  });
+
   it('shows the loading state until the data is there', () => {
     const store = new IncidentsStore({ list: vi.fn(), create: vi.fn(), update: vi.fn() });
-    render(<IncidentsTimeline store={store} />, { wrapper: Sized });
+    renderTimeline(store);
 
     expect(screen.getByRole('region', { name: 'Timeline' })).toHaveAttribute('aria-busy', 'true');
     expect(screen.getByText('Loading events…')).toBeInTheDocument();

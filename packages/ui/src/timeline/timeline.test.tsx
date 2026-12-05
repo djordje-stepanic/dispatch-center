@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { VirtuosoMockContext } from 'react-virtuoso';
@@ -49,6 +49,7 @@ function renderTimeline(props: Partial<TimelineProps<Event>> = {}) {
       getKey={(event) => event.id}
       getTime={(event) => event.time}
       renderItem={(event) => <p>{event.title}</p>}
+      onSelect={vi.fn()}
       label="Timeline"
       labels={labels}
       timeZone="America/Los_Angeles"
@@ -86,6 +87,66 @@ describe('Timeline', () => {
 
     expect(screen.getByRole('heading', { name: /^Danas/ })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /^ponedeljak, 30\. novembar/ })).toBeInTheDocument();
+  });
+
+  it('is one Tab stop that lands on the newest event', async () => {
+    render(<button type="button">Before</button>);
+    renderTimeline();
+    render(<button type="button">After</button>);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Before' }));
+    await userEvent.tab();
+    expect(screen.getByRole('button', { name: 'Car Fire' })).toHaveFocus();
+    await userEvent.tab();
+    expect(screen.getByRole('button', { name: 'After' })).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    expect(screen.getByRole('button', { name: 'Car Fire' })).toHaveFocus();
+  });
+
+  it('moves event by event with up and down, and day by day with left and right', async () => {
+    renderTimeline();
+    act(() => {
+      screen.getByRole('button', { name: 'Car Fire' }).focus();
+    });
+
+    await userEvent.keyboard('{ArrowDown}');
+    expect(screen.getByRole('button', { name: 'Aid Response' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowDown}');
+    expect(screen.getByRole('button', { name: 'Medic Response' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(screen.getByRole('button', { name: 'Brush Fire' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowLeft}{ArrowLeft}');
+    expect(screen.getByRole('button', { name: 'Car Fire' })).toHaveFocus();
+    await userEvent.keyboard('{End}');
+    expect(screen.getByRole('button', { name: 'Rescue Elevator' })).toHaveFocus();
+    await userEvent.keyboard('{Home}');
+    expect(screen.getByRole('button', { name: 'Car Fire' })).toHaveFocus();
+  });
+
+  it('comes back to the last event it was on', async () => {
+    render(<button type="button">Before</button>);
+    renderTimeline();
+
+    act(() => {
+      screen.getByRole('button', { name: 'Car Fire' }).focus();
+    });
+    await userEvent.keyboard('{ArrowRight}');
+    await userEvent.click(screen.getByRole('button', { name: 'Before' }));
+    await userEvent.tab();
+    expect(screen.getByRole('button', { name: 'Medic Response' })).toHaveFocus();
+  });
+
+  it('opens an event with Enter, Space or a click', async () => {
+    vi.useRealTimers();
+    const onSelect = vi.fn();
+    renderTimeline({ onSelect });
+    const brushFire = screen.getByRole('button', { name: 'Brush Fire' });
+
+    await userEvent.click(brushFire);
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard(' ');
+    expect(onSelect).toHaveBeenCalledTimes(3);
+    expect(onSelect).toHaveBeenLastCalledWith(events[3]);
   });
 
   it('tells it is loading and shows placeholders', () => {

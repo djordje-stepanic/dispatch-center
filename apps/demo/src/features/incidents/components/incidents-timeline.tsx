@@ -5,6 +5,7 @@ import { useLocale, useTimelineLabels } from '../../../common/i18n';
 import type { Incident } from '../model/incident';
 import type { IncidentsStore } from '../store/incidents-store';
 import { categoryTone } from './category-tone';
+import { useIncidentEditor } from './incident-editor';
 import { PinIcon } from './icons';
 import styles from './incidents-timeline.module.css';
 
@@ -18,6 +19,7 @@ export const IncidentsTimeline = observer(function IncidentsTimeline({
   const { t } = useTranslation();
   const labels = useTimelineLabels();
   const locale = useLocale();
+  const editor = useIncidentEditor();
   // The day is in the heading, so the event only needs the time.
   const timeFormat = new Intl.DateTimeFormat(locale, {
     timeStyle: 'short',
@@ -53,6 +55,8 @@ export const IncidentsTimeline = observer(function IncidentsTimeline({
       getKey={(incident) => incident.id}
       getTime={(incident) => incident.time}
       renderItem={renderIncident}
+      // The same panel as the pencil in the table.
+      onSelect={editor.edit}
       label={t('incidents.timeline.title')}
       labels={labels}
       locale={locale}
