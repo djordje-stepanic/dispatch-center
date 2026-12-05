@@ -1,10 +1,17 @@
 {
   "app": {
-    "skipToContent": "Preskoči na sadržaj"
+    "skipToContent": "Preskoči na sadržaj",
+    "dataSource": "Seattle Open Data",
+    "theme": {
+      "useDark": "Prebaci na tamnu temu",
+      "useLight": "Prebaci na svetlu temu"
+    }
   },
   "incidents": {
     "count_one": "{{count, number}} incident",
     "count_few": "{{count, number}} incidenta",
-    "count_other": "{{count, number}} incidenata"
+    "count_other": "{{count, number}} incidenata",
+    "title": "Incidenti",
+    "description": "Pozivi 911 za vatrogasce i hitnu pomoć u Sijetlu."
   }
 }

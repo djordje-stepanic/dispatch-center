@@ -1,0 +1,45 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import i18next from 'i18next';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { initI18n } from '../common/i18n';
+import { ThemeSwitch } from './theme-switch';
+
+describe('ThemeSwitch', () => {
+  beforeAll(async () => {
+    await initI18n('en');
+  });
+
+  afterEach(async () => {
+    localStorage.clear();
+    delete document.documentElement.dataset.colorScheme;
+    await i18next.changeLanguage('en');
+  });
+
+  it('switches to dark and back, and remembers the choice', async () => {
+    render(<ThemeSwitch />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Switch to dark theme' }));
+
+    expect(document.documentElement.dataset.colorScheme).toBe('dark');
+    expect(localStorage.getItem('dc-color-scheme')).toBe('dark');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Switch to light theme' }));
+
+    expect(document.documentElement.dataset.colorScheme).toBe('light');
+  });
+
+  it('starts from the saved choice', () => {
+    localStorage.setItem('dc-color-scheme', 'dark');
+    render(<ThemeSwitch />);
+
+    expect(screen.getByRole('button', { name: 'Switch to light theme' })).toBeInTheDocument();
+  });
+
+  it('is translated', async () => {
+    await i18next.changeLanguage('sr-Latn');
+    render(<ThemeSwitch />);
+
+    expect(screen.getByRole('button', { name: 'Prebaci na tamnu temu' })).toBeInTheDocument();
+  });
+});

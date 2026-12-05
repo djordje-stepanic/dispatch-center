@@ -3,6 +3,9 @@ import type { Brand } from '../brands';
 import { useLocale } from '../common/i18n';
 import styles from './app.module.css';
 import { Logo } from './logo';
+import { ThemeSwitch } from './theme-switch';
+
+const dataSourceUrl = 'https://data.seattle.gov/d/kzjm-xkqj';
 
 export function App({ brand }: { brand: Brand }) {
   const { t } = useTranslation();
@@ -13,17 +16,28 @@ export function App({ brand }: { brand: Brand }) {
       <a className={styles.skipLink} href="#main">
         {t('app.skipToContent')}
       </a>
-      <header className={styles.header}>
-        <span className={styles.logo}>
-          <Logo />
-        </span>
-        <div>
-          <h1 className={styles.title}>{brand.name}</h1>
-          <p className={styles.tagline}>{brand.tagline[locale]}</p>
+      <header className={styles.topbar}>
+        <div className={styles.brand}>
+          <span className={styles.mark}>
+            <Logo size={18} />
+          </span>
+          <span className={styles.name}>{brand.name}</span>
+          <span className={styles.tagline}>{brand.tagline[locale]}</span>
+        </div>
+        <div className={styles.actions}>
+          <a className={styles.source} href={dataSourceUrl}>
+            {t('app.dataSource')}
+          </a>
+          <ThemeSwitch />
         </div>
       </header>
       {/* tabIndex so the skip link moves focus here, not just the scroll position. */}
-      <main className={styles.main} id="main" tabIndex={-1} />
+      <main className={styles.main} id="main" tabIndex={-1}>
+        <div className={styles.pageHeader}>
+          <h1 className={styles.pageTitle}>{t('incidents.title')}</h1>
+          <p className={styles.pageDescription}>{t('incidents.description')}</p>
+        </div>
+      </main>
     </>
   );
 }

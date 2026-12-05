@@ -1,40 +1,54 @@
 /* Design tokens. The only global CSS in the library; brands override them at runtime.
-   Sizes in rem (px / 16), colors with light-dark() for both themes. */
+   Sizes in rem (px / 16), colors with light-dark() for both themes.
+   Neutrals follow the Radix slate scale; text colors pass WCAG AA (see tokens.test.ts). */
 :root {
   color-scheme: light dark;
 
   /* Brand (overridden per customer) */
-  --dc-color-accent: light-dark(#0b5cd5, #5b9dff);
-  --dc-color-accent-hover: light-dark(#094bb0, #7db1ff);
+  --dc-color-accent: light-dark(#1f5fd6, #5b9bff);
+  --dc-color-accent-hover: light-dark(#184eb3, #7cb0ff);
+  --dc-color-accent-soft: light-dark(#edf2fe, #172442);
   --dc-color-on-accent: light-dark(#ffffff, #0b1220);
 
-  /* Neutrals */
-  --dc-color-bg: light-dark(#f6f7f9, #0d1117);
-  --dc-color-surface: light-dark(#ffffff, #161b22);
-  --dc-color-surface-muted: light-dark(#f0f2f5, #1c2230);
-  --dc-color-border: light-dark(#d9dee5, #30363d);
-  --dc-color-text: light-dark(#1b1f24, #e6edf3);
-  --dc-color-text-muted: light-dark(#59636e, #9198a1);
+  /* Surfaces */
+  --dc-color-bg: light-dark(#f7f8fa, #111113);
+  --dc-color-surface: light-dark(#ffffff, #18191b);
+  --dc-color-surface-muted: light-dark(#f3f4f7, #212225);
+  --dc-color-surface-hover: light-dark(#ebecf0, #272a2d);
+  --dc-color-border: light-dark(#e0e1e6, #2e3135);
+  --dc-color-border-strong: light-dark(#cdced6, #43484e);
 
-  /* Feedback */
-  --dc-color-danger: light-dark(#c62828, #ff7b72);
-  --dc-color-warning: light-dark(#9a6700, #d29922);
-  --dc-color-success: light-dark(#1a7f37, #3fb950);
-  --dc-color-info: light-dark(#0969da, #58a6ff);
+  /* Text */
+  --dc-color-text: light-dark(#1c2024, #edeef0);
+  --dc-color-text-muted: light-dark(#60646c, #b0b4ba);
+
+  /* Feedback, each with a soft background for badges and banners */
+  --dc-color-danger: light-dark(#ce2c31, #ff7a7a);
+  --dc-color-danger-soft: light-dark(#feebec, #3b1219);
+  --dc-color-warning: light-dark(#a35200, #f5a524);
+  --dc-color-warning-soft: light-dark(#fff1e0, #331e0b);
+  --dc-color-success: light-dark(#18794e, #3dd68c);
+  --dc-color-success-soft: light-dark(#e6f6eb, #132d21);
+  --dc-color-info: light-dark(#1f5fd6, #70b8ff);
+  --dc-color-info-soft: light-dark(#edf2fe, #0d2847);
   --dc-color-focus: var(--dc-color-accent);
 
-  /* Typography: system fonts, no font download (fast, and no third-party request) */
+  /* Typography: system fonts (SF Pro, Segoe UI), no font download.
+     14px base for dense data screens, like GitHub and IBM Carbon. */
   --dc-font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --dc-font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --dc-font-size-xs: 0.75rem;
-  --dc-font-size-sm: 0.875rem;
-  --dc-font-size-md: 1rem;
-  --dc-font-size-lg: 1.125rem;
-  --dc-font-size-xl: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --dc-font-size-sm: 0.8125rem;
+  --dc-font-size-md: 0.875rem;
+  --dc-font-size-lg: 1rem;
+  --dc-font-size-xl: 1.25rem;
+  --dc-font-size-2xl: 1.5rem;
   --dc-font-weight-regular: 400;
   --dc-font-weight-medium: 500;
-  --dc-font-weight-bold: 650;
-  --dc-line-height: 1.5;
+  --dc-font-weight-bold: 600;
+  --dc-line-height: 1.45;
+  --dc-line-height-tight: 1.25;
+  --dc-letter-spacing-tight: -0.011em;
 
   /* Spacing: 4px grid */
   --dc-space-1: 0.25rem;
@@ -47,11 +61,17 @@
 
   /* Shape and depth */
   --dc-radius-sm: 0.25rem;
-  --dc-radius-md: 0.5rem;
-  --dc-radius-lg: 0.75rem;
+  --dc-radius-md: 0.375rem;
+  --dc-radius-lg: 0.625rem;
+  --dc-radius-full: 999px;
   --dc-border-width: 1px;
-  --dc-shadow-sm: 0 1px 2px light-dark(rgb(31 35 40 / 0.08), rgb(0 0 0 / 0.4));
-  --dc-shadow-lg: 0 8px 24px light-dark(rgb(31 35 40 / 0.16), rgb(0 0 0 / 0.5));
+  --dc-shadow-sm: 0 1px 2px light-dark(rgb(16 24 40 / 0.05), rgb(0 0 0 / 0.3));
+  --dc-shadow-md:
+    0 1px 3px light-dark(rgb(16 24 40 / 0.1), rgb(0 0 0 / 0.4)),
+    0 1px 2px light-dark(rgb(16 24 40 / 0.06), rgb(0 0 0 / 0.3));
+  --dc-shadow-lg:
+    0 12px 24px -4px light-dark(rgb(16 24 40 / 0.12), rgb(0 0 0 / 0.5)),
+    0 4px 8px -2px light-dark(rgb(16 24 40 / 0.06), rgb(0 0 0 / 0.3));
 
   /* Touch: 44px targets on coarse pointers (Apple HIG), 32px with a mouse */
   --dc-target-size: 2rem;

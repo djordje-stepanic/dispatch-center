@@ -291,6 +291,12 @@ importers:
       babel-plugin-react-compiler:
         specifier: 1.0.0
         version: 1.0.0
+      browserslist:
+        specifier: 4.29.6
+        version: 4.29.6
+      lightningcss:
+        specifier: 1.33.0
+        version: 1.33.0
       vite:
         specifier: 8.4.1
         version: 8.4.1(@types/node@26.6.11)

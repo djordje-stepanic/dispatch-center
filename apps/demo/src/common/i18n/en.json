@@ -1,9 +1,16 @@
 {
   "app": {
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "dataSource": "Seattle Open Data",
+    "theme": {
+      "useDark": "Switch to dark theme",
+      "useLight": "Switch to light theme"
+    }
   },
   "incidents": {
     "count_one": "{{count, number}} incident",
-    "count_other": "{{count, number}} incidents"
+    "count_other": "{{count, number}} incidents",
+    "title": "Incidents",
+    "description": "Fire and medical 911 calls dispatched by the Seattle Fire Department."
   }
 }

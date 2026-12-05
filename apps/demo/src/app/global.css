@@ -21,6 +21,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+::selection {
+  background: var(--dc-color-accent-soft);
+}
+
 :focus-visible {
   outline: 2px solid var(--dc-color-focus);
   outline-offset: 2px;
