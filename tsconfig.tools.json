@@ -4,8 +4,10 @@
     "outDir": "node_modules/.tsc/tools",
     "emitDeclarationOnly": true,
     "declaration": true,
-    "lib": ["ES2024", "DOM"],
+    "lib": ["ES2024", "ESNext.Temporal", "DOM"],
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
     "types": ["node"]
   },
-  "include": ["vitest.config.ts", "vitest.setup.ts"]
+  "include": ["vitest.config.ts", "vitest.setup.ts", "scripts"]
 }

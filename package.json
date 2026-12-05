@@ -10,6 +10,7 @@
     "dev": "pnpm --filter @dispatch-center/demo dev",
     "build": "pnpm typecheck && pnpm --filter @dispatch-center/demo build",
     "preview": "pnpm --filter @dispatch-center/demo preview",
+    "fetch-data": "node scripts/fetch-data.ts",
     "typecheck": "node node_modules/typescript-7/bin/tsc -b",
     "lint": "eslint .",
     "format": "prettier --write .",
