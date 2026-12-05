@@ -1,4 +1,5 @@
-type IncidentCategory = 'medical' | 'fire' | 'alarm' | 'traffic' | 'rescue' | 'hazard' | 'other';
+export type IncidentCategory =
+  'medical' | 'fire' | 'alarm' | 'traffic' | 'rescue' | 'hazard' | 'other';
 
 export interface Incident {
   id: string;

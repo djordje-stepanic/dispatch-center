@@ -3,11 +3,10 @@ import styles from './button.module.css';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
 
-export interface ButtonProps extends ComponentPropsWithRef<'button'> {
+// A button with only an icon has no visible text, so TypeScript asks for an aria-label.
+export type ButtonProps = ComponentPropsWithRef<'button'> & {
   variant?: ButtonVariant;
-  /** Square button with only an icon. Needs an aria-label. */
-  iconOnly?: boolean;
-}
+} & ({ iconOnly?: false } | { iconOnly: true; 'aria-label': string });
 
 export function Button({
   variant = 'secondary',

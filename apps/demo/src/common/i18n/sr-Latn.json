@@ -15,6 +15,30 @@
     "title": "Incidenti",
     "description": "Pozivi 911 za vatrogasce i hitnu pomoć u Sijetlu.",
     "loading": "Učitavanje incidenata…",
-    "loadError": "Incidenti nisu učitani."
+    "loadError": "Incidenti nisu učitani.",
+    "columns": {
+      "time": "Vreme",
+      "type": "Vrsta",
+      "category": "Kategorija",
+      "address": "Adresa",
+      "id": "Broj incidenta"
+    },
+    "categories": {
+      "medical": "Hitna pomoć",
+      "fire": "Požar",
+      "alarm": "Alarm",
+      "traffic": "Saobraćaj",
+      "rescue": "Spasavanje",
+      "hazard": "Opasnost",
+      "other": "Ostalo"
+    }
+  },
+  "grid": {
+    "rowsPerPage": "Redova po strani",
+    "range": "{{first, number}}–{{last, number}} od {{total, number}}",
+    "firstPage": "Prva strana",
+    "previousPage": "Prethodna strana",
+    "nextPage": "Sledeća strana",
+    "lastPage": "Poslednja strana"
   }
 }

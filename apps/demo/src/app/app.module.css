@@ -133,6 +133,24 @@
   }
 }
 
+/* Desktop: the page fits the window and only the table rows scroll, like a console.
+   Phones keep normal page scrolling. */
+@media (width >= 48rem) and (height >= 36rem) {
+  .layout {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+  }
+
+  .main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    width: 100%;
+    min-height: 0;
+  }
+}
+
 @media (width >= 64rem) {
   .topbar {
     padding-inline: var(--dc-space-6);

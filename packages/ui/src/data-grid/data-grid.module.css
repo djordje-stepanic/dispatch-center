@@ -1,0 +1,115 @@
+.grid {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--dc-color-surface);
+  border: var(--dc-border-width) solid var(--dc-color-border);
+  border-radius: var(--dc-radius-lg);
+  box-shadow: var(--dc-shadow-sm);
+}
+
+/* The app can give the grid a height. Then only the rows scroll and the header stays. */
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.scroll:focus-visible {
+  outline-offset: -2px;
+}
+
+.table {
+  width: 100%;
+  min-width: max-content;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.table th,
+.table td {
+  overflow: hidden;
+  padding: var(--dc-space-2) var(--dc-space-3);
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-bottom: var(--dc-border-width) solid var(--dc-color-border);
+}
+
+.table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 2.5rem;
+  font-size: var(--dc-font-size-sm);
+  font-weight: var(--dc-font-weight-medium);
+  color: var(--dc-color-text-muted);
+  background: var(--dc-color-surface-muted);
+}
+
+.table td {
+  height: 2.75rem;
+}
+
+.table [data-align='end'] {
+  text-align: end;
+}
+
+.table tbody tr:hover td {
+  background: var(--dc-color-surface-hover);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--dc-space-2) var(--dc-space-5);
+  padding: var(--dc-space-2) var(--dc-space-3);
+  font-size: var(--dc-font-size-sm);
+  color: var(--dc-color-text-muted);
+  border-top: var(--dc-border-width) solid var(--dc-color-border);
+}
+
+.pageSize {
+  display: flex;
+  align-items: center;
+  gap: var(--dc-space-2);
+}
+
+.select {
+  min-height: var(--dc-target-size);
+  padding: 0 var(--dc-space-2);
+  font: inherit;
+  color: var(--dc-color-text);
+  background: var(--dc-color-surface);
+  border: var(--dc-border-width) solid var(--dc-color-border-strong);
+  border-radius: var(--dc-radius-md);
+}
+
+.range {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.pageButtons {
+  display: flex;
+  gap: var(--dc-space-1);
+}

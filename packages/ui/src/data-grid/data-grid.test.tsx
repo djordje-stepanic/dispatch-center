@@ -1,0 +1,130 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import { DataGrid } from './data-grid';
+import type { DataGridColumn, DataGridLabels } from './types';
+
+interface Row {
+  id: string;
+  name: string;
+  count: number;
+}
+
+const rows: Row[] = Array.from({ length: 120 }, (_, index) => ({
+  id: `r${index + 1}`,
+  name: `Row ${index + 1}`,
+  count: index + 1,
+}));
+
+const columns: DataGridColumn<Row>[] = [
+  { id: 'name', label: 'Name', accessor: (row) => row.name },
+  { id: 'count', label: 'Count', accessor: (row) => row.count, align: 'end' },
+  { id: 'secret', label: 'Secret', accessor: (row) => row.id, hidden: true },
+];
+
+const labels: DataGridLabels = {
+  rowsPerPage: 'Rows per page',
+  range: (first, last, total) => `${first}–${last} of ${total}`,
+  firstPage: 'First page',
+  previousPage: 'Previous page',
+  nextPage: 'Next page',
+  lastPage: 'Last page',
+};
+
+function renderGrid(props: Partial<Parameters<typeof DataGrid<Row>>[0]> = {}) {
+  render(
+    <DataGrid
+      rows={rows}
+      columns={columns}
+      getRowId={(row) => row.id}
+      label="Things"
+      labels={labels}
+      {...props}
+    />,
+  );
+}
+
+const bodyRows = () => within(screen.getByRole('table')).getAllByRole('row').slice(1);
+const firstCell = () => within(bodyRows()[0] ?? document.body).getAllByRole('cell')[0];
+
+describe('DataGrid', () => {
+  it('is a named table with a header for each visible column', () => {
+    renderGrid();
+
+    expect(screen.getByRole('table', { name: 'Things' })).toBeInTheDocument();
+    expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
+      'Name',
+      'Count',
+    ]);
+  });
+
+  it('shows only the first page', () => {
+    renderGrid();
+
+    expect(bodyRows()).toHaveLength(50);
+    expect(firstCell()).toHaveTextContent('Row 1');
+    expect(screen.getByText('1–50 of 120')).toBeInTheDocument();
+  });
+
+  it('uses the custom cell content when there is one', () => {
+    renderGrid({
+      columns: [
+        {
+          id: 'name',
+          label: 'Name',
+          accessor: (row) => row.name,
+          cell: (row) => <b>{row.name}!</b>,
+        },
+      ],
+    });
+
+    expect(firstCell()).toHaveTextContent('Row 1!');
+  });
+
+  it('moves between pages', async () => {
+    const user = userEvent.setup();
+    renderGrid();
+
+    await user.click(screen.getByRole('button', { name: 'Next page' }));
+    expect(firstCell()).toHaveTextContent('Row 51');
+
+    await user.click(screen.getByRole('button', { name: 'Last page' }));
+    expect(bodyRows()).toHaveLength(20);
+    expect(screen.getByText('101–120 of 120')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'First page' }));
+    expect(firstCell()).toHaveTextContent('Row 1');
+  });
+
+  it('keeps focus on "Next page" when it reaches the last page', async () => {
+    const user = userEvent.setup();
+    renderGrid({ defaultPageSize: 100, pageSizes: [100] });
+    const next = screen.getByRole('button', { name: 'Next page' });
+
+    await user.click(next);
+    expect(next).toHaveAttribute('aria-disabled', 'true');
+    expect(next).toHaveFocus();
+
+    await user.click(next);
+    expect(screen.getByText('101–120 of 120')).toBeInTheDocument();
+  });
+
+  it('keeps the first visible row when the page size changes', async () => {
+    const user = userEvent.setup();
+    renderGrid({ defaultPageSize: 25 });
+
+    await user.click(screen.getByRole('button', { name: 'Next page' }));
+    await user.click(screen.getByRole('button', { name: 'Next page' }));
+    expect(firstCell()).toHaveTextContent('Row 51');
+
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Rows per page' }), '50');
+    expect(firstCell()).toHaveTextContent('Row 51');
+    expect(bodyRows()).toHaveLength(50);
+  });
+
+  it('lets keyboard users scroll a wide table', () => {
+    renderGrid();
+
+    expect(screen.getByRole('region', { name: 'Things' })).toHaveAttribute('tabindex', '0');
+  });
+});

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { Brand } from '../common/brands';
 import { useLocale } from '../common/i18n';
-import { IncidentsSummary, type IncidentsStore } from '../features/incidents';
+import { IncidentsSummary, IncidentsTable, type IncidentsStore } from '../features/incidents';
 import styles from './app.module.css';
 import { ExternalLinkIcon } from './icons';
 import { Logo } from './logo';
@@ -19,7 +19,7 @@ export function App({ brand, incidents }: AppProps) {
   const locale = useLocale();
 
   return (
-    <>
+    <div className={styles.layout}>
       <a className={styles.skipLink} href="#main">
         {t('app.skipToContent')}
       </a>
@@ -53,7 +53,8 @@ export function App({ brand, incidents }: AppProps) {
           <p className={styles.pageDescription}>{t('incidents.description')}</p>
           <IncidentsSummary store={incidents} />
         </div>
+        <IncidentsTable store={incidents} />
       </main>
-    </>
+    </div>
   );
 }

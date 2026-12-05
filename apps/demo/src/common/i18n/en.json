@@ -14,6 +14,30 @@
     "title": "Incidents",
     "description": "Fire and medical 911 calls dispatched by the Seattle Fire Department.",
     "loading": "Loading incidents…",
-    "loadError": "Could not load incidents."
+    "loadError": "Could not load incidents.",
+    "columns": {
+      "time": "Time",
+      "type": "Type",
+      "category": "Category",
+      "address": "Address",
+      "id": "Incident #"
+    },
+    "categories": {
+      "medical": "Medical",
+      "fire": "Fire",
+      "alarm": "Alarm",
+      "traffic": "Traffic",
+      "rescue": "Rescue",
+      "hazard": "Hazard",
+      "other": "Other"
+    }
+  },
+  "grid": {
+    "rowsPerPage": "Rows per page",
+    "range": "{{first, number}}–{{last, number}} of {{total, number}}",
+    "firstPage": "First page",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "lastPage": "Last page"
   }
 }
