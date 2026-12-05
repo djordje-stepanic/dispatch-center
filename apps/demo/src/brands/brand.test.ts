@@ -15,8 +15,18 @@ describe('brands', () => {
     applyBrand(northgateBrand, root);
 
     expect(root.style.getPropertyValue('--dc-radius-md')).toBe('0.25rem');
-    expect(root.style.getPropertyValue('--dc-color-accent')).not.toBe('');
     expect(root.dataset.brand).toBe('northgate');
     expect(document.title).toBe('Northgate Fire & Rescue');
+  });
+
+  it('sets both theme colors where light-dark() works, and the light one where it does not', () => {
+    const modern = document.createElement('div');
+    const old = document.createElement('div');
+
+    applyBrand(northgateBrand, modern, true);
+    applyBrand(northgateBrand, old, false);
+
+    expect(modern.style.getPropertyValue('--dc-color-accent')).toBe('light-dark(#b42318, #ff8a7a)');
+    expect(old.style.getPropertyValue('--dc-color-accent')).toBe('#b42318');
   });
 });

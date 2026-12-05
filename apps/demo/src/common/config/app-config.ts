@@ -1,5 +1,5 @@
 // Read at startup, so the same build works for every brand and environment.
-export interface AppConfig {
+interface AppConfig {
   brand: string;
   locale: string;
   features: {

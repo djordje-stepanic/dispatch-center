@@ -4,21 +4,17 @@
   "private": true,
   "type": "module",
   "sideEffects": [
-    "**/*.css",
-    "**/*.scss"
+    "**/*.css"
   ],
   "exports": {
     ".": "./src/index.ts",
     "./tokens.css": "./src/theme/tokens.css"
   },
   "peerDependencies": {
-    "react": "^19.3.0",
-    "react-dom": "^19.3.0"
+    "react": "^19.3.0"
   },
   "devDependencies": {
     "@types/react": "19.3.3",
-    "@types/react-dom": "19.3.0",
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react": "19.3.1"
   }
 }

@@ -1,6 +1,1 @@
-export {
-  applyColorScheme,
-  readColorScheme,
-  saveColorScheme,
-  type ColorScheme,
-} from './color-scheme';
+export { applyColorScheme, readColorScheme, saveColorScheme } from './color-scheme';

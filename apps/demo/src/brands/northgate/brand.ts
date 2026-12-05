@@ -9,9 +9,9 @@ export const northgateBrand: Brand = {
     'sr-Latn': 'Pregled incidenata',
   },
   tokens: {
-    '--dc-color-accent': 'light-dark(#b42318, #ff8a7a)',
-    '--dc-color-accent-hover': 'light-dark(#912018, #ffa89b)',
-    '--dc-color-on-accent': 'light-dark(#ffffff, #1f0a08)',
+    '--dc-color-accent': ['#b42318', '#ff8a7a'],
+    '--dc-color-accent-hover': ['#912018', '#ffa89b'],
+    '--dc-color-on-accent': ['#ffffff', '#1f0a08'],
     '--dc-radius-md': '0.25rem',
     '--dc-radius-lg': '0.375rem',
   },
