@@ -63,3 +63,9 @@ export const ColumnsIcon = () => (
     <path d="M4 5h16v14H4zM10 5v14M15 5v14" />
   </Icon>
 );
+export const AlertIcon = () => (
+  <Icon>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7.5v5M12 16.5h.01" />
+  </Icon>
+);

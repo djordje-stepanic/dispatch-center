@@ -57,3 +57,12 @@
   pointer-events: none;
   translate: 0 -50%;
 }
+
+/* The color is not the only sign: the error text with an icon sits right above the field. */
+.control[aria-invalid='true'] {
+  border-color: var(--dc-color-danger);
+}
+
+.control[aria-invalid='true']:focus-visible {
+  outline-color: var(--dc-color-danger);
+}
