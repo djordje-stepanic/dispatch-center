@@ -1,0 +1,19 @@
+{
+  "name": "dispatch-center",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @dispatch-center/demo dev",
+    "build": "pnpm typecheck && pnpm --filter @dispatch-center/demo build",
+    "preview": "pnpm --filter @dispatch-center/demo preview",
+    "typecheck": "node node_modules/typescript-7/bin/tsc -b"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3",
+    "typescript-7": "npm:typescript@7.0.2"
+  }
+}
