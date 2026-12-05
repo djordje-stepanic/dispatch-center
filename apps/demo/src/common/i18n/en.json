@@ -20,7 +20,8 @@
       "type": "Type",
       "category": "Category",
       "address": "Address",
-      "id": "Incident #"
+      "id": "Incident #",
+      "actions": "Actions"
     },
     "categories": {
       "medical": "Medical",
@@ -32,7 +33,9 @@
       "other": "Other"
     },
     "new": "New incident",
-    "added": "Incident added: {{title}}"
+    "added": "Incident added: {{title}}",
+    "edit": "Edit incident {{id}}",
+    "updated": "Incident updated: {{title}}"
   },
   "grid": {
     "rowsPerPage": "Rows per page",
@@ -54,6 +57,7 @@
   },
   "incidentForm": {
     "newTitle": "New incident",
+    "editTitle": "Edit incident",
     "title": "Call type",
     "titleHint": "For example Aid Response or Car Fire. The category follows from it.",
     "time": "Time",

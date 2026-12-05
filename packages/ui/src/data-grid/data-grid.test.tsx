@@ -278,7 +278,9 @@ describe('DataGrid', () => {
 
   it('keeps a pinned first column in place', () => {
     renderGrid({
-      columns: columns.map((column, index) => (index === 0 ? { ...column, pinned: true } : column)),
+      columns: columns.map((column, index) =>
+        index === 0 ? { ...column, pinned: 'start' as const } : column,
+      ),
     });
     const table = screen.getByRole('table');
 
@@ -289,6 +291,26 @@ describe('DataGrid', () => {
     expect(within(table).getByRole('columnheader', { name: 'Count' })).not.toHaveAttribute(
       'data-pinned',
     );
+  });
+
+  it('keeps a pinned last column in place, with its label for screen readers only', () => {
+    renderGrid({
+      columns: [
+        ...columns,
+        {
+          id: 'actions',
+          label: 'Actions',
+          hideLabel: true,
+          accessor: () => null,
+          sortable: false,
+          pinned: 'end',
+        },
+      ],
+    });
+
+    const header = screen.getByRole('columnheader', { name: 'Actions' });
+    expect(header).toHaveAttribute('data-pinned', 'end');
+    expect(within(header).getByText('Actions')).toHaveClass(/visuallyHidden/);
   });
 
   it('marks when the table is scrolled sideways and when there is more to the side', () => {

@@ -1,7 +1,8 @@
-import { Badge, type BadgeTone, type DataGridColumn } from '@dispatch-center/ui';
+import { Badge, Button, type BadgeTone, type DataGridColumn } from '@dispatch-center/ui';
 import { useTranslation } from 'react-i18next';
 import { useLocale } from '../../../common/i18n';
 import { incidentCategories, type Incident, type IncidentCategory } from '../model/incident';
+import { PencilIcon } from './icons';
 
 const categoryTone: Record<IncidentCategory, BadgeTone> = {
   fire: 'danger',
@@ -14,7 +15,10 @@ const categoryTone: Record<IncidentCategory, BadgeTone> = {
 };
 
 /** Times are shown in the dispatch center's time zone, the way operators there read them. */
-export function useIncidentColumns(timeZone: string): DataGridColumn<Incident>[] {
+export function useIncidentColumns(
+  timeZone: string,
+  onEdit: (incident: Incident) => void,
+): DataGridColumn<Incident>[] {
   const { t } = useTranslation();
   const locale = useLocale();
   // One formatter for all cells. Creating it per cell is slow.
@@ -29,7 +33,7 @@ export function useIncidentColumns(timeZone: string): DataGridColumn<Incident>[]
       id: 'time',
       label: t('incidents.columns.time'),
       // On a phone the rest of the row scrolls sideways; the time says which call it is.
-      pinned: true,
+      pinned: 'start',
       accessor: (incident) => incident.time,
       cell: (incident) => (
         <time dateTime={new Date(incident.time).toISOString()}>
@@ -77,6 +81,29 @@ export function useIncidentColumns(timeZone: string): DataGridColumn<Incident>[]
       accessor: (incident) => incident.id,
       filter: { type: 'text' },
       width: '9rem',
+    },
+    {
+      id: 'actions',
+      label: t('incidents.columns.actions'),
+      hideLabel: true,
+      accessor: () => null,
+      cell: (incident) => (
+        <Button
+          variant="ghost"
+          iconOnly
+          aria-label={t('incidents.edit', { id: incident.id })}
+          onClick={() => {
+            onEdit(incident);
+          }}
+        >
+          <PencilIcon />
+        </Button>
+      ),
+      sortable: false,
+      // Always at hand at the end of the row, like the time at the start.
+      pinned: 'end',
+      align: 'end',
+      width: '3.5rem',
     },
   ];
 }

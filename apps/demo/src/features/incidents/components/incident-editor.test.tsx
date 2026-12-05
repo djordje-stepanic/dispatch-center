@@ -5,7 +5,8 @@ import { initI18n } from '../../../common/i18n';
 import type { IncidentsApi } from '../api/incidents-api';
 import type { Incident } from '../model/incident';
 import { IncidentsStore } from '../store/incidents-store';
-import { NewIncident } from './new-incident';
+import { IncidentEditor, NewIncidentButton } from './incident-editor';
+import { IncidentsTable } from './incidents-table';
 
 function setup(create: IncidentsApi['create']) {
   const api: IncidentsApi = {
@@ -14,14 +15,44 @@ function setup(create: IncidentsApi['create']) {
     update: vi.fn(),
   };
   const store = new IncidentsStore(api);
-  render(<NewIncident store={store} />);
+  render(
+    <IncidentEditor store={store}>
+      <NewIncidentButton store={store} />
+    </IncidentEditor>,
+  );
+  return store;
+}
+
+const carFire: Incident = {
+  id: 'F260001',
+  title: 'Car Fire',
+  category: 'fire',
+  address: '306 6th Ave S',
+  // 2026-12-05 16:30 UTC is 08:30 in Seattle.
+  time: Date.UTC(2026, 11, 5, 16, 30),
+  location: null,
+};
+
+async function setupTable(update: IncidentsApi['update']) {
+  const api: IncidentsApi = {
+    list: () => Promise.resolve({ incidents: [carFire], timeZone: 'America/Los_Angeles' }),
+    create: vi.fn(),
+    update,
+  };
+  const store = new IncidentsStore(api);
+  render(
+    <IncidentEditor store={store}>
+      <IncidentsTable store={store} />
+    </IncidentEditor>,
+  );
+  await act(() => store.load());
   return store;
 }
 
 const saved = (draft: Parameters<IncidentsApi['create']>[0]): Promise<Incident> =>
   Promise.resolve({ ...draft, id: 'NEW-1', category: 'fire', location: null });
 
-describe('NewIncident', () => {
+describe('IncidentEditor', () => {
   beforeAll(async () => {
     await initI18n('en');
   });
@@ -108,5 +139,50 @@ describe('NewIncident', () => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
     expect(create).not.toHaveBeenCalled();
+  });
+
+  it('edits an incident from its row, starting from the saved values', async () => {
+    const update = vi.fn((id: string, draft: Parameters<IncidentsApi['update']>[1]) =>
+      Promise.resolve({ ...draft, id, category: 'fire' as const, location: null }),
+    );
+    const store = await setupTable(update);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Edit incident F260001' }));
+
+    const dialog = screen.getByRole('dialog', { name: 'Edit incident' });
+    const title = within(dialog).getByRole('textbox', { name: 'Call type' });
+    expect(title).toHaveValue('Car Fire');
+    expect(within(dialog).getByLabelText('Time')).toHaveValue('2026-12-05T08:30');
+    expect(within(dialog).getByRole('textbox', { name: 'Address (optional)' })).toHaveValue(
+      '306 6th Ave S',
+    );
+
+    await userEvent.clear(title);
+    await userEvent.type(title, 'Brush Fire');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Incident updated: Brush Fire');
+    expect(update).toHaveBeenCalledWith('F260001', {
+      title: 'Brush Fire',
+      time: carFire.time,
+      address: '306 6th Ave S',
+    });
+    expect(store.incidents.map((incident) => incident.title)).toEqual(['Brush Fire']);
+    expect(screen.getByRole('cell', { name: 'Brush Fire' })).toBeInTheDocument();
+  });
+
+  it('leaves the incident as it was when the edit is cancelled', async () => {
+    const update = vi.fn<IncidentsApi['update']>();
+    const store = await setupTable(update);
+    await userEvent.click(screen.getByRole('button', { name: 'Edit incident F260001' }));
+
+    await userEvent.type(screen.getByRole('textbox', { name: 'Call type' }), ' 2');
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(update).not.toHaveBeenCalled();
+    expect(store.incidents[0]?.title).toBe('Car Fire');
   });
 });

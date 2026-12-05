@@ -2,11 +2,15 @@ import { ArrowUpIcon, SortIcon } from '../icons';
 import type { DataGridColumn, SortState } from './types';
 import styles from './data-grid.module.css';
 
-const defaultColumnWidth = '10rem';
+export const defaultColumnWidth = '10rem';
 
-/** Only the first visible column can stay in place, the others scroll under it. */
-export function isPinned<T>(columns: readonly DataGridColumn<T>[], index: number) {
-  return (index === 0 && columns[0]?.pinned) || undefined;
+/** Only the first and the last visible column can stay in place, the others scroll under them. */
+export function pinnedSide<T>(columns: readonly DataGridColumn<T>[], index: number) {
+  const pinned = columns[index]?.pinned;
+  if ((pinned === 'start' && index === 0) || (pinned === 'end' && index === columns.length - 1)) {
+    return pinned;
+  }
+  return undefined;
 }
 
 // Shared by the table and its sticky header copy, so both always have the same columns.
@@ -39,11 +43,13 @@ export function HeaderRow<T>({ columns, sort, onSort, copy = false }: HeaderRowP
             key={column.id}
             scope="col"
             data-align={column.align}
-            data-pinned={isPinned(columns, index)}
+            data-pinned={pinnedSide(columns, index)}
             aria-sort={direction}
           >
             {column.sortable === false ? (
-              column.label
+              <span className={column.hideLabel ? styles.visuallyHidden : undefined}>
+                {column.label}
+              </span>
             ) : (
               <button
                 type="button"

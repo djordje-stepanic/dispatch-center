@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useDataGridLabels, useLocale } from '../../../common/i18n';
 import type { IncidentsStore } from '../store/incidents-store';
 import styles from './incidents-table.module.css';
+import { useIncidentEditor } from './incident-editor';
 import { useIncidentColumns } from './use-incident-columns';
 
 const newestFirst = { columnId: 'time', direction: 'descending' } as const;
@@ -16,7 +17,8 @@ export const IncidentsTable = observer(function IncidentsTable({
   const { t } = useTranslation();
   const labels = useDataGridLabels();
   const locale = useLocale();
-  const columns = useIncidentColumns(store.timeZone);
+  const editor = useIncidentEditor();
+  const columns = useIncidentColumns(store.timeZone, editor.edit);
 
   return (
     <DataGrid

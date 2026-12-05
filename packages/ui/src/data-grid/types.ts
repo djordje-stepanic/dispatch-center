@@ -6,6 +6,8 @@ export interface DataGridColumn<T> {
   /** Stable key for the column. */
   id: string;
   label: string;
+  /** Only screen readers get the label, e.g. for a column of buttons. */
+  hideLabel?: boolean;
   /** The raw value. Sorting and filtering use it, so it stays a plain string or number. */
   accessor: (row: T) => CellValue;
   /** Custom content for the cell, for example a badge. Defaults to the accessor value.
@@ -22,8 +24,8 @@ export interface DataGridColumn<T> {
   width?: string;
   align?: 'start' | 'end';
   /** Stays in view while the table scrolls sideways, like a frozen column in a spreadsheet.
-   *  Works for the first visible column. */
-  pinned?: boolean;
+   *  "start" works for the first visible column, "end" for the last. */
+  pinned?: 'start' | 'end';
 }
 
 export type DataGridFilter =

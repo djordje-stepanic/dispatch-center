@@ -21,7 +21,8 @@
       "type": "Vrsta",
       "category": "Kategorija",
       "address": "Adresa",
-      "id": "Broj incidenta"
+      "id": "Broj incidenta",
+      "actions": "Radnje"
     },
     "categories": {
       "medical": "Hitna pomoć",
@@ -33,7 +34,9 @@
       "other": "Ostalo"
     },
     "new": "Novi incident",
-    "added": "Incident dodat: {{title}}"
+    "added": "Incident dodat: {{title}}",
+    "edit": "Izmeni incident {{id}}",
+    "updated": "Incident izmenjen: {{title}}"
   },
   "grid": {
     "rowsPerPage": "Redova po strani",
@@ -55,6 +58,7 @@
   },
   "incidentForm": {
     "newTitle": "Novi incident",
+    "editTitle": "Izmena incidenta",
     "title": "Vrsta poziva",
     "titleHint": "Na primer Aid Response ili Car Fire. Kategorija se određuje iz nje.",
     "time": "Vreme",

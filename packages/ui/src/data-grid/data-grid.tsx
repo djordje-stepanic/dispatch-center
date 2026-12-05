@@ -1,6 +1,6 @@
 import { useDeferredValue, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Button } from '../button/button';
-import { ColGroup, HeaderRow, isPinned } from './header-row';
+import { ColGroup, defaultColumnWidth, HeaderRow, pinnedSide } from './header-row';
 import { Toolbar } from './toolbar';
 import { paginate } from './paginate';
 import { Pagination } from './pagination';
@@ -134,6 +134,12 @@ export function DataGrid<T>({
   }, [page, pageSize, sort, deferredFilters]);
 
   const visibleColumns = columns.filter((column) => !hidden.has(column.id));
+  // Focus and scrollIntoView keep cells out from under the pinned columns.
+  const pinnedWidth = (index: number) =>
+    pinnedSide(visibleColumns, index)
+      ? (visibleColumns[index]?.width ?? defaultColumnWidth)
+      : '0px';
+  const scrollPadding = `0 ${pinnedWidth(visibleColumns.length - 1)} 0 ${pinnedWidth(0)}`;
   const sortColumn = columns.find((column) => column.id === sort?.columnId);
   // Filter first, so there are fewer rows to sort.
   const filtered = filterRows(rows, columns, deferredFilters);
@@ -240,6 +246,7 @@ export function DataGrid<T>({
           role="region"
           aria-labelledby={captionId}
           tabIndex={0}
+          style={{ scrollPadding }}
           // Dim the old rows while new filter results are on the way.
           data-stale={filters !== deferredFilters || undefined}
           // The header copy follows when the table scrolls sideways.
@@ -281,7 +288,7 @@ export function DataGrid<T>({
                       <td
                         key={column.id}
                         data-align={column.align}
-                        data-pinned={isPinned(visibleColumns, columnIndex)}
+                        data-pinned={pinnedSide(visibleColumns, columnIndex)}
                       >
                         {column.cell ? column.cell(row) : column.accessor(row)}
                       </td>
@@ -295,7 +302,7 @@ export function DataGrid<T>({
                       <td
                         key={column.id}
                         data-align={column.align}
-                        data-pinned={isPinned(visibleColumns, columnIndex)}
+                        data-pinned={pinnedSide(visibleColumns, columnIndex)}
                       >
                         <span
                           className={styles.skeleton}

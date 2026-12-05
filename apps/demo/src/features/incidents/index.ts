@@ -2,5 +2,5 @@
 export { createMockIncidentsApi } from './api/incidents-api';
 export { IncidentsSummary } from './components/incidents-summary';
 export { IncidentsTable } from './components/incidents-table';
-export { NewIncident } from './components/new-incident';
+export { IncidentEditor, NewIncidentButton } from './components/incident-editor';
 export { IncidentsStore } from './store/incidents-store';

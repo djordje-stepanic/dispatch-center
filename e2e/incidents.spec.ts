@@ -188,6 +188,27 @@ test('shows the first rows after sorting from the header under the top bar', asy
   expect(await firstRowBelowBar(page)).toBeLessThan(80);
 });
 
+test('edits an incident from its row', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.getByText(firstPage)).toBeVisible();
+  const firstRow = table(page).getByRole('row').nth(1);
+  const incidentNumber = (await firstRow.getByRole('cell').nth(4).textContent()) ?? '';
+
+  await firstRow.getByRole('button', { name: `Edit incident ${incidentNumber}` }).click();
+  const panel = page.getByRole('dialog', { name: 'Edit incident' });
+  const callType = panel.getByRole('textbox', { name: 'Call type' });
+  await expect(callType).not.toHaveValue('');
+  await callType.fill('Brush Fire');
+  await panel.getByRole('button', { name: 'Save' }).click();
+
+  await expect(page.getByRole('status')).toHaveText('Incident updated: Brush Fire');
+  await expect(panel).toBeHidden();
+  // Same time, so the row stays where it was, and nothing was added.
+  await expect(firstRow).toContainText('Brush Fire');
+  await expect(page.getByText(firstPage)).toBeVisible();
+});
+
 test('adds an incident from the side panel', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');

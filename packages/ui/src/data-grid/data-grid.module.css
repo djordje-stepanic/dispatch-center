@@ -63,6 +63,11 @@
   opacity: 1;
 }
 
+/* A pinned last column shows its own shadow. */
+.grid:has([data-pinned='end']) .scrollFrame::after {
+  display: none;
+}
+
 /* The app can give the grid a height. Then only the rows scroll and the header stays. */
 .scroll {
   flex: 1;
@@ -93,7 +98,8 @@
   font-variant-numeric: tabular-nums;
 }
 
-.caption {
+.caption,
+.visuallyHidden {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -176,13 +182,20 @@ th:not([aria-sort]) .sortButton:is(:hover, :focus-visible) svg {
   text-align: end;
 }
 
-/* A pinned column stays at the start while the rest of the table scrolls under it. */
+/* A pinned column stays at its edge while the rest of the table scrolls under it. */
 .table [data-pinned] {
   position: sticky;
-  left: 0;
   z-index: 1;
   background: var(--dc-color-surface);
   transition: box-shadow var(--dc-duration-fast) var(--dc-easing);
+}
+
+.table [data-pinned='start'] {
+  left: 0;
+}
+
+.table [data-pinned='end'] {
+  right: 0;
 }
 
 .table th[data-pinned] {
@@ -190,11 +203,23 @@ th:not([aria-sort]) .sortButton:is(:hover, :focus-visible) svg {
   background: var(--dc-color-surface-muted);
 }
 
-/* The line and shadow show only once something has scrolled under the column. */
-.grid[data-scrolled] .table [data-pinned] {
+/* The line and shadow show only when something is under the column. */
+.grid[data-scrolled] .table [data-pinned='start'] {
   box-shadow:
     inset -1px 0 var(--dc-color-border),
     6px 0 8px -4px var(--dc-grid-edge-shadow);
+}
+
+.grid[data-more] .table [data-pinned='end'] {
+  box-shadow:
+    inset 1px 0 var(--dc-color-border),
+    -6px 0 8px -4px var(--dc-grid-edge-shadow);
+}
+
+/* A button in a cell is the touch target itself, so the row keeps its height. */
+.table td:has(> button) {
+  padding-block: 0;
+  padding-inline: var(--dc-space-1);
 }
 
 /* On the cells, not the tbody: Safari on iOS doesn't paint a tbody with a running animation. */

@@ -6,7 +6,17 @@ import { initI18n } from '../../../common/i18n';
 import type { IncidentsApi } from '../api/incidents-api';
 import type { Incident } from '../model/incident';
 import { IncidentsStore } from '../store/incidents-store';
+import { IncidentEditor } from './incident-editor';
 import { IncidentsTable } from './incidents-table';
+
+// The rows open the incident panel, so the table lives inside the editor, like in the app.
+function renderTable(store: IncidentsStore) {
+  render(
+    <IncidentEditor store={store}>
+      <IncidentsTable store={store} />
+    </IncidentEditor>,
+  );
+}
 
 const incident: Incident = {
   id: 'F260001',
@@ -25,7 +35,7 @@ async function renderLoadedTable() {
     update: vi.fn(),
   };
   const store = new IncidentsStore(api);
-  render(<IncidentsTable store={store} />);
+  renderTable(store);
   await act(() => store.load());
 }
 
@@ -42,7 +52,7 @@ describe('IncidentsTable', () => {
 
   it('shows the loading state until the data is there', () => {
     const store = new IncidentsStore({ list: vi.fn(), create: vi.fn(), update: vi.fn() });
-    render(<IncidentsTable store={store} />);
+    renderTable(store);
 
     expect(screen.getByRole('table', { name: 'Incidents' })).toHaveAttribute('aria-busy', 'true');
     expect(screen.getByText('Loading…')).toBeInTheDocument();
@@ -55,7 +65,7 @@ describe('IncidentsTable', () => {
       .mockRejectedValueOnce(new Error('offline'))
       .mockResolvedValueOnce({ incidents: [incident], timeZone: 'UTC' });
     const store = new IncidentsStore({ list, create: vi.fn(), update: vi.fn() });
-    render(<IncidentsTable store={store} />);
+    renderTable(store);
     await act(() => store.load());
 
     expect(screen.getByRole('alert')).toHaveTextContent("Couldn't load the data.");
@@ -73,6 +83,7 @@ describe('IncidentsTable', () => {
       'Fire',
       '306 6th Ave S',
       'F260001',
+      '',
     ]);
   });
 
