@@ -8,7 +8,8 @@ export interface DataGridColumn<T> {
   label: string;
   /** The raw value. Sorting and filtering use it, so it stays a plain string or number. */
   accessor: (row: T) => CellValue;
-  /** Custom content for the cell, for example a badge. Defaults to the accessor value. */
+  /** Custom content for the cell, for example a badge. Defaults to the accessor value.
+   *  Rows are reused from page to page, so the content should not keep its own state. */
   cell?: (row: T) => ReactNode;
   hidden?: boolean;
   /** Default true. */

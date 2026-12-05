@@ -40,6 +40,8 @@
   overflow: auto;
   /* Sideways only. On phones a vertical swipe on the rows must still scroll the page. */
   overscroll-behavior-x: contain;
+  /* Paging scrolls the table back into view, right under the app's top bar. */
+  scroll-margin-top: var(--dc-grid-sticky-top, 0);
 }
 
 .scroll[data-stale] {

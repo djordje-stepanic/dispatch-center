@@ -115,6 +115,55 @@ test('keeps the column headers under the top bar while the page scrolls', async 
   await expect.poll(headerUnderBar).toBeNull();
 });
 
+// Where the first row is, measured from the bottom of the top bar. Negative means under it.
+const firstRowBelowBar = (page: Page) =>
+  page.evaluate(() => {
+    const bar = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
+    const row = document.querySelector('[role="region"] tbody tr')?.getBoundingClientRect();
+    return row && row.bottom <= window.innerHeight ? Math.round(row.top - bar) : null;
+  });
+
+test('shows the first of the new rows after going to the next page', async ({ page, isMobile }) => {
+  await page.goto('/');
+  await expect(page.getByText(firstPage)).toBeVisible();
+
+  // Like someone who read to the end of the page: the rows and the page are at the bottom.
+  await page
+    .getByRole('region', { name: 'Incidents' })
+    .evaluate((region) => region.scrollTo({ top: region.scrollHeight }));
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await page.getByRole('button', { name: 'Next page' }).click();
+
+  await expect(page.getByText('51–100 of 100,000')).toBeVisible();
+  await expect.poll(() => firstRowBelowBar(page)).toBeGreaterThanOrEqual(0);
+  if (isMobile) {
+    // Right under the column headers, not at the top of the page.
+    expect(await firstRowBelowBar(page)).toBeLessThan(80);
+  }
+});
+
+test('shows the first rows after sorting from the header under the top bar', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'On larger screens the page fits and only the rows scroll');
+  await page.goto('/');
+  await expect(page.getByText(firstPage)).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 1200));
+
+  // The copy under the bar is for pointer users only, so it has no role to find it by.
+  const copy = page.locator('[aria-hidden="true"] th button', { hasText: 'Type' });
+  await expect(copy).toBeVisible();
+  await copy.click();
+
+  await expect(page.getByRole('columnheader', { name: 'Type' })).toHaveAttribute(
+    'aria-sort',
+    'ascending',
+  );
+  await expect.poll(() => firstRowBelowBar(page)).toBeGreaterThanOrEqual(0);
+  expect(await firstRowBelowBar(page)).toBeLessThan(80);
+});
+
 test('adds an incident from the side panel', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');

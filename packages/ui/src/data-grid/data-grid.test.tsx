@@ -43,14 +43,7 @@ const labels: DataGridLabels = {
 
 function renderGrid(props: Partial<Parameters<typeof DataGrid<Row>>[0]> = {}) {
   return render(
-    <DataGrid
-      rows={rows}
-      columns={columns}
-      getRowId={(row) => row.id}
-      label="Things"
-      labels={labels}
-      {...props}
-    />,
+    <DataGrid rows={rows} columns={columns} label="Things" labels={labels} {...props} />,
   );
 }
 
@@ -104,6 +97,30 @@ describe('DataGrid', () => {
 
     await user.click(screen.getByRole('button', { name: 'First page' }));
     expect(firstCell()).toHaveTextContent('Row 1');
+  });
+
+  it('shows the first of the new rows after paging or sorting, but not after filtering', async () => {
+    const user = userEvent.setup();
+    renderGrid();
+    // The user scrolled the rows and the page, so the top of the table is above the screen.
+    const region = screen.getByRole('region', { name: 'Things' });
+    region.scrollTop = 300;
+    region.getBoundingClientRect = () => ({ top: -500 }) as DOMRect;
+    const scrollIntoView = vi.fn();
+    region.scrollIntoView = scrollIntoView;
+
+    await user.click(screen.getByRole('button', { name: 'Next page' }));
+    expect(region.scrollTop).toBe(0);
+    expect(scrollIntoView).toHaveBeenLastCalledWith({ block: 'start' });
+
+    const countHeader = screen.getByRole('columnheader', { name: 'Count' });
+    await user.click(within(countHeader).getByRole('button'));
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Rows per page' }), '25');
+    expect(scrollIntoView).toHaveBeenCalledTimes(3);
+
+    await user.type(screen.getByRole('searchbox', { name: 'Name' }), 'row 11');
+    expect(await screen.findByText('1–11 of 11')).toBeInTheDocument();
+    expect(scrollIntoView).toHaveBeenCalledTimes(3);
   });
 
   it('keeps focus on "Next page" when it reaches the last page', async () => {

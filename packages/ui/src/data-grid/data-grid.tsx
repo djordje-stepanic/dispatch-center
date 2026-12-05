@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useId, useRef, useState } from 'react';
+import { useDeferredValue, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Button } from '../button/button';
 import { ColGroup, HeaderRow } from './header-row';
 import { Toolbar } from './toolbar';
@@ -11,7 +11,6 @@ import styles from './data-grid.module.css';
 export interface DataGridProps<T> {
   rows: readonly T[];
   columns: readonly DataGridColumn<T>[];
-  getRowId: (row: T) => string;
   /** Accessible name of the table. */
   label: string;
   labels: DataGridLabels;
@@ -36,7 +35,6 @@ const skeletonRows = Array.from({ length: 12 }, (_, index) => index);
 export function DataGrid<T>({
   rows,
   columns,
-  getRowId,
   label,
   labels,
   pageSizes = defaultPageSizes,
@@ -61,6 +59,9 @@ export function DataGrid<T>({
   const stickyRef = useRef<HTMLDivElement>(null);
   const stickyInnerRef = useRef<HTMLDivElement>(null);
   const [stuck, setStuck] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  // Set when the user pages or sorts, so the first of the new rows is brought into view.
+  const revealRef = useRef(false);
 
   // The header copy shows once the real header scrolls under the app's top bar.
   useEffect(() => {
@@ -83,6 +84,25 @@ export function DataGrid<T>({
       observer.disconnect();
     };
   }, []);
+
+  // New rows start at the first one. Paging and sorting also scroll the page back to the
+  // table when it is above the screen. Filtering doesn't, the filter fields are up there.
+  useLayoutEffect(() => {
+    const region = scrollRef.current;
+    const sticky = stickyRef.current;
+    if (!region || !sticky) {
+      return;
+    }
+    region.scrollTop = 0;
+    if (!revealRef.current) {
+      return;
+    }
+    revealRef.current = false;
+    const top = Number.parseFloat(getComputedStyle(sticky).top) || 0;
+    if (region.getBoundingClientRect().top < top) {
+      region.scrollIntoView({ block: 'start' });
+    }
+  }, [page, pageSize, sort, deferredFilters]);
 
   const visibleColumns = columns.filter((column) => !hidden.has(column.id));
   const sortColumn = columns.find((column) => column.id === sort?.columnId);
@@ -135,12 +155,19 @@ export function DataGrid<T>({
       sort?.columnId === columnId && sort.direction === 'ascending' ? 'descending' : 'ascending';
     setSort({ columnId, direction });
     setPage(0);
+    revealRef.current = true;
+  }
+
+  function changePage(target: number) {
+    setPage(target);
+    revealRef.current = true;
   }
 
   function changePageSize(size: number) {
     // Keep the first visible row on screen.
     setPage(Math.floor(pageWindow.start / size));
     setPageSize(size);
+    revealRef.current = true;
   }
 
   return (
@@ -174,6 +201,7 @@ export function DataGrid<T>({
       </div>
       {/* Focusable, so keyboard users can scroll a table wider than the screen. */}
       <div
+        ref={scrollRef}
         className={styles.scroll}
         role="region"
         aria-labelledby={captionId}
@@ -203,8 +231,11 @@ export function DataGrid<T>({
             aria-hidden={view === 'loading' || undefined}
           >
             {view === 'rows' &&
-              pageRows.map((row) => (
-                <tr key={getRowId(row)}>
+              // Keyed by position on the page, so paging and sorting only change the text in
+              // the rows (like row recycling in AG Grid). With a key per incident React removes
+              // all rows first, the page gets short for a moment and Safari jumps to the top.
+              pageRows.map((row, rowIndex) => (
+                <tr key={rowIndex}>
                   {visibleColumns.map((column) => (
                     <td key={column.id} data-align={column.align}>
                       {column.cell ? column.cell(row) : column.accessor(row)}
@@ -258,7 +289,7 @@ export function DataGrid<T>({
         pageSize={pageSize}
         pageSizes={pageSizes}
         labels={labels}
-        onPageChange={setPage}
+        onPageChange={changePage}
         onPageSizeChange={changePageSize}
       />
     </div>
