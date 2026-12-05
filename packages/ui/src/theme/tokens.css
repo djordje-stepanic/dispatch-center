@@ -1,0 +1,85 @@
+/* Design tokens. The only global CSS in the library; brands override them at runtime.
+   Sizes in rem (px / 16), colors with light-dark() for both themes. */
+:root {
+  color-scheme: light dark;
+
+  /* Brand (overridden per customer) */
+  --dc-color-accent: light-dark(#0b5cd5, #5b9dff);
+  --dc-color-accent-hover: light-dark(#094bb0, #7db1ff);
+  --dc-color-on-accent: light-dark(#ffffff, #0b1220);
+
+  /* Neutrals */
+  --dc-color-bg: light-dark(#f6f7f9, #0d1117);
+  --dc-color-surface: light-dark(#ffffff, #161b22);
+  --dc-color-surface-muted: light-dark(#f0f2f5, #1c2230);
+  --dc-color-border: light-dark(#d9dee5, #30363d);
+  --dc-color-text: light-dark(#1b1f24, #e6edf3);
+  --dc-color-text-muted: light-dark(#59636e, #9198a1);
+
+  /* Feedback */
+  --dc-color-danger: light-dark(#c62828, #ff7b72);
+  --dc-color-warning: light-dark(#9a6700, #d29922);
+  --dc-color-success: light-dark(#1a7f37, #3fb950);
+  --dc-color-info: light-dark(#0969da, #58a6ff);
+  --dc-color-focus: var(--dc-color-accent);
+
+  /* Typography: system fonts, no font download (fast, and no third-party request) */
+  --dc-font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --dc-font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --dc-font-size-xs: 0.75rem;
+  --dc-font-size-sm: 0.875rem;
+  --dc-font-size-md: 1rem;
+  --dc-font-size-lg: 1.125rem;
+  --dc-font-size-xl: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --dc-font-weight-regular: 400;
+  --dc-font-weight-medium: 500;
+  --dc-font-weight-bold: 650;
+  --dc-line-height: 1.5;
+
+  /* Spacing: 4px grid */
+  --dc-space-1: 0.25rem;
+  --dc-space-2: 0.5rem;
+  --dc-space-3: 0.75rem;
+  --dc-space-4: 1rem;
+  --dc-space-5: 1.5rem;
+  --dc-space-6: 2rem;
+  --dc-space-7: 3rem;
+
+  /* Shape and depth */
+  --dc-radius-sm: 0.25rem;
+  --dc-radius-md: 0.5rem;
+  --dc-radius-lg: 0.75rem;
+  --dc-border-width: 1px;
+  --dc-shadow-sm: 0 1px 2px light-dark(rgb(31 35 40 / 0.08), rgb(0 0 0 / 0.4));
+  --dc-shadow-lg: 0 8px 24px light-dark(rgb(31 35 40 / 0.16), rgb(0 0 0 / 0.5));
+
+  /* Touch: 44px targets on coarse pointers (Apple HIG), 32px with a mouse */
+  --dc-target-size: 2rem;
+
+  /* Motion */
+  --dc-duration-fast: 120ms;
+  --dc-duration-normal: 200ms;
+  --dc-easing: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (pointer: coarse) {
+  :root {
+    --dc-target-size: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dc-duration-fast: 0ms;
+    --dc-duration-normal: 0ms;
+  }
+}
+
+/* Explicit user choice wins over the system setting. */
+:root[data-color-scheme='light'] {
+  color-scheme: light;
+}
+
+:root[data-color-scheme='dark'] {
+  color-scheme: dark;
+}
