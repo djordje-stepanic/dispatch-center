@@ -1,0 +1,102 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+
+const firstPage = '1–50 of 100,000';
+const table = (page: Page) => page.getByRole('table', { name: 'Incidents' });
+
+async function openFilters(page: Page) {
+  // On phones the filters are folded behind a button.
+  const toggle = page.getByRole('button', { name: 'Filters' });
+  if (await toggle.isVisible()) {
+    await toggle.click();
+  }
+}
+
+test('shows the newest incidents first', async ({ page }) => {
+  await page.goto('/');
+
+  await expect(page.getByText(firstPage)).toBeVisible();
+  await expect(table(page).getByRole('row').nth(1)).toBeVisible();
+  await expect(page.getByRole('columnheader', { name: 'Time' })).toHaveAttribute(
+    'aria-sort',
+    'descending',
+  );
+});
+
+test('shows placeholder rows while the data loads', async ({ page }) => {
+  await page.route('**/data/incidents.json', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await route.continue();
+  });
+  await page.goto('/');
+
+  await expect(table(page)).toHaveAttribute('aria-busy', 'true');
+  await expect(page.getByText(firstPage)).toBeVisible();
+  await expect(table(page)).not.toHaveAttribute('aria-busy');
+});
+
+test('shows an error and loads again on retry', async ({ page }) => {
+  let fail = true;
+  await page.route('**/data/incidents.json', (route) =>
+    fail ? route.fulfill({ status: 500 }) : route.continue(),
+  );
+  await page.goto('/');
+
+  await expect(page.getByRole('alert')).toHaveText("Couldn't load the data.");
+  fail = false;
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByText(firstPage)).toBeVisible();
+});
+
+test('moves between pages', async ({ page }) => {
+  await page.goto('/');
+
+  await page.getByRole('button', { name: 'Next page' }).click();
+  await expect(page.getByText('51–100 of 100,000')).toBeVisible();
+});
+
+test('sorts by a column', async ({ page }) => {
+  await page.goto('/');
+
+  await page.getByRole('button', { name: 'Address' }).click();
+  await expect(page.getByRole('columnheader', { name: 'Address' })).toHaveAttribute(
+    'aria-sort',
+    'ascending',
+  );
+});
+
+test('filters the rows and clears the filters from the empty view', async ({ page }) => {
+  await page.goto('/');
+  await openFilters(page);
+
+  await page.getByRole('searchbox', { name: 'Type' }).fill('no such call type');
+  await expect(page.getByText('No results match these filters.')).toBeVisible();
+
+  await table(page).getByRole('button', { name: 'Clear filters' }).click();
+  await expect(page.getByText(firstPage)).toBeVisible();
+});
+
+test('lets a vertical swipe on the rows scroll the page', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Only phones scroll the page by touch');
+  await page.goto('/');
+
+  // Contained overscroll on the vertical axis would stop the page from scrolling.
+  await expect(page.getByRole('region', { name: 'Incidents' })).toHaveCSS(
+    'overscroll-behavior-y',
+    'auto',
+  );
+});
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`has no accessibility violations axe can find (${colorScheme})`, async ({ page }) => {
+    // No motion: axe would measure the colors halfway through a fade-in.
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    await page.goto('/');
+    await expect(page.getByText(firstPage)).toBeVisible();
+
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(violations).toEqual([]);
+  });
+}

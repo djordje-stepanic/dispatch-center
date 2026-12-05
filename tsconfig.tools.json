@@ -9,5 +9,5 @@
     "erasableSyntaxOnly": true,
     "types": ["node"]
   },
-  "include": ["vitest.config.ts", "vitest.setup.ts", "scripts"]
+  "include": ["vitest.config.ts", "vitest.setup.ts", "playwright.config.ts", "scripts", "e2e"]
 }
