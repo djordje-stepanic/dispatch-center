@@ -13,8 +13,18 @@
   border-radius: var(--dc-radius-md);
 }
 
-/* Phones: wide buttons, easy to reach with a thumb. */
+/* Phones: wide buttons, easy to reach with a thumb. They stay at the bottom of the sheet,
+   right above the keyboard, while the fields scroll. */
 @media (width < 40rem) {
+  .actions {
+    position: sticky;
+    bottom: calc(-1 * var(--dc-space-5));
+    margin: 0 calc(-1 * var(--dc-space-5)) calc(-1 * var(--dc-space-5));
+    padding: var(--dc-space-3) var(--dc-space-5) var(--dc-space-5);
+    background: var(--dc-color-surface);
+    border-top: var(--dc-border-width) solid var(--dc-color-border);
+  }
+
   .actions > * {
     flex: 1;
   }

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SidePanel } from './side-panel';
 
 function renderPanel(open: boolean, onClose = vi.fn()) {
@@ -50,6 +50,30 @@ describe('SidePanel', () => {
 
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('with an on-screen keyboard', () => {
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it('moves up by the part of the screen the keyboard covers', () => {
+      // Like Safari on iOS: the page keeps its height, the visible part gets smaller.
+      const viewport = Object.assign(new EventTarget(), { height: 844, offsetTop: 0 });
+      vi.stubGlobal('visualViewport', viewport);
+      vi.stubGlobal('innerHeight', 844);
+      renderPanel(true);
+      const dialog = screen.getByRole('dialog');
+
+      viewport.height = 508;
+      viewport.dispatchEvent(new Event('resize'));
+      expect(dialog.style.getPropertyValue('--dc-keyboard-inset')).toBe('336px');
+      expect(dialog.style.getPropertyValue('--dc-visible-height')).toBe('508px');
+
+      viewport.height = 844;
+      viewport.dispatchEvent(new Event('resize'));
+      expect(dialog.style.getPropertyValue('--dc-keyboard-inset')).toBe('0px');
     });
   });
 });

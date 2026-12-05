@@ -87,6 +87,31 @@ export function SidePanel({ open, onClose, title, closeLabel, children }: SidePa
     };
   }, [open]);
 
+  // Phones: the sheet stays above the on-screen keyboard. Safari on iOS doesn't resize the page
+  // for the keyboard, it only makes the visible part (the visual viewport) smaller.
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    const viewport = window.visualViewport;
+    if (!open || !dialog || !viewport) {
+      return;
+    }
+    function update() {
+      if (!dialog || !viewport) {
+        return;
+      }
+      const covered = window.innerHeight - viewport.height - viewport.offsetTop;
+      dialog.style.setProperty('--dc-keyboard-inset', `${String(Math.max(0, covered))}px`);
+      dialog.style.setProperty('--dc-visible-height', `${String(viewport.height)}px`);
+    }
+    update();
+    viewport.addEventListener('resize', update);
+    viewport.addEventListener('scroll', update);
+    return () => {
+      viewport.removeEventListener('resize', update);
+      viewport.removeEventListener('scroll', update);
+    };
+  }, [open]);
+
   return (
     <dialog ref={dialogRef} className={styles.panel} aria-labelledby={titleId}>
       <div className={styles.inner}>
