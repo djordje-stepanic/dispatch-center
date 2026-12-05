@@ -1,6 +1,6 @@
-import { useDeferredValue, useId, useState } from 'react';
+import { useDeferredValue, useEffect, useId, useRef, useState } from 'react';
 import { Button } from '../button/button';
-import { ArrowUpIcon, SortIcon } from '../icons';
+import { ColGroup, HeaderRow } from './header-row';
 import { Toolbar } from './toolbar';
 import { paginate } from './paginate';
 import { Pagination } from './pagination';
@@ -29,7 +29,6 @@ export interface DataGridProps<T> {
 }
 
 const defaultPageSizes = [25, 50, 100];
-const defaultColumnWidth = '10rem';
 // Different widths per cell, so the placeholder looks like text and not like a grid of bars.
 const skeletonWidths = ['72%', '48%', '86%', '60%', '78%', '54%', '66%'];
 const skeletonRows = Array.from({ length: 12 }, (_, index) => index);
@@ -58,6 +57,32 @@ export function DataGrid<T>({
   );
   // Typing updates the field right away; the 100k rows are filtered when React has time.
   const deferredFilters = useDeferredValue(filters);
+  const theadRef = useRef<HTMLTableSectionElement>(null);
+  const stickyRef = useRef<HTMLDivElement>(null);
+  const stickyInnerRef = useRef<HTMLDivElement>(null);
+  const [stuck, setStuck] = useState(false);
+
+  // The header copy shows once the real header scrolls under the app's top bar.
+  useEffect(() => {
+    const thead = theadRef.current;
+    const sticky = stickyRef.current;
+    if (!thead || !sticky) {
+      return;
+    }
+    const top = Number.parseFloat(getComputedStyle(sticky).top) || 0;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry) {
+          setStuck(entry.intersectionRatio < 1 && entry.boundingClientRect.top < top);
+        }
+      },
+      { rootMargin: `-${top}px 0px 0px 0px`, threshold: [0, 1] },
+    );
+    observer.observe(thead);
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
 
   const visibleColumns = columns.filter((column) => !hidden.has(column.id));
   const sortColumn = columns.find((column) => column.id === sort?.columnId);
@@ -129,6 +154,24 @@ export function DataGrid<T>({
         onClearFilters={clearFilters}
         onToggleColumn={toggleColumn}
       />
+      {/* A copy of the header that stays under the app's top bar while the page scrolls, like the
+          sticky header in Ant Design. Pointer users can sort from it. Keyboard and screen reader
+          users have the real header in the table, so the copy is hidden from them. */}
+      <div
+        ref={stickyRef}
+        className={styles.stickyHead}
+        data-stuck={stuck || undefined}
+        aria-hidden="true"
+      >
+        <div ref={stickyInnerRef} className={styles.stickyHeadInner}>
+          <table className={styles.table}>
+            <ColGroup columns={visibleColumns} />
+            <thead>
+              <HeaderRow columns={visibleColumns} sort={sort} onSort={toggleSort} copy />
+            </thead>
+          </table>
+        </div>
+      </div>
       {/* Focusable, so keyboard users can scroll a table wider than the screen. */}
       <div
         className={styles.scroll}
@@ -137,39 +180,20 @@ export function DataGrid<T>({
         tabIndex={0}
         // Dim the old rows while new filter results are on the way.
         data-stale={filters !== deferredFilters || undefined}
+        // The header copy follows when the table scrolls sideways.
+        onScroll={(event) => {
+          if (stickyInnerRef.current) {
+            stickyInnerRef.current.scrollLeft = event.currentTarget.scrollLeft;
+          }
+        }}
       >
         <table className={styles.table} aria-busy={status === 'loading' || undefined}>
           <caption id={captionId} className={styles.caption}>
             {label}
           </caption>
-          <colgroup>
-            {visibleColumns.map((column) => (
-              <col key={column.id} style={{ width: column.width ?? defaultColumnWidth }} />
-            ))}
-          </colgroup>
-          <thead>
-            <tr>
-              {visibleColumns.map((column) => {
-                const direction = sort?.columnId === column.id ? sort.direction : undefined;
-                return (
-                  <th key={column.id} scope="col" data-align={column.align} aria-sort={direction}>
-                    {column.sortable === false ? (
-                      column.label
-                    ) : (
-                      <button
-                        type="button"
-                        className={styles.sortButton}
-                        onClick={() => toggleSort(column.id)}
-                      >
-                        {column.label}
-                        {/* One arrow that turns around, so the change is easy to follow. */}
-                        {direction ? <ArrowUpIcon /> : <SortIcon />}
-                      </button>
-                    )}
-                  </th>
-                );
-              })}
-            </tr>
+          <ColGroup columns={visibleColumns} />
+          <thead ref={theadRef}>
+            <HeaderRow columns={visibleColumns} sort={sort} onSort={toggleSort} />
           </thead>
           {/* The key starts the fade-in again only when the view changes, not on every page. */}
           <tbody

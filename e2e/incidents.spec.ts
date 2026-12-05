@@ -87,6 +87,34 @@ test('lets a vertical swipe on the rows scroll the page', async ({ page, isMobil
   );
 });
 
+test('keeps the column headers under the top bar while the page scrolls', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'On larger screens the page fits and only the rows scroll');
+  await page.goto('/');
+  await expect(page.getByText(firstPage)).toBeVisible();
+
+  // Which column header is right under the top bar, near the left edge of the table.
+  const headerUnderBar = () =>
+    page.evaluate(() => {
+      const bar = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
+      return document.elementFromPoint(40, bar + 12)?.closest('th')?.textContent ?? null;
+    });
+
+  await page.evaluate(() => window.scrollTo(0, 1200));
+  await expect.poll(headerUnderBar).toBe('Time');
+
+  // It follows the table when it scrolls sideways.
+  await page
+    .getByRole('region', { name: 'Incidents' })
+    .evaluate((region) => region.scrollTo({ left: 220 }));
+  await expect.poll(headerUnderBar).toBe('Type');
+
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect.poll(headerUnderBar).toBeNull();
+});
+
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`has no accessibility violations axe can find (${colorScheme})`, async ({ page }) => {
     // No motion: axe would measure the colors halfway through a fade-in.

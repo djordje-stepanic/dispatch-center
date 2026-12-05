@@ -7,7 +7,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--dc-space-4);
-  min-height: 3.5rem;
+  min-height: var(--app-topbar-height);
   padding-top: env(safe-area-inset-top);
   padding-inline: max(var(--dc-space-4), env(safe-area-inset-left))
     max(var(--dc-space-4), env(safe-area-inset-right));

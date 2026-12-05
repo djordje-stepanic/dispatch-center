@@ -42,7 +42,7 @@ const labels: DataGridLabels = {
 };
 
 function renderGrid(props: Partial<Parameters<typeof DataGrid<Row>>[0]> = {}) {
-  render(
+  return render(
     <DataGrid
       rows={rows}
       columns={columns}
@@ -253,5 +253,32 @@ describe('DataGrid', () => {
 
     await user.click(within(message).getByRole('button', { name: 'Clear filters' }));
     expect(await screen.findByText('1–50 of 120')).toBeInTheDocument();
+  });
+
+  // The copy comes before the table in the page, so its thead is the first one.
+  const headerCopy = (container: HTMLElement) =>
+    container.querySelector<HTMLElement>('thead') ?? document.body;
+
+  it('keeps the sticky header copy away from keyboard and screen reader users', () => {
+    const { container } = renderGrid();
+    const copy = headerCopy(container);
+
+    expect(copy.closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(screen.getAllByRole('columnheader')).toHaveLength(2);
+    for (const button of copy.querySelectorAll('button')) {
+      expect(button).toHaveAttribute('tabindex', '-1');
+    }
+  });
+
+  it('sorts from the sticky header copy too', async () => {
+    const user = userEvent.setup();
+    const { container } = renderGrid();
+
+    await user.click(within(headerCopy(container)).getByText('Count'));
+
+    expect(screen.getByRole('columnheader', { name: 'Count' })).toHaveAttribute(
+      'aria-sort',
+      'ascending',
+    );
   });
 });

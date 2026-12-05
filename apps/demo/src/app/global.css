@@ -5,6 +5,11 @@
   box-sizing: border-box;
 }
 
+:root {
+  /* The sticky top bar. The table's sticky header sits right under it. */
+  --app-topbar-height: calc(3.5rem + env(safe-area-inset-top));
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
