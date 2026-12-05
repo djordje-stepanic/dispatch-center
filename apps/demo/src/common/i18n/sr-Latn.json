@@ -1,0 +1,10 @@
+{
+  "app": {
+    "skipToContent": "Preskoči na sadržaj"
+  },
+  "incidents": {
+    "count_one": "{{count, number}} incident",
+    "count_few": "{{count, number}} incidenta",
+    "count_other": "{{count, number}} incidenata"
+  }
+}

@@ -29,3 +29,24 @@
 .main {
   padding: var(--dc-space-4);
 }
+
+.main:focus {
+  outline: none;
+}
+
+.skipLink {
+  position: absolute;
+  top: var(--dc-space-2);
+  left: var(--dc-space-2);
+  z-index: 1;
+  padding: var(--dc-space-2) var(--dc-space-3);
+  color: var(--dc-color-accent);
+  background: var(--dc-color-surface);
+  border-radius: var(--dc-radius-md);
+  box-shadow: var(--dc-shadow-lg);
+  translate: 0 -200%;
+}
+
+.skipLink:focus {
+  translate: none;
+}

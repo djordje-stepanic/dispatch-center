@@ -4,7 +4,10 @@ import type { Brand } from '../brand';
 export const northgateBrand: Brand = {
   id: 'northgate',
   name: 'Northgate Fire & Rescue',
-  tagline: 'Incident dashboard',
+  tagline: {
+    en: 'Incident dashboard',
+    'sr-Latn': 'Pregled incidenata',
+  },
   tokens: {
     '--dc-color-accent': 'light-dark(#b42318, #ff8a7a)',
     '--dc-color-accent-hover': 'light-dark(#912018, #ffa89b)',

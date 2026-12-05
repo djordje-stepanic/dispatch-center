@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
 import { applyBrand, findBrand } from './brands';
 import { loadAppConfig } from './common/config/app-config';
+import { initI18n, toLocale } from './common/i18n';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
@@ -15,6 +16,7 @@ if (!rootElement) {
 const config = await loadAppConfig();
 const brand = findBrand(config.brand);
 applyBrand(brand);
+await initI18n(toLocale(config.locale));
 
 createRoot(rootElement).render(
   <StrictMode>

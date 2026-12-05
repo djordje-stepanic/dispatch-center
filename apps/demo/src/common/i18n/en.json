@@ -1,0 +1,9 @@
+{
+  "app": {
+    "skipToContent": "Skip to content"
+  },
+  "incidents": {
+    "count_one": "{{count, number}} incident",
+    "count_other": "{{count, number}} incidents"
+  }
+}

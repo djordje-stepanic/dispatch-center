@@ -1,8 +1,10 @@
+import type { Locale } from '../common/i18n';
+
 // One file per customer. A new brand needs no component changes.
 export interface Brand {
   id: string;
   name: string;
-  tagline: string;
+  tagline: Record<Locale, string>;
   /** Overrides for the library's CSS variables. */
   tokens: Record<`--dc-${string}`, string>;
 }
