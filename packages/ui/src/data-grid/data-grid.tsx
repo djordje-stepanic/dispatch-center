@@ -29,6 +29,7 @@ export interface DataGridProps<T> {
 }
 
 const defaultPageSizes = [25, 50, 100];
+const defaultColumnWidth = '10rem';
 // Different widths per cell, so the placeholder looks like text and not like a grid of bars.
 const skeletonWidths = ['72%', '48%', '86%', '60%', '78%', '54%', '66%'];
 const skeletonRows = Array.from({ length: 12 }, (_, index) => index);
@@ -143,7 +144,7 @@ export function DataGrid<T>({
           </caption>
           <colgroup>
             {visibleColumns.map((column) => (
-              <col key={column.id} style={column.width ? { width: column.width } : undefined} />
+              <col key={column.id} style={{ width: column.width ?? defaultColumnWidth }} />
             ))}
           </colgroup>
           <thead>

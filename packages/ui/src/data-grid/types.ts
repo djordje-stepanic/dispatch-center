@@ -14,7 +14,10 @@ export interface DataGridColumn<T> {
   /** Default true. */
   sortable?: boolean;
   filter?: DataGridFilter;
-  /** CSS width, e.g. "12rem". The table has a fixed layout, so columns don't jump between pages. */
+  /**
+   * CSS width, default "10rem". The table has a fixed layout, so columns don't jump between pages.
+   * When the columns are wider than the screen, the table scrolls sideways.
+   */
   width?: string;
   align?: 'start' | 'end';
 }

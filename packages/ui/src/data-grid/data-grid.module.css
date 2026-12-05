@@ -30,8 +30,9 @@
 }
 
 .table {
+  /* With a fixed layout the table grows to the sum of the column widths, so narrow screens
+     scroll sideways. (min-width: max-content made Firefox columns millions of pixels wide.) */
   width: 100%;
-  min-width: max-content;
   table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
