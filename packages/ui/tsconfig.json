@@ -3,7 +3,8 @@
   "compilerOptions": {
     "outDir": "../../node_modules/.tsc/ui",
     "emitDeclarationOnly": true,
-    "declaration": true
+    "declaration": true,
+    "types": ["@testing-library/jest-dom/vitest"]
   },
   "include": ["src"]
 }

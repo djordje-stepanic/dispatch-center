@@ -4,8 +4,12 @@
     "outDir": "../../node_modules/.tsc/demo",
     "emitDeclarationOnly": true,
     "declaration": true,
-    "types": ["vite/client"]
+    "types": ["vite/client", "@testing-library/jest-dom/vitest"]
   },
   "include": ["src"],
-  "references": [{ "path": "../../packages/ui" }]
+  "references": [
+    {
+      "path": "../../packages/ui"
+    }
+  ]
 }

@@ -1,0 +1,9 @@
+#!/bin/sh
+# Fast checks before every commit. The full check runs before push (pre-push) and in CI.
+# Use the Node version from .nvmrc when nvm is available.
+export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+if [ -s "$NVM_DIR/nvm.sh" ]; then
+  . "$NVM_DIR/nvm.sh"
+  nvm use --silent >/dev/null
+fi
+pnpm lint && pnpm typecheck
