@@ -69,3 +69,8 @@ export const AlertIcon = () => (
     <path d="M12 7.5v5M12 16.5h.01" />
   </Icon>
 );
+export const CloseIcon = () => (
+  <Icon>
+    <path d="M18 6 6 18M6 6l12 12" />
+  </Icon>
+);

@@ -31,7 +31,9 @@
       "rescue": "Spasavanje",
       "hazard": "Opasnost",
       "other": "Ostalo"
-    }
+    },
+    "new": "Novi incident",
+    "added": "Incident dodat: {{title}}"
   },
   "grid": {
     "rowsPerPage": "Redova po strani",
@@ -50,5 +52,25 @@
     "retry": "Pokušaj ponovo",
     "noRows": "Ovde još nema ničega.",
     "noResults": "Nema rezultata za ove filtere."
+  },
+  "incidentForm": {
+    "newTitle": "Novi incident",
+    "title": "Vrsta poziva",
+    "titleHint": "Na primer Aid Response ili Car Fire. Kategorija se određuje iz nje.",
+    "time": "Vreme",
+    "timeHint": "Vreme dispečerskog centra ({{zone}})",
+    "address": "Adresa (nije obavezno)",
+    "save": "Sačuvaj",
+    "saving": "Čuvanje…",
+    "cancel": "Otkaži",
+    "close": "Zatvori",
+    "saveError": "Incident nije sačuvan. Pokušaj ponovo.",
+    "errors": {
+      "titleRequired": "Unesi vrstu poziva",
+      "timeRequired": "Unesi datum i vreme",
+      "timeInvalid": "Unesi pravi datum i vreme",
+      "timeFuture": "Vreme ne može biti u budućnosti",
+      "tooLong": "Najviše {{max}} znakova"
+    }
   }
 }

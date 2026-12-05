@@ -1,0 +1,129 @@
+/* Desktop and tablet: a panel from the right, the table stays visible behind it. */
+.panel {
+  position: fixed;
+  inset: 0 0 0 auto;
+  box-sizing: border-box;
+  width: min(28rem, 100%);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  color: var(--dc-color-text);
+  background: var(--dc-color-surface);
+  border: none;
+  border-left: var(--dc-border-width) solid var(--dc-color-border);
+  box-shadow: var(--dc-shadow-lg);
+  animation: slide-in var(--dc-duration-slow) var(--dc-easing);
+}
+
+.panel[data-closing] {
+  animation: slide-out var(--dc-duration-normal) var(--dc-easing) forwards;
+}
+
+/* Fixed values: older browsers don't pass custom properties to ::backdrop. */
+.panel::backdrop {
+  background: rgb(0 0 0 / 35%);
+  animation: fade-in 320ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.panel[data-closing]::backdrop {
+  animation: fade-out 220ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dc-space-3);
+  padding: var(--dc-space-3) var(--dc-space-3) var(--dc-space-3) var(--dc-space-5);
+  border-bottom: var(--dc-border-width) solid var(--dc-color-border);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--dc-font-size-xl);
+  font-weight: var(--dc-font-weight-bold);
+  letter-spacing: var(--dc-letter-spacing-tight);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  padding: var(--dc-space-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Phones: a sheet from the bottom, like on iOS. It leaves a strip of the page visible on top. */
+@media (width < 40rem) {
+  .panel {
+    inset: auto 0 0;
+    width: 100%;
+    height: auto;
+    max-height: calc(100dvh - 2.5rem - env(safe-area-inset-top));
+    padding-bottom: env(safe-area-inset-bottom);
+    border-left: none;
+    border-radius: var(--dc-radius-lg) var(--dc-radius-lg) 0 0;
+    animation-name: sheet-in;
+  }
+
+  .panel[data-closing] {
+    animation-name: sheet-out;
+  }
+
+  .inner {
+    height: auto;
+    max-height: inherit;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel::backdrop,
+  .panel[data-closing]::backdrop {
+    animation: none;
+  }
+}
+
+@keyframes slide-in {
+  from {
+    translate: 100% 0;
+  }
+}
+
+@keyframes slide-out {
+  to {
+    translate: 100% 0;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    translate: 0 100%;
+  }
+}
+
+@keyframes sheet-out {
+  to {
+    translate: 0 100%;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}

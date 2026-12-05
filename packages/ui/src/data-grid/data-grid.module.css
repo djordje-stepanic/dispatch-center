@@ -214,9 +214,11 @@ th:not([aria-sort]) .sortButton:is(:hover, :focus-visible) svg {
   display: flex;
   align-items: center;
   gap: var(--dc-space-2);
+  white-space: nowrap;
 }
 
-.pageSizeSelect {
+/* Two classes, so the field's own full width can't win when the CSS files load in another order. */
+.pageSize .pageSizeSelect {
   width: auto;
 }
 

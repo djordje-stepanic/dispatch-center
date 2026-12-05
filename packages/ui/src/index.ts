@@ -5,6 +5,7 @@ export { Button, type ButtonProps, type ButtonVariant } from './button/button';
 export { DataGrid, type DataGridProps } from './data-grid/data-grid';
 export { Input, Select } from './field/field';
 export { Form, FormField, type FormFieldProps, type FormProps } from './form/form';
+export { SidePanel, type SidePanelProps } from './side-panel/side-panel';
 export type {
   CellValue,
   DataGridColumn,

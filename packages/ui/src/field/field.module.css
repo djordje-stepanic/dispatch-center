@@ -31,6 +31,12 @@
   color: var(--dc-color-text-muted);
 }
 
+/* iOS centers the date and time text and ignores the height; keep it like the other fields. */
+.control::-webkit-date-and-time-value {
+  min-height: 1.2em;
+  text-align: start;
+}
+
 /* Safari adds its own inner padding and rounded corners to search fields. */
 .control::-webkit-search-decoration {
   appearance: none;

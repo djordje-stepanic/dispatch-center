@@ -1,0 +1,21 @@
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--dc-space-2);
+}
+
+.saveError {
+  margin: 0;
+  padding: var(--dc-space-3);
+  font-size: var(--dc-font-size-md);
+  color: var(--dc-color-danger);
+  background: var(--dc-color-danger-soft);
+  border-radius: var(--dc-radius-md);
+}
+
+/* Phones: wide buttons, easy to reach with a thumb. */
+@media (width < 40rem) {
+  .actions > * {
+    flex: 1;
+  }
+}

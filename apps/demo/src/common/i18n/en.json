@@ -30,7 +30,9 @@
       "rescue": "Rescue",
       "hazard": "Hazard",
       "other": "Other"
-    }
+    },
+    "new": "New incident",
+    "added": "Incident added: {{title}}"
   },
   "grid": {
     "rowsPerPage": "Rows per page",
@@ -49,5 +51,25 @@
     "retry": "Try again",
     "noRows": "Nothing here yet.",
     "noResults": "No results match these filters."
+  },
+  "incidentForm": {
+    "newTitle": "New incident",
+    "title": "Call type",
+    "titleHint": "For example Aid Response or Car Fire. The category follows from it.",
+    "time": "Time",
+    "timeHint": "Dispatch center time ({{zone}})",
+    "address": "Address (optional)",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "close": "Close",
+    "saveError": "Couldn't save the incident. Try again.",
+    "errors": {
+      "titleRequired": "Enter the call type",
+      "timeRequired": "Enter the date and time",
+      "timeInvalid": "Enter a real date and time",
+      "timeFuture": "The time can't be in the future",
+      "tooLong": "Use {{max}} characters or fewer"
+    }
   }
 }

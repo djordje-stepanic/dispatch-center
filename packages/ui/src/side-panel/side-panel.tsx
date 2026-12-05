@@ -1,0 +1,107 @@
+import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { Button } from '../button/button';
+import { CloseIcon } from '../icons';
+import styles from './side-panel.module.css';
+
+export interface SidePanelProps {
+  open: boolean;
+  /** Escape, the close button and a tap outside the panel all ask the app to close it. */
+  onClose: () => void;
+  title: string;
+  closeLabel: string;
+  children: ReactNode;
+}
+
+// A native modal <dialog>: the browser traps focus, makes the page behind it inert
+// and returns focus to the button that opened it.
+export function SidePanel({ open, onClose, title, closeLabel, children }: SidePanelProps) {
+  const titleId = useId();
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) {
+      return;
+    }
+    // The app decides when the panel closes, so it can finish an animation or keep it open.
+    function cancel(event: Event) {
+      event.preventDefault();
+      onCloseRef.current();
+    }
+    // A click on the dialog itself is a click on the backdrop: the content fills the dialog.
+    function clickOutside(event: MouseEvent) {
+      if (event.target === dialog) {
+        onCloseRef.current();
+      }
+    }
+    // The browser can still close the dialog on its own, e.g. a second Escape in Chrome.
+    function closed() {
+      onCloseRef.current();
+    }
+    dialog.addEventListener('cancel', cancel);
+    dialog.addEventListener('click', clickOutside);
+    dialog.addEventListener('close', closed);
+    return () => {
+      dialog.removeEventListener('cancel', cancel);
+      dialog.removeEventListener('click', clickOutside);
+      dialog.removeEventListener('close', closed);
+    };
+  }, []);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) {
+      return;
+    }
+    if (open) {
+      delete dialog.dataset.closing;
+      if (!dialog.open) {
+        dialog.showModal();
+        // Start in the content, e.g. the first form field, not on the close button.
+        bodyRef.current?.querySelector<HTMLElement>('input, select, textarea')?.focus();
+      }
+      return;
+    }
+    if (!dialog.open) {
+      return;
+    }
+    // Let the panel slide out before it leaves the screen.
+    dialog.dataset.closing = '';
+    let current = true;
+    void Promise.allSettled(dialog.getAnimations().map((animation) => animation.finished)).then(
+      () => {
+        if (current) {
+          delete dialog.dataset.closing;
+          dialog.close();
+        }
+      },
+    );
+    return () => {
+      current = false;
+    };
+  }, [open]);
+
+  return (
+    <dialog ref={dialogRef} className={styles.panel} aria-labelledby={titleId}>
+      <div className={styles.inner}>
+        <header className={styles.header}>
+          <h2 id={titleId} className={styles.title}>
+            {title}
+          </h2>
+          <Button variant="ghost" iconOnly aria-label={closeLabel} onClick={onClose}>
+            <CloseIcon />
+          </Button>
+        </header>
+        <div ref={bodyRef} className={styles.body}>
+          {children}
+        </div>
+      </div>
+    </dialog>
+  );
+}

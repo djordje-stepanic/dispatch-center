@@ -115,12 +115,44 @@ test('keeps the column headers under the top bar while the page scrolls', async 
   await expect.poll(headerUnderBar).toBeNull();
 });
 
-for (const colorScheme of ['light', 'dark'] as const) {
-  test(`has no accessibility violations axe can find (${colorScheme})`, async ({ page }) => {
+test('adds an incident from the side panel', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.getByText(firstPage)).toBeVisible();
+
+  await page.getByRole('button', { name: 'New incident' }).click();
+  const panel = page.getByRole('dialog', { name: 'New incident' });
+  const callType = panel.getByRole('textbox', { name: 'Call type' });
+  await expect(callType).toBeFocused();
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(violations).toEqual([]);
+
+  await panel.getByRole('button', { name: 'Save' }).click();
+  await expect(panel.getByText('Enter the call type')).toBeVisible();
+  await expect(callType).toBeFocused();
+
+  await callType.fill('Car Fire');
+  await panel.getByRole('button', { name: 'Save' }).click();
+
+  await expect(page.getByRole('status')).toHaveText('Incident added: Car Fire');
+  await expect(panel).toBeHidden();
+  await expect(page.getByText('1–50 of 100,001')).toBeVisible();
+  await expect(table(page).getByRole('row').nth(1)).toContainText('Car Fire');
+});
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`has no accessibility violations axe can find (${theme} theme)`, async ({ page }) => {
     // No motion: axe would measure the colors halfway through a fade-in.
-    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
     await expect(page.getByText(firstPage)).toBeVisible();
+    // The app starts light and remembers the user's choice.
+    if (theme === 'dark') {
+      await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+      await expect(page.locator('html')).toHaveAttribute('data-color-scheme', 'dark');
+    }
 
     const { violations } = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

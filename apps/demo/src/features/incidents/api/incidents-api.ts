@@ -31,6 +31,8 @@ interface MockOptions {
 // A fake server that keeps the snapshot in memory. It only lives for one page load.
 export function createMockIncidentsApi({ snapshotUrl, latency = 400 }: MockOptions): IncidentsApi {
   let server: Promise<IncidentList> | undefined;
+  // Ids for new incidents. A counter, because crypto.randomUUID() needs HTTPS or localhost.
+  let created = 0;
 
   async function loadSnapshot(): Promise<IncidentList> {
     const response = await fetch(snapshotUrl);
@@ -61,7 +63,8 @@ export function createMockIncidentsApi({ snapshotUrl, latency = 400 }: MockOptio
 
     async create(draft) {
       const [current] = await Promise.all([data(), wait(latency)]);
-      const incident = toIncident(crypto.randomUUID(), draft);
+      created += 1;
+      const incident = toIncident(`NEW-${String(created)}`, draft);
       current.incidents = insertByTime(current.incidents, incident);
       return incident;
     },

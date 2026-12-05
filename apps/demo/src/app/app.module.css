@@ -92,7 +92,15 @@
 }
 
 .pageHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--dc-space-4);
   margin-bottom: var(--dc-space-5);
+}
+
+.pageHeading {
+  min-width: 0;
 }
 
 .pageTitle {

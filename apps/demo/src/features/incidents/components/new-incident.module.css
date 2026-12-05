@@ -1,0 +1,39 @@
+.icon {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+/* A short message at the bottom, like a toast. Taps go through to the page. */
+.noticeArea {
+  position: fixed;
+  inset: auto 0 calc(var(--dc-space-5) + env(safe-area-inset-bottom));
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  padding-inline: var(--dc-space-4);
+  pointer-events: none;
+}
+
+.notice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dc-space-2);
+  max-width: 100%;
+  margin: 0;
+  padding: var(--dc-space-3) var(--dc-space-4);
+  font-size: var(--dc-font-size-md);
+  font-weight: var(--dc-font-weight-medium);
+  color: var(--dc-color-surface);
+  background: var(--dc-color-text);
+  border-radius: var(--dc-radius-full);
+  box-shadow: var(--dc-shadow-lg);
+  animation: notice-in var(--dc-duration-slow) var(--dc-easing);
+}
+
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}

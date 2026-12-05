@@ -1,7 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import type { Brand } from '../common/brands';
 import { useLocale } from '../common/i18n';
-import { IncidentsSummary, IncidentsTable, type IncidentsStore } from '../features/incidents';
+import {
+  IncidentsSummary,
+  IncidentsTable,
+  NewIncident,
+  type IncidentsStore,
+} from '../features/incidents';
 import styles from './app.module.css';
 import { ExternalLinkIcon } from './icons';
 import { Logo } from './logo';
@@ -49,9 +54,12 @@ export function App({ brand, incidents }: AppProps) {
       {/* tabIndex so the skip link moves focus here, not just the scroll position. */}
       <main className={styles.main} id="main" tabIndex={-1}>
         <div className={styles.pageHeader}>
-          <h1 className={styles.pageTitle}>{t('incidents.title')}</h1>
-          <p className={styles.pageDescription}>{t('incidents.description')}</p>
-          <IncidentsSummary store={incidents} />
+          <div className={styles.pageHeading}>
+            <h1 className={styles.pageTitle}>{t('incidents.title')}</h1>
+            <p className={styles.pageDescription}>{t('incidents.description')}</p>
+            <IncidentsSummary store={incidents} />
+          </div>
+          <NewIncident store={incidents} />
         </div>
         <IncidentsTable store={incidents} />
       </main>
