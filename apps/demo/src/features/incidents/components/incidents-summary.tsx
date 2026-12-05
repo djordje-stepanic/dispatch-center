@@ -17,10 +17,6 @@ export const IncidentsSummary = observer(function IncidentsSummary({
         ? t('incidents.loadError')
         : t('incidents.loading');
 
-  // A status region, so screen readers hear when loading is done.
-  return (
-    <p className={styles.summary} role="status">
-      {text}
-    </p>
-  );
+  // Not a live region: the grid already announces loading, errors and the row count.
+  return <p className={styles.summary}>{text}</p>;
 });

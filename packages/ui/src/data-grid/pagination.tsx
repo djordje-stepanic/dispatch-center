@@ -8,7 +8,8 @@ import styles from './data-grid.module.css';
 
 interface PaginationProps {
   pageWindow: PageWindow;
-  total: number;
+  /** "1–50 of 100,000", or what the grid is doing while there are no rows. */
+  rangeText: string;
   pageSize: number;
   pageSizes: readonly number[];
   labels: DataGridLabels;
@@ -17,8 +18,8 @@ interface PaginationProps {
 }
 
 export function Pagination({
-  pageWindow: { page, pageCount, start, end },
-  total,
+  pageWindow: { page, pageCount },
+  rangeText,
   pageSize,
   pageSizes,
   labels,
@@ -53,9 +54,9 @@ export function Pagination({
           ))}
         </Select>
       </div>
-      {/* Announced after each page change. */}
+      {/* Announced after each page change and when loading is done. */}
       <p className={styles.range} aria-live="polite">
-        {labels.range(total === 0 ? 0 : start + 1, end, total)}
+        {rangeText}
       </p>
       <div className={styles.pageButtons}>
         <Button

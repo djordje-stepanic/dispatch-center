@@ -17,5 +17,10 @@ export function useDataGridLabels(): DataGridLabels {
     filterToggle: (active) =>
       active > 0 ? t('grid.activeFilters', { active }) : t('grid.filters'),
     columns: t('grid.columns'),
+    loading: t('grid.loading'),
+    loadError: t('grid.loadError'),
+    retry: t('grid.retry'),
+    noRows: t('grid.noRows'),
+    noResults: t('grid.noResults'),
   };
 }

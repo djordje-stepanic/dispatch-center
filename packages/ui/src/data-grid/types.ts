@@ -47,4 +47,14 @@ export interface DataGridLabels {
   /** Button that shows the filters on small screens, e.g. "Filters (2)". */
   filterToggle: (activeCount: number) => string;
   columns: string;
+  /** Shown and announced while the rows load. */
+  loading: string;
+  loadError: string;
+  retry: string;
+  /** There are no rows at all. */
+  noRows: string;
+  /** The filters hide every row. */
+  noResults: string;
 }
+
+export type DataGridStatus = 'loading' | 'error' | 'ready';

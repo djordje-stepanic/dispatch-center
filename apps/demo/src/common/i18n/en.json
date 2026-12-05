@@ -43,6 +43,11 @@
     "all": "All",
     "clearFilters": "Clear filters",
     "columns": "Columns",
-    "activeFilters": "Filters ({{active}})"
+    "activeFilters": "Filters ({{active}})",
+    "loading": "Loading…",
+    "loadError": "Couldn't load the data.",
+    "retry": "Try again",
+    "noRows": "Nothing here yet.",
+    "noResults": "No results match these filters."
   }
 }

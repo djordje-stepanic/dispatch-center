@@ -1,4 +1,5 @@
 import { act, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import i18next from 'i18next';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { initI18n } from '../../../common/i18n';
@@ -39,11 +40,27 @@ describe('IncidentsTable', () => {
     await i18next.changeLanguage('en');
   });
 
-  it('shows nothing until the data is there', () => {
+  it('shows the loading state until the data is there', () => {
     const store = new IncidentsStore({ list: vi.fn(), create: vi.fn(), update: vi.fn() });
     render(<IncidentsTable store={store} />);
 
-    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(screen.getByRole('table', { name: 'Incidents' })).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByText('Loading…')).toBeInTheDocument();
+  });
+
+  it('loads again after an error', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const list = vi
+      .fn<IncidentsApi['list']>()
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce({ incidents: [incident], timeZone: 'UTC' });
+    const store = new IncidentsStore({ list, create: vi.fn(), update: vi.fn() });
+    render(<IncidentsTable store={store} />);
+    await act(() => store.load());
+
+    expect(screen.getByRole('alert')).toHaveTextContent("Couldn't load the data.");
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('Car Fire')).toBeInTheDocument();
   });
 
   it('shows incidents with the time in the dispatch center time zone', async () => {

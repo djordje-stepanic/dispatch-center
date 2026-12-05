@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { DataGrid } from './data-grid';
 import type { DataGridColumn, DataGridLabels } from './types';
 
@@ -34,6 +34,11 @@ const labels: DataGridLabels = {
   clearFilters: 'Clear filters',
   filterToggle: (count) => (count > 0 ? `Filters (${count})` : 'Filters'),
   columns: 'Columns',
+  loading: 'Loading…',
+  loadError: 'Could not load.',
+  retry: 'Try again',
+  noRows: 'Nothing here yet.',
+  noResults: 'No results match these filters.',
 };
 
 function renderGrid(props: Partial<Parameters<typeof DataGrid<Row>>[0]> = {}) {
@@ -210,6 +215,43 @@ describe('DataGrid', () => {
     await user.click(screen.getByRole('button', { name: 'Columns' }));
     await user.click(screen.getByRole('checkbox', { name: 'Name' }));
 
+    expect(await screen.findByText('1–50 of 120')).toBeInTheDocument();
+  });
+
+  it('shows placeholder rows while loading and says so', () => {
+    renderGrid({ status: 'loading' });
+
+    expect(screen.getByRole('table')).toHaveAttribute('aria-busy', 'true');
+    expect(screen.queryAllByRole('cell')).toHaveLength(0);
+    expect(screen.getByText('Loading…')).toBeInTheDocument();
+  });
+
+  it('shows an error that can be retried', async () => {
+    const user = userEvent.setup();
+    const onRetry = vi.fn();
+    renderGrid({ status: 'error', onRetry });
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Could not load.');
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(onRetry).toHaveBeenCalledOnce();
+  });
+
+  it('says when there are no rows', () => {
+    renderGrid({ rows: [] });
+
+    expect(screen.getByRole('cell')).toHaveTextContent('Nothing here yet.');
+    expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument();
+  });
+
+  it('offers to clear filters that hide every row', async () => {
+    const user = userEvent.setup();
+    renderGrid();
+
+    await user.type(screen.getByRole('searchbox', { name: 'Name' }), 'nothing like this');
+    const message = await screen.findByRole('cell');
+    expect(message).toHaveTextContent('No results match these filters.');
+
+    await user.click(within(message).getByRole('button', { name: 'Clear filters' }));
     expect(await screen.findByText('1–50 of 120')).toBeInTheDocument();
   });
 });

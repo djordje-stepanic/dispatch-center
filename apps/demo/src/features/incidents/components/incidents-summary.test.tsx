@@ -34,12 +34,12 @@ describe('IncidentsSummary', () => {
     render(<IncidentsSummary store={store} />);
     const loading = store.load();
 
-    expect(screen.getByRole('status')).toHaveTextContent('Loading incidents…');
+    expect(screen.getByText('Loading incidents…')).toBeInTheDocument();
     await act(() => loading);
-    expect(screen.getByRole('status')).toHaveTextContent('1 incident');
+    expect(screen.getByText('1 incident')).toBeInTheDocument();
 
     await act(() => store.add({ title: 'Car Fire', address: '', time: 20 }));
-    expect(screen.getByRole('status')).toHaveTextContent('2 incidents');
+    expect(screen.getByText('2 incidents')).toBeInTheDocument();
   });
 
   it('says when loading failed', async () => {
@@ -48,6 +48,6 @@ describe('IncidentsSummary', () => {
     render(<IncidentsSummary store={store} />);
 
     await act(() => store.load());
-    expect(screen.getByRole('status')).toHaveTextContent('Could not load incidents.');
+    expect(screen.getByText('Could not load incidents.')).toBeInTheDocument();
   });
 });

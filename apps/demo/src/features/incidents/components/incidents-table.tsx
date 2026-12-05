@@ -20,11 +20,6 @@ export const IncidentsTable = observer(function IncidentsTable({
   const locale = useLocale();
   const columns = useIncidentColumns(store.timeZone);
 
-  // Loading and error states get their own screens in the grid later.
-  if (store.status !== 'ready') {
-    return null;
-  }
-
   return (
     <DataGrid
       className={styles.table}
@@ -35,6 +30,8 @@ export const IncidentsTable = observer(function IncidentsTable({
       labels={labels}
       locale={locale}
       defaultSort={newestFirst}
+      status={store.status === 'idle' ? 'loading' : store.status}
+      onRetry={() => void store.load()}
     />
   );
 });

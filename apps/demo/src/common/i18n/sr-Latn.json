@@ -44,6 +44,11 @@
     "all": "Sve",
     "clearFilters": "Obriši filtere",
     "columns": "Kolone",
-    "activeFilters": "Filteri ({{active}})"
+    "activeFilters": "Filteri ({{active}})",
+    "loading": "Učitavanje…",
+    "loadError": "Podaci nisu učitani.",
+    "retry": "Pokušaj ponovo",
+    "noRows": "Ovde još nema ničega.",
+    "noResults": "Nema rezultata za ove filtere."
   }
 }

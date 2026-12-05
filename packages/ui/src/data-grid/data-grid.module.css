@@ -118,12 +118,59 @@ th:not([aria-sort]) .sortButton:is(:hover, :focus-visible) svg {
   text-align: end;
 }
 
-.table tbody tr:hover td {
+.body {
+  animation: dc-fade var(--dc-duration-normal) var(--dc-easing);
+}
+
+.body[data-view='rows'] tr:hover td {
   background: var(--dc-color-surface-hover);
 }
 
 .table tbody tr:last-child td {
   border-bottom: none;
+}
+
+.skeleton {
+  display: block;
+  height: 0.75rem;
+  background: linear-gradient(
+      90deg,
+      var(--dc-color-surface-hover) 30%,
+      var(--dc-color-surface-muted) 50%,
+      var(--dc-color-surface-hover) 70%
+    )
+    0 0 / 300% 100%;
+  border-radius: var(--dc-radius-full);
+  animation: dc-shimmer 1.6s linear infinite;
+}
+
+[data-align='end'] > .skeleton {
+  margin-left: auto;
+}
+
+.message td {
+  height: auto;
+  padding: 0;
+  overflow: visible;
+  white-space: normal;
+}
+
+/* The table can be wider than the screen. The message keeps to the visible part. */
+.messageContent {
+  position: sticky;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--dc-space-3);
+  width: 100cqi;
+  padding: var(--dc-space-7) var(--dc-space-4);
+  color: var(--dc-color-text-muted);
+  text-align: center;
+}
+
+.messageContent p {
+  margin: 0;
 }
 
 .pagination {
@@ -258,6 +305,27 @@ th:not([aria-sort]) .sortButton:is(:hover, :focus-visible) svg {
   .field {
     flex-basis: 100%;
     max-width: none;
+  }
+}
+
+@keyframes dc-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes dc-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
   }
 }
 

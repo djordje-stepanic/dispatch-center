@@ -1,10 +1,11 @@
 import { useDeferredValue, useId, useState } from 'react';
+import { Button } from '../button/button';
 import { ArrowUpIcon, SortIcon } from '../icons';
 import { Toolbar } from './toolbar';
 import { paginate } from './paginate';
 import { Pagination } from './pagination';
 import { filterRows, sortRows, type FilterValues } from './rows';
-import type { DataGridColumn, DataGridLabels, SortState } from './types';
+import type { DataGridColumn, DataGridLabels, DataGridStatus, SortState } from './types';
 import styles from './data-grid.module.css';
 
 export interface DataGridProps<T> {
@@ -20,10 +21,17 @@ export interface DataGridProps<T> {
   defaultSort?: SortState;
   /** For sorting text by the rules of the language. */
   locale?: string;
+  /** The data comes from the app, so the app says when it is loading or failed. */
+  status?: DataGridStatus;
+  /** Shows a "Try again" button when loading failed. */
+  onRetry?: (() => void) | undefined;
   className?: string | undefined;
 }
 
 const defaultPageSizes = [25, 50, 100];
+// Different widths per cell, so the placeholder looks like text and not like a grid of bars.
+const skeletonWidths = ['72%', '48%', '86%', '60%', '78%', '54%', '66%'];
+const skeletonRows = Array.from({ length: 12 }, (_, index) => index);
 
 export function DataGrid<T>({
   rows,
@@ -35,6 +43,8 @@ export function DataGrid<T>({
   defaultPageSize = 50,
   defaultSort,
   locale = 'en',
+  status = 'ready',
+  onRetry,
   className,
 }: DataGridProps<T>) {
   const captionId = useId();
@@ -57,6 +67,18 @@ export function DataGrid<T>({
   const pageWindow = paginate(sorted.length, page, pageSize);
   // Only one page is rendered, so 100k rows cost the same as 50.
   const pageRows = sorted.slice(pageWindow.start, pageWindow.end);
+  const hasFilters = Object.values(filters).some(Boolean);
+  const view = status === 'ready' ? (sorted.length > 0 ? 'rows' : 'empty') : status;
+  const rangeText =
+    status === 'loading'
+      ? labels.loading
+      : status === 'error'
+        ? ''
+        : labels.range(
+            sorted.length === 0 ? 0 : pageWindow.start + 1,
+            pageWindow.end,
+            sorted.length,
+          );
 
   function changeFilter(columnId: string, value: string) {
     setFilters({ ...filters, [columnId]: value });
@@ -115,7 +137,7 @@ export function DataGrid<T>({
         // Dim the old rows while new filter results are on the way.
         data-stale={filters !== deferredFilters || undefined}
       >
-        <table className={styles.table}>
+        <table className={styles.table} aria-busy={status === 'loading' || undefined}>
           <caption id={captionId} className={styles.caption}>
             {label}
           </caption>
@@ -148,22 +170,66 @@ export function DataGrid<T>({
               })}
             </tr>
           </thead>
-          <tbody>
-            {pageRows.map((row) => (
-              <tr key={getRowId(row)}>
-                {visibleColumns.map((column) => (
-                  <td key={column.id} data-align={column.align}>
-                    {column.cell ? column.cell(row) : column.accessor(row)}
-                  </td>
-                ))}
+          {/* The key starts the fade-in again only when the view changes, not on every page. */}
+          <tbody
+            key={view}
+            className={styles.body}
+            data-view={view}
+            aria-hidden={view === 'loading' || undefined}
+          >
+            {view === 'rows' &&
+              pageRows.map((row) => (
+                <tr key={getRowId(row)}>
+                  {visibleColumns.map((column) => (
+                    <td key={column.id} data-align={column.align}>
+                      {column.cell ? column.cell(row) : column.accessor(row)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            {view === 'loading' &&
+              skeletonRows.map((rowIndex) => (
+                <tr key={rowIndex}>
+                  {visibleColumns.map((column, columnIndex) => (
+                    <td key={column.id} data-align={column.align}>
+                      <span
+                        className={styles.skeleton}
+                        style={{
+                          width:
+                            skeletonWidths[(rowIndex + columnIndex * 3) % skeletonWidths.length],
+                        }}
+                      />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            {(view === 'empty' || view === 'error') && (
+              <tr className={styles.message}>
+                <td colSpan={visibleColumns.length}>
+                  <div className={styles.messageContent}>
+                    {view === 'error' ? (
+                      <>
+                        <p role="alert">{labels.loadError}</p>
+                        {onRetry && <Button onClick={onRetry}>{labels.retry}</Button>}
+                      </>
+                    ) : (
+                      <>
+                        <p>{hasFilters ? labels.noResults : labels.noRows}</p>
+                        {hasFilters && (
+                          <Button onClick={clearFilters}>{labels.clearFilters}</Button>
+                        )}
+                      </>
+                    )}
+                  </div>
+                </td>
               </tr>
-            ))}
+            )}
           </tbody>
         </table>
       </div>
       <Pagination
         pageWindow={pageWindow}
-        total={sorted.length}
+        rangeText={rangeText}
         pageSize={pageSize}
         pageSizes={pageSizes}
         labels={labels}
