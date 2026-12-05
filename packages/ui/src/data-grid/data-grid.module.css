@@ -119,7 +119,8 @@ th:not([aria-sort]) .sortButton:is(:hover, :focus-visible) svg {
   text-align: end;
 }
 
-.body {
+/* On the cells, not the tbody: Safari on iOS doesn't paint a tbody with a running animation. */
+.body td {
   animation: dc-fade var(--dc-duration-normal) var(--dc-easing);
 }
 
