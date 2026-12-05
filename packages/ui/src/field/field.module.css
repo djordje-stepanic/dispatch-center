@@ -1,0 +1,59 @@
+.control {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: var(--dc-target-size);
+  margin: 0;
+  padding: 0 var(--dc-space-3);
+  font: inherit;
+  font-size: var(--dc-font-size-control);
+  font-weight: var(--dc-font-weight-regular);
+  line-height: normal;
+  color: var(--dc-color-text);
+  background: var(--dc-color-surface);
+  border: var(--dc-border-width) solid var(--dc-color-border-strong);
+  border-radius: var(--dc-radius-md);
+  appearance: none;
+  transition: border-color var(--dc-duration-fast) var(--dc-easing);
+}
+
+.control:hover {
+  border-color: var(--dc-color-text-muted);
+}
+
+.control:focus-visible {
+  border-color: var(--dc-color-focus);
+  outline: 2px solid var(--dc-color-focus);
+  outline-offset: -1px;
+}
+
+.control::placeholder {
+  color: var(--dc-color-text-muted);
+}
+
+/* Safari adds its own inner padding and rounded corners to search fields. */
+.control::-webkit-search-decoration {
+  appearance: none;
+}
+
+.selectWrapper {
+  position: relative;
+  display: inline-flex;
+  width: 100%;
+}
+
+.selectWrapper .control {
+  padding-right: calc(var(--dc-space-3) + 1.25rem);
+  cursor: pointer;
+}
+
+.selectWrapper svg {
+  position: absolute;
+  top: 50%;
+  right: var(--dc-space-3);
+  width: 1rem;
+  height: 1rem;
+  color: var(--dc-color-text-muted);
+  pointer-events: none;
+  translate: 0 -50%;
+}

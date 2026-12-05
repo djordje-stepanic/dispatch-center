@@ -1,5 +1,6 @@
 import { Button } from '@dispatch-center/ui';
 import { useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { applyColorScheme, readColorScheme, saveColorScheme } from '../common/theme';
 import { MoonIcon, SunIcon } from './icons';
@@ -12,9 +13,18 @@ export function ThemeSwitch() {
 
   function toggle() {
     const next = isDark ? 'light' : 'dark';
-    applyColorScheme(next);
-    saveColorScheme(next);
-    setScheme(next);
+    function apply() {
+      // flushSync: the icon must change inside the transition, together with the colors.
+      flushSync(() => setScheme(next));
+      applyColorScheme(next);
+      saveColorScheme(next);
+    }
+    // Cross-fade in Chrome and Safari 18+; older browsers switch at once.
+    if ('startViewTransition' in document) {
+      document.startViewTransition(apply);
+    } else {
+      apply();
+    }
   }
 
   return (

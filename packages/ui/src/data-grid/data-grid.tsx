@@ -1,6 +1,6 @@
 import { useDeferredValue, useId, useState } from 'react';
-import { ArrowDownIcon, ArrowUpIcon, SortIcon } from '../icons';
-import { Filters } from './filters';
+import { ArrowUpIcon, SortIcon } from '../icons';
+import { Toolbar } from './toolbar';
 import { paginate } from './paginate';
 import { Pagination } from './pagination';
 import { filterRows, sortRows, type FilterValues } from './rows';
@@ -42,10 +42,13 @@ export function DataGrid<T>({
   const [pageSize, setPageSize] = useState(defaultPageSize);
   const [sort, setSort] = useState(defaultSort);
   const [filters, setFilters] = useState<FilterValues>({});
+  const [hidden, setHidden] = useState<ReadonlySet<string>>(
+    () => new Set(columns.filter((column) => column.hidden).map((column) => column.id)),
+  );
   // Typing updates the field right away; the 100k rows are filtered when React has time.
   const deferredFilters = useDeferredValue(filters);
 
-  const visibleColumns = columns.filter((column) => !column.hidden);
+  const visibleColumns = columns.filter((column) => !hidden.has(column.id));
   const sortColumn = columns.find((column) => column.id === sort?.columnId);
   // Filter first, so there are fewer rows to sort.
   const filtered = filterRows(rows, columns, deferredFilters);
@@ -65,6 +68,20 @@ export function DataGrid<T>({
     setPage(0);
   }
 
+  function toggleColumn(columnId: string) {
+    const next = new Set(hidden);
+    if (next.delete(columnId)) {
+      setHidden(next);
+      return;
+    }
+    next.add(columnId);
+    setHidden(next);
+    // A hidden column must not keep filtering the rows without anyone seeing why.
+    if (filters[columnId]) {
+      changeFilter(columnId, '');
+    }
+  }
+
   function toggleSort(columnId: string) {
     const direction =
       sort?.columnId === columnId && sort.direction === 'ascending' ? 'descending' : 'ascending';
@@ -80,12 +97,14 @@ export function DataGrid<T>({
 
   return (
     <div className={[styles.grid, className].filter(Boolean).join(' ')}>
-      <Filters
-        columns={visibleColumns}
-        values={filters}
+      <Toolbar
+        columns={columns}
+        hidden={hidden}
+        filters={filters}
         labels={labels}
-        onChange={changeFilter}
-        onClear={clearFilters}
+        onFilterChange={changeFilter}
+        onClearFilters={clearFilters}
+        onToggleColumn={toggleColumn}
       />
       {/* Focusable, so keyboard users can scroll a table wider than the screen. */}
       <div
@@ -120,13 +139,8 @@ export function DataGrid<T>({
                         onClick={() => toggleSort(column.id)}
                       >
                         {column.label}
-                        {direction === 'ascending' ? (
-                          <ArrowUpIcon />
-                        ) : direction === 'descending' ? (
-                          <ArrowDownIcon />
-                        ) : (
-                          <SortIcon />
-                        )}
+                        {/* One arrow that turns around, so the change is easy to follow. */}
+                        {direction ? <ArrowUpIcon /> : <SortIcon />}
                       </button>
                     )}
                   </th>

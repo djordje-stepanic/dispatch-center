@@ -19,7 +19,13 @@
   transition:
     background-color var(--dc-duration-fast) var(--dc-easing),
     border-color var(--dc-duration-fast) var(--dc-easing),
-    color var(--dc-duration-fast) var(--dc-easing);
+    color var(--dc-duration-fast) var(--dc-easing),
+    scale var(--dc-duration-fast) var(--dc-easing);
+}
+
+/* A small press, like a native button. */
+.button:active:not(:disabled, [aria-disabled='true']) {
+  scale: 0.97;
 }
 
 .button:hover:not(:disabled, [aria-disabled='true']) {

@@ -41,6 +41,8 @@
     "lastPage": "Last page",
     "filters": "Filters",
     "all": "All",
-    "clearFilters": "Clear filters"
+    "clearFilters": "Clear filters",
+    "columns": "Columns",
+    "activeFilters": "Filters ({{active}})"
   }
 }

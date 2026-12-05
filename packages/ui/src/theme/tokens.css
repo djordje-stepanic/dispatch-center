@@ -75,16 +75,21 @@
 
   /* Touch: 44px targets on coarse pointers (Apple HIG), 32px with a mouse */
   --dc-target-size: 2rem;
+  /* Text in inputs. 16px on touch screens, or iOS Safari zooms the page on focus. */
+  --dc-font-size-control: var(--dc-font-size-md);
 
   /* Motion */
   --dc-duration-fast: 120ms;
-  --dc-duration-normal: 200ms;
-  --dc-easing: cubic-bezier(0.2, 0, 0, 1);
+  --dc-duration-normal: 220ms;
+  --dc-duration-slow: 320ms;
+  /* Quick start and a soft stop, close to the curve iOS uses for sheets and menus. */
+  --dc-easing: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @media (pointer: coarse) {
   :root {
     --dc-target-size: 2.75rem;
+    --dc-font-size-control: 1rem;
   }
 }
 
@@ -92,6 +97,7 @@
   :root {
     --dc-duration-fast: 0ms;
     --dc-duration-normal: 0ms;
+    --dc-duration-slow: 0ms;
   }
 }
 

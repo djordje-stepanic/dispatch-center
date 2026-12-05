@@ -43,13 +43,23 @@ export const ArrowUpIcon = () => (
     <path d="M12 19V5M6 11l6-6 6 6" />
   </Icon>
 );
-export const ArrowDownIcon = () => (
-  <Icon>
-    <path d="M12 5v14M6 13l6 6 6-6" />
-  </Icon>
-);
 export const SortIcon = () => (
   <Icon>
     <path d="m8 9 4-4 4 4M8 15l4 4 4-4" />
+  </Icon>
+);
+export const ChevronDownIcon = () => (
+  <Icon>
+    <path d="m6 9 6 6 6-6" />
+  </Icon>
+);
+export const FilterIcon = () => (
+  <Icon>
+    <path d="M4 6h16M7 12h10M10 18h4" />
+  </Icon>
+);
+export const ColumnsIcon = () => (
+  <Icon>
+    <path d="M4 5h16v14H4zM10 5v14M15 5v14" />
   </Icon>
 );

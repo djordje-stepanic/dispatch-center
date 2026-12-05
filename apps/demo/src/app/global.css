@@ -8,6 +8,32 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* No grey or blue flash on tap (Android, iOS); buttons show their own pressed state. */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* No wait for a possible double-tap zoom, so taps react right away. */
+a,
+button,
+input,
+label,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+/* Theme change: a soft cross-fade where the browser supports view transitions. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--dc-duration-slow);
+  animation-timing-function: var(--dc-easing);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
 }
 
 body {

@@ -42,6 +42,8 @@
     "lastPage": "Poslednja strana",
     "filters": "Filteri",
     "all": "Sve",
-    "clearFilters": "Obriši filtere"
+    "clearFilters": "Obriši filtere",
+    "columns": "Kolone",
+    "activeFilters": "Filteri ({{active}})"
   }
 }

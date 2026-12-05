@@ -1,4 +1,6 @@
 .grid {
+  /* The grid adapts to its own width, not the window, so it works in any layout. */
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -94,6 +96,13 @@ th[aria-sort] .sortButton {
   flex: none;
   width: 0.875rem;
   height: 0.875rem;
+  transition:
+    rotate var(--dc-duration-normal) var(--dc-easing),
+    opacity var(--dc-duration-fast) var(--dc-easing);
+}
+
+th[aria-sort='descending'] .sortButton svg {
+  rotate: 180deg;
 }
 
 /* The neutral sort icon only shows on hover, so sorted columns stand out. */
@@ -135,14 +144,8 @@ th:not([aria-sort]) .sortButton:is(:hover, :focus-visible) svg {
   gap: var(--dc-space-2);
 }
 
-.select {
-  min-height: var(--dc-target-size);
-  padding: 0 var(--dc-space-2);
-  font: inherit;
-  color: var(--dc-color-text);
-  background: var(--dc-color-surface);
-  border: var(--dc-border-width) solid var(--dc-color-border-strong);
-  border-radius: var(--dc-radius-md);
+.pageSizeSelect {
+  width: auto;
 }
 
 .range {
@@ -155,13 +158,32 @@ th:not([aria-sort]) .sortButton:is(:hover, :focus-visible) svg {
   gap: var(--dc-space-1);
 }
 
-.filters {
+.toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: var(--dc-space-3);
   padding: var(--dc-space-3);
   border-bottom: var(--dc-border-width) solid var(--dc-color-border);
+}
+
+.toolbarButtons {
+  display: flex;
+  order: 2;
+  gap: var(--dc-space-2);
+  margin-left: auto;
+}
+
+.filterToggle {
+  display: none;
+}
+
+.filters {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--dc-space-3);
 }
 
 .field {
@@ -175,18 +197,74 @@ th:not([aria-sort]) .sortButton:is(:hover, :focus-visible) svg {
   color: var(--dc-color-text-muted);
 }
 
-.input {
-  min-height: var(--dc-target-size);
-  padding: 0 var(--dc-space-2);
-  font: inherit;
-  font-size: var(--dc-font-size-md);
-  font-weight: var(--dc-font-weight-regular);
-  color: var(--dc-color-text);
-  background: var(--dc-color-surface);
-  border: var(--dc-border-width) solid var(--dc-color-border-strong);
+.columnsPanel {
+  animation: dc-reveal var(--dc-duration-normal) var(--dc-easing);
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  order: 3;
+  gap: 0 var(--dc-space-4);
+  margin: 0;
+  padding: var(--dc-space-2) var(--dc-space-3);
+  background: var(--dc-color-surface-muted);
+  border: none;
   border-radius: var(--dc-radius-md);
 }
 
-.clear {
-  margin-left: auto;
+.columnsPanel legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  font-size: var(--dc-font-size-xs);
+  font-weight: var(--dc-font-weight-medium);
+  color: var(--dc-color-text-muted);
+}
+
+.columnOption {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dc-space-2);
+  min-height: var(--dc-target-size);
+  cursor: pointer;
+}
+
+.columnOption input {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--dc-color-accent);
+}
+
+/* Narrow grid (phones, side panels): filters fold behind a button and take the full width. */
+@container (width < 40rem) {
+  .toolbarButtons {
+    order: 0;
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .filterToggle {
+    display: inline-flex;
+  }
+
+  .filters:not([data-open]) {
+    display: none;
+  }
+
+  .filters[data-open] {
+    animation: dc-reveal var(--dc-duration-normal) var(--dc-easing);
+  }
+
+  .field {
+    flex-basis: 100%;
+    max-width: none;
+  }
+}
+
+/* Panels that open slide in a little and fade, instead of popping in. */
+@keyframes dc-reveal {
+  from {
+    opacity: 0;
+    translate: 0 -0.375rem;
+  }
 }

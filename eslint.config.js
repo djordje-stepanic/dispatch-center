@@ -1,5 +1,6 @@
 // @ts-check
 import js from '@eslint/js';
+import compat from 'eslint-plugin-compat';
 import jsxA11y from 'eslint-plugin-jsx-a11y-x';
 import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
@@ -26,6 +27,9 @@ export default tseslint.config(
   // Accessibility rules for JSX. The original jsx-a11y plugin has no ESLint 10 release,
   // so we use the maintained eslint-community fork.
   jsxA11y.configs.recommended,
+
+  // Flags browser APIs that the browsers in package.json "browserslist" don't have (e.g. iOS 16.4).
+  { ...compat.configs['flat/recommended'], files: ['apps/*/src/**', 'packages/*/src/**'] },
 
   {
     rules: {

@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { Button } from '../button/button';
+import { Select } from '../field/field';
 import { ChevronFirstIcon, ChevronLastIcon, ChevronLeftIcon, ChevronRightIcon } from '../icons';
 import type { PageWindow } from './paginate';
 import type { DataGridLabels } from './types';
@@ -39,9 +40,9 @@ export function Pagination({
     <div className={styles.pagination}>
       <div className={styles.pageSize}>
         <label htmlFor={sizeId}>{labels.rowsPerPage}</label>
-        <select
+        <Select
           id={sizeId}
-          className={styles.select}
+          className={styles.pageSizeSelect}
           value={pageSize}
           onChange={(event) => onPageSizeChange(Number(event.target.value))}
         >
@@ -50,7 +51,7 @@ export function Pagination({
               {size}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
       {/* Announced after each page change. */}
       <p className={styles.range} aria-live="polite">

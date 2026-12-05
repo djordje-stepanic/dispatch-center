@@ -32,6 +32,8 @@ const labels: DataGridLabels = {
   filters: 'Filters',
   all: 'All',
   clearFilters: 'Clear filters',
+  filterToggle: (count) => (count > 0 ? `Filters (${count})` : 'Filters'),
+  columns: 'Columns',
 };
 
 function renderGrid(props: Partial<Parameters<typeof DataGrid<Row>>[0]> = {}) {
@@ -158,5 +160,56 @@ describe('DataGrid', () => {
     await user.click(screen.getByRole('button', { name: 'Clear filters' }));
     expect(await screen.findByText('1–50 of 120')).toBeInTheDocument();
     expect(screen.getByRole('searchbox', { name: 'Name' })).toHaveValue('');
+  });
+
+  it('hides and shows columns from the column list', async () => {
+    const user = userEvent.setup();
+    renderGrid();
+
+    await user.click(screen.getByRole('button', { name: 'Columns' }));
+    const list = screen.getByRole('group', { name: 'Columns' });
+    expect(within(list).getByRole('checkbox', { name: 'Secret' })).not.toBeChecked();
+
+    await user.click(within(list).getByRole('checkbox', { name: 'Secret' }));
+    expect(screen.getByRole('columnheader', { name: 'Secret' })).toBeInTheDocument();
+
+    await user.click(within(list).getByRole('checkbox', { name: 'Count' }));
+    expect(screen.queryByRole('columnheader', { name: 'Count' })).not.toBeInTheDocument();
+  });
+
+  it('keeps at least one column', async () => {
+    const user = userEvent.setup();
+    renderGrid();
+    await user.click(screen.getByRole('button', { name: 'Columns' }));
+    const list = screen.getByRole('group', { name: 'Columns' });
+
+    await user.click(within(list).getByRole('checkbox', { name: 'Count' }));
+
+    expect(within(list).getByRole('checkbox', { name: 'Name' })).toBeDisabled();
+  });
+
+  it('closes the column list with Escape and returns focus to its button', async () => {
+    const user = userEvent.setup();
+    renderGrid();
+    const button = screen.getByRole('button', { name: 'Columns' });
+
+    await user.click(button);
+    await user.keyboard('{Escape}');
+
+    expect(screen.queryByRole('group', { name: 'Columns' })).not.toBeInTheDocument();
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(button).toHaveFocus();
+  });
+
+  it('clears the filter of a column that gets hidden', async () => {
+    const user = userEvent.setup();
+    renderGrid();
+    await user.type(screen.getByRole('searchbox', { name: 'Name' }), 'row 11');
+    expect(await screen.findByText('1–11 of 11')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Columns' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Name' }));
+
+    expect(await screen.findByText('1–50 of 120')).toBeInTheDocument();
   });
 });

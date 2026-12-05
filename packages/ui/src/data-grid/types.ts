@@ -44,4 +44,7 @@ export interface DataGridLabels {
   /** First option of a select filter. */
   all: string;
   clearFilters: string;
+  /** Button that shows the filters on small screens, e.g. "Filters (2)". */
+  filterToggle: (activeCount: number) => string;
+  columns: string;
 }
