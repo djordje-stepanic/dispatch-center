@@ -24,6 +24,70 @@ async function show(page: Page, view: 'Table' | 'Timeline') {
   }
 }
 
+// The virtual list moves to its first event a few frames after it shows up. A user can't scroll
+// that fast, a test can, so it waits for those frames first.
+async function letTheListSettle(page: Page) {
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        let frames = 0;
+        const next = () => {
+          frames += 1;
+          if (frames > 8) {
+            resolve();
+          } else {
+            requestAnimationFrame(next);
+          }
+        };
+        requestAnimationFrame(next);
+      }),
+  );
+}
+
+// The build has a strict Content Security Policy. Every test fails if the app breaks it.
+interface WithViolations {
+  cspViolations?: string[];
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    document.addEventListener('securitypolicyviolation', (event) => {
+      const list = ((window as WithViolations).cspViolations ??= []);
+      list.push(`${event.effectiveDirective} ${event.blockedURI}`);
+    });
+  });
+});
+
+test.afterEach(async ({ page }) => {
+  const violations = await page.evaluate(() => (window as WithViolations).cspViolations ?? []);
+  expect(violations).toEqual([]);
+});
+
+test('runs under a Content Security Policy that blocks inline scripts', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByText(firstPage)).toBeVisible();
+
+  const ran = await page.evaluate(async () => {
+    try {
+      const script = document.createElement('script');
+      script.textContent = 'document.body.dataset.injected = "yes"';
+      document.head.append(script);
+    } catch {
+      // Browsers with Trusted Types refuse the string before the script is added.
+    }
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    return document.body.dataset.injected === 'yes';
+  });
+  expect(ran).toBe(false);
+  // The browser reported it. Clear the list, so the check after the test passes.
+  const reported = await page.evaluate(() => {
+    const list = (window as WithViolations).cspViolations ?? [];
+    (window as WithViolations).cspViolations = [];
+    return list.length;
+  });
+  expect(reported).toBeGreaterThan(0);
+});
+
 test('shows the newest incidents first', async ({ page }) => {
   await page.goto('/');
 
@@ -330,6 +394,7 @@ test('shows the newest 10,000 events by day and renders only the visible ones', 
   await expect(days.first()).toHaveText(/ \d+ events?$/);
 
   // The oldest day is at the end of the list.
+  await letTheListSettle(page);
   await timeline(page)
     .locator('[data-virtuoso-scroller]')
     .evaluate((list) => list.scrollTo({ top: list.scrollHeight }));
@@ -398,6 +463,7 @@ test('moves through the timeline with the keyboard and opens an event', async ({
   const focused = timeline(page).locator(':focus');
 
   // Tab lands on the list, the list hands the focus to the newest event.
+  await letTheListSettle(page);
   await timeline(page).locator('[data-virtuoso-scroller]').focus();
   await expect(focused).toHaveAttribute('data-timeline-index', '0');
 
