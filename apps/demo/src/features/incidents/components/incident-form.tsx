@@ -1,6 +1,7 @@
 import { Button, Form, FormField, Input, Select } from '@dispatch-center/ui';
 import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { reportError } from '../../../common/errors';
 import { useLocale } from '../../../common/i18n';
 import {
   categorize,
@@ -98,7 +99,8 @@ export function IncidentForm({ initial, timeZone, onSave, onCancel }: IncidentFo
     setSaveFailed(false);
     try {
       await onSave(draft);
-    } catch {
+    } catch (error) {
+      reportError(error, 'save incident');
       setSaveFailed(true);
       setSaving(false);
     }

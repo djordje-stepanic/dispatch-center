@@ -138,7 +138,8 @@ describe('IncidentEditor', () => {
     );
   });
 
-  it('keeps the form open with the values when saving fails', async () => {
+  it('keeps the form open with the values when saving fails, and reports the error', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const store = setup(() => Promise.reject(new Error('offline')));
     await act(() => store.load());
     await userEvent.click(screen.getByRole('button', { name: 'New incident' }));
@@ -149,6 +150,7 @@ describe('IncidentEditor', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't save the incident.");
     expect(screen.getByRole('textbox', { name: 'Call type' })).toHaveValue('Car Fire');
     expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(log).toHaveBeenCalledWith('[save incident]', new Error('offline'));
   });
 
   it('cancels without adding anything', async () => {

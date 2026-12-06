@@ -75,3 +75,4 @@ The first load is about 145 KB of JavaScript (gzip). The date picker adds 60 KB 
 - Only the API layer would change. With much more data, sorting, filtering and paging would move to the server, and the grid would only report what the user picked.
 - New incidents could be pushed live from the server. The store already adds an incident in time order, so each message becomes one call.
 - Edits would carry a version, so two people can't overwrite each other's changes.
+- Errors already go through one function, `reportError`. That is where Application Insights or Sentry would plug in.

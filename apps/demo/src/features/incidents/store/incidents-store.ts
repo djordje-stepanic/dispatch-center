@@ -1,4 +1,5 @@
 import { makeAutoObservable, observableRef, runInAction } from 'mobx';
+import { reportError } from '../../../common/errors';
 import type { IncidentsApi } from '../api/incidents-api';
 import type { Incident, IncidentDraft } from '../model/incident';
 import { insertByTime, replaceById } from '../model/incident-list';
@@ -70,7 +71,7 @@ export class IncidentsStore {
       runInAction(() => {
         this.status = 'error';
       });
-      console.error(error);
+      reportError(error, 'load incidents');
     }
   }
 

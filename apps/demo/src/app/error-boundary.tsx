@@ -12,8 +12,8 @@ interface ErrorBoundaryState {
 }
 
 // A bug while rendering shows a message and a way out, not a blank page. The top bar stays.
-// Only a class component can catch render errors. React logs the error itself; an error
-// tracker would go in createRoot's onCaughtError.
+// Only a class component can catch render errors. React hands the error to onCaughtError
+// in main.tsx, which reports it.
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   override state: ErrorBoundaryState = { failed: false };
 

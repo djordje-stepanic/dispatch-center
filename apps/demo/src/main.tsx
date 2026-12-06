@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
 import { applyBrand, findBrand, savedBrandId } from './common/brands';
 import { loadAppConfig } from './common/config/app-config';
+import { reportError } from './common/errors';
 import { initI18n, savedLocale, toLocale } from './common/i18n';
 import { applyColorScheme, readColorScheme } from './common/theme';
 import { createMockIncidentsApi, IncidentsStore } from './features/incidents';
@@ -30,7 +31,15 @@ const brand = findBrand(savedBrandId() ?? config.brand);
 applyBrand(brand);
 await initI18n(savedLocale() ?? toLocale(config.locale));
 
-createRoot(rootElement).render(
+createRoot(rootElement, {
+  // Render errors, caught by the error boundary or not, go to the same place as the rest.
+  onCaughtError: (error) => {
+    reportError(error, 'render');
+  },
+  onUncaughtError: (error) => {
+    reportError(error, 'render');
+  },
+}).render(
   <StrictMode>
     <App initialBrand={brand} incidents={incidents} />
   </StrictMode>,
