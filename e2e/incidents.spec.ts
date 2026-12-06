@@ -15,6 +15,15 @@ async function openFilters(page: Page) {
   }
 }
 
+// On phones the table and the timeline are tabs. On larger screens both are in view.
+async function show(page: Page, view: 'Table' | 'Timeline') {
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  const tab = page.getByRole('tab', { name: view });
+  if (await tab.isVisible()) {
+    await tab.click();
+  }
+}
+
 test('shows the newest incidents first', async ({ page }) => {
   await page.goto('/');
 
@@ -46,14 +55,14 @@ test('shows an error and loads again on retry', async ({ page }) => {
   await page.goto('/');
 
   // Both views show what went wrong, and either one can load the data again.
-  await expect(page.getByRole('alert')).toHaveText([
-    "Couldn't load the data.",
-    "Couldn't load the events.",
-  ]);
+  await expect(page.getByText("Couldn't load the data.")).toBeVisible();
+  await show(page, 'Timeline');
+  await expect(timeline(page).getByRole('alert')).toHaveText("Couldn't load the events.");
   fail = false;
   await timeline(page).getByRole('button', { name: 'Try again' }).click();
-  await expect(page.getByText(firstPage)).toBeVisible();
   await expect(timeline(page).getByRole('heading', { level: 3 }).first()).toBeVisible();
+  await show(page, 'Table');
+  await expect(page.getByText(firstPage)).toBeVisible();
 });
 
 test('moves between pages', async ({ page }) => {
@@ -275,6 +284,7 @@ test('adds an incident from the side panel', async ({ page }) => {
   await expect(panel).toBeHidden();
   await expect(page.getByText('1–50 of 100,001')).toBeVisible();
   await expect(table(page).getByRole('row').nth(1)).toContainText('Car Fire');
+  await show(page, 'Timeline');
   await expect(timeline(page).getByText('Car Fire').first()).toBeVisible();
 });
 
@@ -282,6 +292,7 @@ test('shows the newest 10,000 events by day and renders only the visible ones', 
   page,
 }) => {
   await page.goto('/');
+  await show(page, 'Timeline');
   await expect(page.getByText('The newest 10,000 events, by day')).toBeVisible();
   const days = timeline(page).getByRole('heading', { level: 3 });
   await expect(days.first()).toHaveText(/ \d+ events?$/);
@@ -294,11 +305,27 @@ test('shows the newest 10,000 events by day and renders only the visible ones', 
   expect(await timeline(page).locator('time').count()).toBeLessThan(60);
 });
 
+test('shows the table and the timeline as tabs on phones', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Larger screens show both at once');
+  await page.goto('/');
+  await expect(page.getByText(firstPage)).toBeVisible();
+  await expect(timeline(page)).toBeHidden();
+
+  // The table keeps its page while the timeline is open.
+  await page.getByRole('button', { name: 'Next page' }).click();
+  await expect(page.getByText('51–100 of 100,000')).toBeVisible();
+  await page.getByRole('tab', { name: 'Timeline' }).click();
+  await expect(timeline(page).getByRole('heading', { level: 3 }).first()).toBeVisible();
+  await expect(table(page)).toBeHidden();
+  await page.getByRole('tab', { name: 'Table' }).click();
+  await expect(page.getByText('51–100 of 100,000')).toBeVisible();
+});
+
 test('lines up the timeline with the table when they sit side by side', async ({
   page,
   isMobile,
 }) => {
-  test.skip(isMobile, 'On phones the timeline is under the table.');
+  test.skip(isMobile, 'On phones they are tabs.');
   await page.goto('/');
   await expect(page.getByText(firstPage)).toBeVisible();
 
@@ -317,6 +344,7 @@ test('lines up the timeline with the table when they sit side by side', async ({
 
 test('tells a screen reader which day and which event has focus', async ({ page }) => {
   await page.goto('/');
+  await show(page, 'Timeline');
   await expect(timeline(page).getByRole('heading', { level: 3 }).first()).toBeVisible();
   const live = timeline(page).locator('[aria-live="polite"]');
 
@@ -332,6 +360,7 @@ test('tells a screen reader which day and which event has focus', async ({ page 
 test('moves through the timeline with the keyboard and opens an event', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
+  await show(page, 'Timeline');
   const days = timeline(page).getByRole('heading', { level: 3 });
   await expect(days.first()).toBeVisible();
   const focused = timeline(page).locator(':focus');
@@ -378,9 +407,19 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(page.locator('html')).toHaveAttribute('data-color-scheme', 'dark');
     }
 
-    const { violations } = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-      .analyze();
-    expect(violations).toEqual([]);
+    const scan = async () => {
+      const { violations } = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(violations).toEqual([]);
+    };
+    await scan();
+    // On phones the timeline is in its own tab, so it gets its own check.
+    const tab = page.getByRole('tab', { name: 'Timeline' });
+    if (await tab.isVisible()) {
+      await tab.click();
+      await expect(timeline(page).getByRole('heading', { level: 3 }).first()).toBeVisible();
+      await scan();
+    }
   });
 }

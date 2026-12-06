@@ -172,11 +172,52 @@
   min-height: 24rem;
 }
 
+/* Phones: the table and the timeline as two tabs, drawn like a segmented control. */
+.tabs {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: var(--dc-space-1);
+  padding: var(--dc-space-1);
+  background: var(--dc-color-surface-muted);
+  border: var(--dc-border-width) solid var(--dc-color-border);
+  border-radius: var(--dc-radius-lg);
+}
+
+.tab {
+  min-height: var(--dc-target-size);
+  padding: 0 var(--dc-space-3);
+  font: inherit;
+  font-weight: var(--dc-font-weight-medium);
+  color: var(--dc-color-text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--dc-radius-md);
+  cursor: pointer;
+  transition:
+    background-color var(--dc-duration-fast) var(--dc-easing),
+    color var(--dc-duration-fast) var(--dc-easing);
+}
+
+.tab[aria-selected='true'] {
+  color: var(--dc-color-text);
+  background: var(--dc-color-surface);
+  box-shadow: var(--dc-shadow-sm);
+}
+
 /* Phones: keep only what is needed to work. */
 @media (width < 40rem) {
   .tagline,
   .source {
     display: none;
+  }
+}
+
+/* Without tabs the panels are not boxes of their own; the layout below places the table
+   and the timeline directly. */
+@media (width >= 48rem) {
+  .panel {
+    display: contents;
   }
 }
 

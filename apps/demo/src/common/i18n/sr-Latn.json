@@ -7,6 +7,11 @@
       "useLight": "Prebaci na svetlu temu"
     },
     "opensInNewTab": "(otvara se u novom tabu)",
+    "views": {
+      "label": "Prikaz",
+      "table": "Tabela",
+      "timeline": "Vremenska linija"
+    },
     "error": {
       "title": "Nešto nije u redu",
       "description": "Ovaj deo strane je prestao da radi. Učitajte stranu ponovo.",

@@ -14,6 +14,7 @@ import { ErrorBoundary } from './error-boundary';
 import { ExternalLinkIcon } from './icons';
 import { Logo } from './logo';
 import { ThemeSwitch } from './theme-switch';
+import { Workspace } from './workspace';
 
 const dataSourceUrl = 'https://data.seattle.gov/d/kzjm-xkqj';
 
@@ -67,11 +68,10 @@ export function App({ brand, incidents }: AppProps) {
               </div>
               <NewIncidentButton store={incidents} />
             </div>
-            {/* Side by side on a wide screen, the table above the timeline on smaller ones. */}
-            <div className={styles.workspace}>
-              <IncidentsTable store={incidents} />
-              <IncidentsTimeline store={incidents} className={styles.timeline} />
-            </div>
+            <Workspace
+              table={<IncidentsTable store={incidents} />}
+              timeline={<IncidentsTimeline store={incidents} className={styles.timeline} />}
+            />
           </IncidentEditor>
         </ErrorBoundary>
       </main>
