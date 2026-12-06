@@ -3,17 +3,13 @@ import { defaultConfig, parseAppConfig } from './app-config';
 
 describe('parseAppConfig', () => {
   it('reads a valid config', () => {
-    const config = parseAppConfig({
-      brand: 'northgate',
-      locale: 'sr-Latn',
-      features: { liveMode: true },
-    });
+    const config = parseAppConfig({ brand: 'northgate', locale: 'sr-Latn' });
 
-    expect(config).toEqual({ brand: 'northgate', locale: 'sr-Latn', features: { liveMode: true } });
+    expect(config).toEqual({ brand: 'northgate', locale: 'sr-Latn' });
   });
 
   it('falls back to defaults for missing or wrong fields', () => {
-    const config = parseAppConfig({ brand: 42, features: { liveMode: 'yes' } });
+    const config = parseAppConfig({ brand: 42, locale: ['en'] });
 
     expect(config).toEqual(defaultConfig);
   });

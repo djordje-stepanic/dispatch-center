@@ -2,15 +2,11 @@
 interface AppConfig {
   brand: string;
   locale: string;
-  features: {
-    liveMode: boolean;
-  };
 }
 
 export const defaultConfig: AppConfig = {
   brand: 'default',
   locale: 'en',
-  features: { liveMode: false },
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -22,17 +18,9 @@ export function parseAppConfig(input: unknown): AppConfig {
   if (!isRecord(input)) {
     return defaultConfig;
   }
-  const features = isRecord(input.features) ? input.features : {};
-
   return {
     brand: typeof input.brand === 'string' ? input.brand : defaultConfig.brand,
     locale: typeof input.locale === 'string' ? input.locale : defaultConfig.locale,
-    features: {
-      liveMode:
-        typeof features.liveMode === 'boolean'
-          ? features.liveMode
-          : defaultConfig.features.liveMode,
-    },
   };
 }
 

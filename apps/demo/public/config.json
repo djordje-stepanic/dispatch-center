@@ -1,7 +1,4 @@
 {
   "brand": "default",
-  "locale": "en",
-  "features": {
-    "liveMode": false
-  }
+  "locale": "en"
 }
