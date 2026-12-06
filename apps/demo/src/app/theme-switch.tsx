@@ -19,8 +19,10 @@ export function ThemeSwitch() {
       applyColorScheme(next);
       saveColorScheme(next);
     }
-    // Cross-fade in Chrome and Safari 18+; older browsers switch at once.
-    if ('startViewTransition' in document) {
+    // Cross-fade in Chrome and Safari 18+. Older browsers, and users who turned motion off,
+    // get the new colors at once.
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if ('startViewTransition' in document && !reduceMotion) {
       document.startViewTransition(apply);
     } else {
       apply();

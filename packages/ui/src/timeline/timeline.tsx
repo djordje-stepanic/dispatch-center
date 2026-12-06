@@ -102,6 +102,53 @@ export function Timeline<T>({
   const [focusInside, setFocusInside] = useState(false);
   // The list is virtualized, so an event far away is scrolled to first and focused once it renders.
   const focusOnRender = useRef<number | null>(null);
+  // How often the list has scrolled to that event again, so it can never go back and forth.
+  const scrollsToTarget = useRef(0);
+
+  // A jump far away scrolls by estimated heights. Once the real ones are measured the list can
+  // move, remove the focused event, and the focus falls to the page. Then the focus goes back
+  // to the event the keys asked for, scrolling to it again if it is no longer drawn (a few
+  // times at most).
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    if (view !== 'items' || !scroller) {
+      return;
+    }
+    const observer = new MutationObserver(() => {
+      const index = focusOnRender.current;
+      const lost = document.activeElement === null || document.activeElement === document.body;
+      if (index === null || !lost) {
+        return;
+      }
+      const element = scroller.querySelector<HTMLElement>(
+        `[data-timeline-index="${String(index)}"]`,
+      );
+      if (!element) {
+        if (scrollsToTarget.current < 3) {
+          scrollsToTarget.current += 1;
+          listRef.current?.scrollToIndex({ index, align: 'start' });
+        }
+      } else {
+        element.focus({ preventScroll: true });
+      }
+    });
+    observer.observe(scroller, { childList: true, subtree: true });
+    // A click, the mouse wheel or a touch means the user has moved on. The list must not
+    // scroll back to the event while they scroll away from it.
+    const forget = () => {
+      focusOnRender.current = null;
+    };
+    const events = ['pointerdown', 'wheel', 'touchstart'] as const;
+    for (const type of events) {
+      document.addEventListener(type, forget, { capture: true, passive: true });
+    }
+    return () => {
+      observer.disconnect();
+      for (const type of events) {
+        document.removeEventListener(type, forget, { capture: true });
+      }
+    };
+  }, [view]);
   const activeIndex = Math.max(
     0,
     items.findIndex((item) => getKey(item) === activeKey),
@@ -148,6 +195,7 @@ export function Timeline<T>({
       return;
     }
     focusOnRender.current = index;
+    scrollsToTarget.current = 0;
     // At the top, so a jump to another day shows that day's heading.
     listRef.current?.scrollToIndex({ index, align: 'start' });
   }
@@ -194,6 +242,11 @@ export function Timeline<T>({
           if (!event.currentTarget.contains(event.relatedTarget)) {
             setFocusInside(false);
             announced.current = null;
+            // Only when the focus went somewhere else. Without a new target it can be the list
+            // removing the event for a moment, and the event takes the focus back.
+            if (event.relatedTarget) {
+              focusOnRender.current = null;
+            }
           }
         }}
       >
@@ -222,6 +275,10 @@ export function Timeline<T>({
             }}
             // A few events above and below the screen are rendered, so the arrows find them.
             increaseViewportBy={240}
+            // A first guess, one and a half rows like the placeholders; the real heights are
+            // measured. Without it the list renders one event just to measure it, and End right
+            // after loading would have no height to scroll to yet.
+            defaultItemHeight={66}
             groupCounts={groups.map((group) => group.count)}
             // Rendered in a sticky header, so the day stays in view while its events scroll.
             groupContent={(groupIndex) => {
@@ -243,8 +300,9 @@ export function Timeline<T>({
               return (
                 <div
                   ref={(element) => {
+                    // Focus as soon as the event is drawn. The target is kept until the focus
+                    // moves on, so a new copy of the event takes the focus too.
                     if (element && focusOnRender.current === index) {
-                      focusOnRender.current = null;
                       element.focus();
                     }
                   }}
@@ -253,6 +311,9 @@ export function Timeline<T>({
                   tabIndex={-1}
                   data-timeline-index={index}
                   onFocus={() => {
+                    if (focusOnRender.current !== index) {
+                      focusOnRender.current = null;
+                    }
                     setActiveKey(getKey(item));
                     announce(index);
                   }}
