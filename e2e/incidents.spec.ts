@@ -395,6 +395,37 @@ test('moves through the timeline with the keyboard and opens an event', async ({
   await expect(focused).toContainText(callType);
 });
 
+test('switches the language and the brand, and keeps them after a reload', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.getByText(firstPage)).toBeVisible();
+
+  await page.getByRole('button', { name: 'Language: English' }).click();
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(violations).toEqual([]);
+  await page.getByRole('radio', { name: 'Srpski' }).check();
+  await page.getByRole('button', { name: 'Demo podešavanja' }).click();
+  await page.getByRole('radio', { name: 'Northgate Fire & Rescue' }).check();
+  await page.keyboard.press('Escape');
+
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Incidenti');
+  await expect(page.getByText('1–50 od 100.000')).toBeVisible();
+  await expect(page).toHaveTitle('Northgate Fire & Rescue');
+
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Incidenti');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'sr-Latn');
+  await expect(page.locator('html')).toHaveAttribute('data-brand', 'northgate');
+  await expect(page).toHaveTitle('Northgate Fire & Rescue');
+  // The brand's own colors must pass too.
+  const northgate = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(northgate.violations).toEqual([]);
+});
+
 for (const theme of ['light', 'dark'] as const) {
   test(`has no accessibility violations axe can find (${theme} theme)`, async ({ page }) => {
     // No motion: axe would measure the colors halfway through a fade-in.

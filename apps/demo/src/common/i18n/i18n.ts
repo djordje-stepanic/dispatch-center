@@ -1,5 +1,6 @@
 import i18next from 'i18next';
 import { initReactI18next, useTranslation } from 'react-i18next';
+import { readSetting, saveSetting } from '../storage';
 import en from './en.json';
 import { defaultLocale, toLocale, type Locale } from './locales';
 import srLatn from './sr-Latn.json';
@@ -24,6 +25,19 @@ export async function initI18n(locale: Locale) {
     // React already escapes text.
     interpolation: { escapeValue: false },
   });
+}
+
+const storageKey = 'dc-locale';
+
+// The user's choice wins over the language in the config.
+export function savedLocale(): Locale | null {
+  const saved = readSetting(storageKey);
+  return saved === null ? null : toLocale(saved);
+}
+
+export async function changeLocale(locale: Locale) {
+  saveSetting(storageKey, locale);
+  await i18next.changeLanguage(locale);
 }
 
 export function useLocale(): Locale {

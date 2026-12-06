@@ -12,6 +12,12 @@
       "table": "Table",
       "timeline": "Timeline"
     },
+    "language": "Language",
+    "settings": {
+      "label": "Demo settings",
+      "brand": "Brand",
+      "brandHint": "For the demo only. A real deployment gets its brand from the config."
+    },
     "error": {
       "title": "Something went wrong",
       "description": "This part of the page stopped working. Reload the page to try again.",

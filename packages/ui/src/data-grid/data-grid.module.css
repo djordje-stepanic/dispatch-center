@@ -8,9 +8,9 @@
      to the page. */
   overflow: clip;
   background: var(--dc-color-surface);
-  border: var(--dc-border-width) solid var(--dc-color-border);
-  border-radius: var(--dc-radius-lg);
-  box-shadow: var(--dc-shadow-sm);
+  border: var(--dc-border-width) solid var(--dc-card-border-color);
+  border-radius: var(--dc-card-radius);
+  box-shadow: var(--dc-card-shadow);
   --dc-grid-header-height: var(--dc-row-height);
   --dc-grid-edge-shadow: light-dark(rgb(16 24 40 / 0.1), rgb(0 0 0 / 0.5));
 }
@@ -151,7 +151,6 @@
   cursor: pointer;
 }
 
-.sortButton:hover,
 th[aria-sort] .sortButton {
   color: var(--dc-color-text);
 }
@@ -231,8 +230,15 @@ th:not([aria-sort]) .sortButton:is(:hover, :focus-visible) svg {
   animation: dc-fade var(--dc-duration-normal) var(--dc-easing);
 }
 
-.body[data-view='rows'] tr:hover td {
-  background: var(--dc-color-surface-hover);
+/* Hover colors only with a mouse. On a touch screen they would stay on the last tapped item. */
+@media (hover: hover) {
+  .sortButton:hover {
+    color: var(--dc-color-text);
+  }
+
+  .body[data-view='rows'] tr:hover td {
+    background: var(--dc-color-surface-hover);
+  }
 }
 
 .table tbody tr:last-child td {

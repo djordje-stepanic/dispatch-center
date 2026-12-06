@@ -77,6 +77,14 @@
     0 12px 24px -4px light-dark(rgb(16 24 40 / 0.12), rgb(0 0 0 / 0.5)),
     0 4px 8px -2px light-dark(rgb(16 24 40 / 0.06), rgb(0 0 0 / 0.3));
 
+  /* Component tokens: one kind of component only, e.g. pill buttons with square fields.
+     They start from the scales above (base, meaning, component: the layers Material 3 and
+     GitHub Primer use), so a brand overrides only what differs. */
+  --dc-button-radius: var(--dc-radius-md);
+  --dc-control-radius: var(--dc-radius-md);
+  --dc-card-radius: var(--dc-radius-lg);
+  --dc-card-shadow: var(--dc-shadow-sm);
+  --dc-card-border-color: var(--dc-color-border);
   /* Touch: 44px targets on coarse pointers (Apple HIG), 32px with a mouse */
   --dc-target-size: 2rem;
   /* Text in inputs. 16px on touch screens, or iOS Safari zooms the page on focus. */

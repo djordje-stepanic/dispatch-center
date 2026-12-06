@@ -1,7 +1,7 @@
 import i18next from 'i18next';
 import { beforeAll, describe, expect, it } from 'vitest';
 import en from './en.json';
-import { initI18n } from './i18n';
+import { changeLocale, initI18n, savedLocale } from './i18n';
 import sr from './sr-Latn.json';
 import { toLocale } from './locales';
 
@@ -33,6 +33,17 @@ describe('i18n', () => {
 
     await i18next.changeLanguage('en');
     expect(document.documentElement.lang).toBe('en');
+  });
+
+  it('remembers the language the user picks', async () => {
+    expect(savedLocale()).toBeNull();
+
+    await changeLocale('sr-Latn');
+
+    expect(i18next.language).toBe('sr-Latn');
+    expect(savedLocale()).toBe('sr-Latn');
+    await changeLocale('en');
+    localStorage.clear();
   });
 });
 

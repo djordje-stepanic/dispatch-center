@@ -18,6 +18,12 @@ export function applyBrand(
   root: HTMLElement = document.documentElement,
   supportsLightDark = browserSupportsLightDark,
 ) {
+  // A brand lists only what it changes, so the previous brand's values go first.
+  for (const name of Array.from(root.style)) {
+    if (name.startsWith('--dc-')) {
+      root.style.removeProperty(name);
+    }
+  }
   for (const [name, value] of Object.entries(brand.tokens)) {
     if (typeof value === 'string') {
       root.style.setProperty(name, value);

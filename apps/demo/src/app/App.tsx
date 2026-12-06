@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { Brand } from '../common/brands';
+import { applyBrand, saveBrandId, type Brand } from '../common/brands';
 import { useLocale } from '../common/i18n';
 import {
   IncidentEditor,
@@ -10,8 +11,10 @@ import {
   type IncidentsStore,
 } from '../features/incidents';
 import styles from './app.module.css';
+import { DemoSettings } from './demo-settings';
 import { ErrorBoundary } from './error-boundary';
 import { ExternalLinkIcon } from './icons';
+import { LanguageMenu } from './language-menu';
 import { Logo } from './logo';
 import { ThemeSwitch } from './theme-switch';
 import { Workspace } from './workspace';
@@ -19,13 +22,20 @@ import { Workspace } from './workspace';
 const dataSourceUrl = 'https://data.seattle.gov/d/kzjm-xkqj';
 
 interface AppProps {
-  brand: Brand;
+  initialBrand: Brand;
   incidents: IncidentsStore;
 }
 
-export function App({ brand, incidents }: AppProps) {
+export function App({ initialBrand, incidents }: AppProps) {
   const { t } = useTranslation();
   const locale = useLocale();
+  const [brand, setBrand] = useState(initialBrand);
+
+  function changeBrand(next: Brand) {
+    applyBrand(next);
+    saveBrandId(next.id);
+    setBrand(next);
+  }
 
   return (
     <div className={styles.layout}>
@@ -52,7 +62,9 @@ export function App({ brand, incidents }: AppProps) {
             {t('app.dataSource')}
             <ExternalLinkIcon />
           </a>
+          <LanguageMenu />
           <ThemeSwitch />
+          <DemoSettings brand={brand} onBrandChange={changeBrand} />
         </div>
       </header>
       {/* tabIndex so the skip link moves focus here, not just the scroll position. */}

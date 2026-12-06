@@ -12,6 +12,12 @@
       "table": "Tabela",
       "timeline": "Vremenska linija"
     },
+    "language": "Jezik",
+    "settings": {
+      "label": "Demo podešavanja",
+      "brand": "Brend",
+      "brandHint": "Samo za demo. Prava instalacija dobija brend iz konfiguracije."
+    },
     "error": {
       "title": "Nešto nije u redu",
       "description": "Ovaj deo strane je prestao da radi. Učitajte stranu ponovo.",

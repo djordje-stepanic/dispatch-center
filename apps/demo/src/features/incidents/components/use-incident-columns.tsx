@@ -57,14 +57,16 @@ export function useIncidentColumns(
           label: t(`incidents.categories.${category}`),
         })),
       },
-      width: '7rem',
+      // Fits the longest label in every language ("Hitna pomoć" in Serbian).
+      width: '8rem',
     },
     {
       id: 'address',
       label: t('incidents.columns.address'),
       accessor: (incident) => incident.address,
       filter: { type: 'text' },
-      width: '15rem',
+      // 97% of the addresses fit; the longest end in "…" and show in full in the edit panel.
+      width: '14rem',
     },
     {
       id: 'id',

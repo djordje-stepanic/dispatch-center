@@ -76,9 +76,93 @@
   height: 0.875rem;
 }
 
-.source:hover {
-  color: var(--dc-color-text);
-  background: var(--dc-color-surface-hover);
+/* Only with a mouse, or the color stays after a tap. */
+@media (hover: hover) {
+  .source:hover {
+    color: var(--dc-color-text);
+    background: var(--dc-color-surface-hover);
+  }
+}
+
+/* The language and the demo settings open a small panel under their button. */
+.dropdown {
+  position: relative;
+}
+
+.dropdownPanel {
+  position: absolute;
+  top: calc(100% + var(--dc-space-2));
+  right: 0;
+  width: max-content;
+  min-width: 10rem;
+  max-width: min(18rem, calc(100vw - 2 * var(--dc-space-4)));
+  padding: var(--dc-space-2) var(--dc-space-4) var(--dc-space-3);
+  background: var(--dc-color-surface);
+  border: var(--dc-border-width) solid var(--dc-color-border);
+  border-radius: var(--dc-radius-lg);
+  box-shadow: var(--dc-shadow-lg);
+  animation: app-reveal var(--dc-duration-normal) var(--dc-easing);
+}
+
+.dropdownGroup {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.dropdownGroup legend {
+  float: left;
+  width: 100%;
+  padding: var(--dc-space-2) 0 var(--dc-space-1);
+  font-size: var(--dc-font-size-xs);
+  font-weight: var(--dc-font-weight-medium);
+  color: var(--dc-color-text-muted);
+}
+
+.dropdownOption {
+  display: flex;
+  clear: left;
+  align-items: center;
+  gap: var(--dc-space-2);
+  min-height: var(--dc-target-size);
+  cursor: pointer;
+}
+
+.dropdownOption input {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--dc-color-accent);
+}
+
+.flag {
+  flex: none;
+  width: 1.25rem;
+  height: 0.9375rem;
+  border-radius: 0.125rem;
+  /* Outline, so the white stripe doesn't melt into a white menu. */
+  box-shadow: 0 0 0 var(--dc-border-width) var(--dc-color-border-strong);
+}
+
+.dropdownHint {
+  margin: 0;
+  font-size: var(--dc-font-size-sm);
+  color: var(--dc-color-text-muted);
+}
+
+/* Slides in a little and fades, like the panels in the table. */
+@keyframes app-reveal {
+  from {
+    opacity: 0;
+    translate: 0 -0.375rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dropdownPanel {
+    animation: none;
+  }
 }
 
 .main {
@@ -100,9 +184,9 @@
   max-width: 36rem;
   padding: var(--dc-space-5);
   background: var(--dc-color-surface);
-  border: var(--dc-border-width) solid var(--dc-color-border);
-  border-radius: var(--dc-radius-lg);
-  box-shadow: var(--dc-shadow-sm);
+  border: var(--dc-border-width) solid var(--dc-card-border-color);
+  border-radius: var(--dc-card-radius);
+  box-shadow: var(--dc-card-shadow);
 }
 
 .errorTitle {
@@ -181,7 +265,8 @@
   padding: var(--dc-space-1);
   background: var(--dc-color-surface-muted);
   border: var(--dc-border-width) solid var(--dc-color-border);
-  border-radius: var(--dc-radius-lg);
+  /* The tab's corner plus the gap around it, so both curves run side by side. */
+  border-radius: calc(var(--dc-button-radius) + var(--dc-space-1));
 }
 
 .tab {
@@ -192,7 +277,8 @@
   color: var(--dc-color-text-muted);
   background: transparent;
   border: 0;
-  border-radius: var(--dc-radius-md);
+  /* Shaped like the buttons: square, rounded or pills, as the brand has them. */
+  border-radius: var(--dc-button-radius);
   cursor: pointer;
   transition:
     background-color var(--dc-duration-fast) var(--dc-easing),
@@ -208,8 +294,20 @@
 /* Phones: keep only what is needed to work. */
 @media (width < 40rem) {
   .tagline,
-  .source {
+  .source,
+  .languageName {
     display: none;
+  }
+
+  /* A long brand name goes to two even lines on a phone, and only then gets "...". */
+  .name {
+    display: -webkit-box;
+    overflow: hidden;
+    line-height: 1.2;
+    white-space: normal;
+    text-wrap: balance;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
   }
 }
 

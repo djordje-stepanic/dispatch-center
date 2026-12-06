@@ -4,9 +4,9 @@ import './app/global.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
-import { applyBrand, findBrand } from './common/brands';
+import { applyBrand, findBrand, savedBrandId } from './common/brands';
 import { loadAppConfig } from './common/config/app-config';
-import { initI18n, toLocale } from './common/i18n';
+import { initI18n, savedLocale, toLocale } from './common/i18n';
 import { applyColorScheme, readColorScheme } from './common/theme';
 import { createMockIncidentsApi, IncidentsStore } from './features/incidents';
 
@@ -25,12 +25,13 @@ const incidents = new IncidentsStore(
 void incidents.load();
 
 const config = await loadAppConfig();
-const brand = findBrand(config.brand);
+// What the user picked last time, otherwise what the deployment is configured for.
+const brand = findBrand(savedBrandId() ?? config.brand);
 applyBrand(brand);
-await initI18n(toLocale(config.locale));
+await initI18n(savedLocale() ?? toLocale(config.locale));
 
 createRoot(rootElement).render(
   <StrictMode>
-    <App brand={brand} incidents={incidents} />
+    <App initialBrand={brand} incidents={incidents} />
   </StrictMode>,
 );

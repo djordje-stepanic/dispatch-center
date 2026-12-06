@@ -13,7 +13,7 @@
   color: var(--dc-color-text);
   background: var(--dc-color-surface);
   border: var(--dc-border-width) solid var(--dc-color-border-strong);
-  border-radius: var(--dc-radius-md);
+  border-radius: var(--dc-button-radius);
   box-shadow: var(--dc-shadow-sm);
   cursor: pointer;
   transition:
@@ -28,8 +28,11 @@
   scale: 0.97;
 }
 
-.button:hover:not(:disabled, [aria-disabled='true']) {
-  background: var(--dc-color-surface-hover);
+/* Hover colors only with a mouse. On a touch screen they would stay on the last tapped item. */
+@media (hover: hover) {
+  .button:hover:not(:disabled, [aria-disabled='true']) {
+    background: var(--dc-color-surface-hover);
+  }
 }
 
 /* aria-disabled keeps the button focusable, so focus is not lost when it turns off. */
@@ -45,8 +48,10 @@
   border-color: transparent;
 }
 
-.button[data-variant='primary']:hover:not(:disabled, [aria-disabled='true']) {
-  background: var(--dc-color-accent-hover);
+@media (hover: hover) {
+  .button[data-variant='primary']:hover:not(:disabled, [aria-disabled='true']) {
+    background: var(--dc-color-accent-hover);
+  }
 }
 
 .button[data-variant='ghost'] {
@@ -56,9 +61,11 @@
   box-shadow: none;
 }
 
-.button[data-variant='ghost']:hover:not(:disabled, [aria-disabled='true']) {
-  color: var(--dc-color-text);
-  background: var(--dc-color-surface-hover);
+@media (hover: hover) {
+  .button[data-variant='ghost']:hover:not(:disabled, [aria-disabled='true']) {
+    color: var(--dc-color-text);
+    background: var(--dc-color-surface-hover);
+  }
 }
 
 .iconOnly {
