@@ -13,6 +13,7 @@
   background: var(--dc-color-surface);
   border: none;
   border-left: var(--dc-border-width) solid var(--dc-color-border);
+  border-radius: var(--dc-side-sheet-radius);
   box-shadow: var(--dc-shadow-lg);
   animation: slide-in var(--dc-duration-slow) var(--dc-easing);
 }
@@ -50,7 +51,7 @@
 .title {
   margin: 0;
   font-size: var(--dc-font-size-xl);
-  font-weight: var(--dc-font-weight-bold);
+  font-weight: var(--dc-font-weight-heading);
   letter-spacing: var(--dc-letter-spacing-tight);
 }
 
@@ -72,7 +73,7 @@
     max-height: calc(var(--dc-visible-height, 100dvh) - 2.5rem - env(safe-area-inset-top));
     padding-bottom: env(safe-area-inset-bottom);
     border-left: none;
-    border-radius: var(--dc-radius-lg) var(--dc-radius-lg) 0 0;
+    border-radius: var(--dc-bottom-sheet-radius) var(--dc-bottom-sheet-radius) 0 0;
     animation-name: sheet-in;
   }
 

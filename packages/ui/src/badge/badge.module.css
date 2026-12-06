@@ -12,7 +12,7 @@
   white-space: nowrap;
   color: var(--dc-color-text-muted);
   background: var(--dc-color-surface-muted);
-  border-radius: var(--dc-radius-full);
+  border-radius: var(--dc-badge-radius);
 }
 
 .badge::before {

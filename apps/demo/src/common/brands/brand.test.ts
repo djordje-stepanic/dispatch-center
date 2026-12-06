@@ -16,7 +16,7 @@ describe('brands', () => {
     applyBrand(northgateBrand, root);
 
     expect(root.style.getPropertyValue('--dc-radius-md')).toBe('0.75rem');
-    expect(root.style.getPropertyValue('--dc-font-sans')).toMatch(/^Roboto, /);
+    expect(root.style.getPropertyValue('--dc-font-sans')).toMatch(/^'Google Sans Flex', Roboto, /);
     expect(root.dataset.brand).toBe('northgate');
     expect(document.title).toBe('Northgate Fire & Rescue');
   });
@@ -24,10 +24,10 @@ describe('brands', () => {
   it('removes the previous brand when switching to another', () => {
     const root = document.createElement('div');
 
-    applyBrand(northgateBrand, root);
-    applyBrand(defaultBrand, root);
+    applyBrand(northgateBrand, root, true);
+    applyBrand(defaultBrand, root, true);
 
-    expect(root.style.getPropertyValue('--dc-color-accent')).toBe('');
+    expect(root.style.getPropertyValue('--dc-color-accent')).toBe('light-dark(#00aeef, #3dc1f3)');
     expect(root.style.getPropertyValue('--dc-radius-md')).toBe('');
     expect(root.dataset.brand).toBe('default');
     expect(document.title).toBe('Dispatch Center');
@@ -40,14 +40,16 @@ describe('brands', () => {
     localStorage.clear();
   });
 
-  it('sets both theme colors where light-dark() works, and the light one where it does not', () => {
+  it('sets both theme colors, with or without light-dark() in the browser', () => {
     const modern = document.createElement('div');
     const old = document.createElement('div');
 
     applyBrand(northgateBrand, modern, true);
     applyBrand(northgateBrand, old, false);
 
-    expect(modern.style.getPropertyValue('--dc-color-accent')).toBe('light-dark(#b3261e, #ffb4ab)');
-    expect(old.style.getPropertyValue('--dc-color-accent')).toBe('#b3261e');
+    expect(modern.style.getPropertyValue('--dc-color-accent')).toBe('light-dark(#006c4a, #6edba9)');
+    expect(old.style.getPropertyValue('--dc-color-accent')).toBe(
+      'var(--lightningcss-light, #006c4a) var(--lightningcss-dark, #6edba9)',
+    );
   });
 });

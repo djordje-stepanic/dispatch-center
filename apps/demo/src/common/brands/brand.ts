@@ -9,8 +9,9 @@ export interface Brand {
   tokens: Record<`--dc-${string}`, string | [light: string, dark: string]>;
 }
 
-// Safari before 17.5 has no light-dark(). Build-time CSS is rewritten by Lightning CSS,
-// but brand values are set at runtime, so there we use the light color.
+// Safari before 17.5 has no light-dark(). Lightning CSS rewrites it in our CSS into two
+// variables that the color scheme turns on and off. Brand values are set at runtime, so they
+// use the same two variables.
 const browserSupportsLightDark = CSS.supports('color', 'light-dark(#000, #fff)');
 
 export function applyBrand(
@@ -29,7 +30,12 @@ export function applyBrand(
       root.style.setProperty(name, value);
     } else {
       const [light, dark] = value;
-      root.style.setProperty(name, supportsLightDark ? `light-dark(${light}, ${dark})` : light);
+      root.style.setProperty(
+        name,
+        supportsLightDark
+          ? `light-dark(${light}, ${dark})`
+          : `var(--lightningcss-light, ${light}) var(--lightningcss-dark, ${dark})`,
+      );
     }
   }
   root.dataset.brand = brand.id;

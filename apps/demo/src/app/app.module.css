@@ -216,7 +216,7 @@
 .pageTitle {
   margin: 0;
   font-size: var(--dc-font-size-2xl);
-  font-weight: var(--dc-font-weight-bold);
+  font-weight: var(--dc-font-weight-heading);
   line-height: var(--dc-line-height-tight);
   letter-spacing: var(--dc-letter-spacing-tight);
 }
@@ -232,7 +232,7 @@
   left: var(--dc-space-2);
   z-index: 20;
   padding: var(--dc-space-2) var(--dc-space-3);
-  color: var(--dc-color-accent);
+  color: var(--dc-color-accent-text);
   background: var(--dc-color-surface);
   border-radius: var(--dc-radius-md);
   box-shadow: var(--dc-shadow-lg);
@@ -287,7 +287,9 @@
 
 .tab[aria-selected='true'] {
   color: var(--dc-color-text);
-  background: var(--dc-color-surface);
+  /* White on the gray track in the light theme, as on iOS. In the dark theme a surface is
+     too close to the track, so the chosen tab takes the brand's soft tone, as in Material 3. */
+  background: light-dark(var(--dc-color-surface), var(--dc-color-accent-soft));
   box-shadow: var(--dc-shadow-sm);
 }
 

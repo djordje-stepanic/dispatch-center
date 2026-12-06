@@ -1,4 +1,7 @@
 .control {
+  /* The line color for the current state; hover, focus and errors only change this. */
+  --line: var(--dc-control-line-color);
+
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
@@ -10,19 +13,22 @@
   font-weight: var(--dc-font-weight-regular);
   line-height: normal;
   color: var(--dc-color-text);
-  background: var(--dc-color-surface);
-  border: var(--dc-border-width) solid var(--dc-color-border-strong);
+  background: var(--dc-control-bg);
+  border: var(--dc-border-width) solid var(--line);
+  border-color: var(--dc-control-frame-color, var(--line));
+  border-bottom-color: var(--line);
   border-radius: var(--dc-control-radius);
   appearance: none;
   transition: border-color var(--dc-duration-fast) var(--dc-easing);
 }
 
 .control:hover {
-  border-color: var(--dc-color-text-muted);
+  --line: var(--dc-color-text-muted);
 }
 
 .control:focus-visible {
-  border-color: var(--dc-color-focus);
+  --line: var(--dc-color-focus);
+
   outline: 2px solid var(--dc-color-focus);
   outline-offset: -1px;
 }
@@ -66,7 +72,7 @@
 
 /* The color is not the only sign: the error text with an icon sits right above the field. */
 .control[aria-invalid='true'] {
-  border-color: var(--dc-color-danger);
+  --line: var(--dc-color-danger);
 }
 
 .control[aria-invalid='true']:focus-visible {
