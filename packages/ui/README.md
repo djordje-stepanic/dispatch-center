@@ -35,6 +35,8 @@ pnpm --filter @dispatch-center/ui build
 
 This writes `dist`: JavaScript with React Compiler already applied, type declarations, `style.css` and `tokens.css`. React, React Aria and react-virtuoso stay out of the bundle, so the app has one copy of each. `pnpm pack` uses `dist`, while the demo in this repo imports the source and needs no build step.
 
+The package is `private`, so it can't go to the public npm by mistake. To share it between teams, it would go to a private registry, such as Azure Artifacts: remove `private` and set `publishConfig.registry`.
+
 An app that installs the package also loads the component styles once:
 
 ```ts

@@ -55,7 +55,7 @@ The data is [Seattle Real Time Fire 911 Calls](https://data.seattle.gov/d/kzjm-x
 
 ## Quality
 
-- 215 unit and component tests (Vitest, Testing Library) and end-to-end tests in Chrome, Firefox, Safari, iPhone and Pixel, with axe checks in both themes.
+- 226 unit and component tests (Vitest, Testing Library) and end-to-end tests in Chrome, Firefox, Safari, iPhone and Pixel, with axe checks in both themes.
 - Checked by hand with real taps on the iOS Simulator (Safari), an Android emulator (Chrome) and a real phone.
 - GitHub Actions runs everything on each push and deploys the demo to GitHub Pages.
 
