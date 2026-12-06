@@ -15,6 +15,7 @@ const labels: TimelineLabels = {
   today: 'Today',
   yesterday: 'Yesterday',
   count: (count) => (count === 1 ? '1 event' : `${String(count)} events`),
+  position: (position, count) => `${String(position)} of ${String(count)}`,
   loading: 'Loading events…',
   loadError: 'Could not load the events.',
   retry: 'Try again',
@@ -121,6 +122,27 @@ describe('Timeline', () => {
     expect(screen.getByRole('button', { name: 'Rescue Elevator' })).toHaveFocus();
     await userEvent.keyboard('{Home}');
     expect(screen.getByRole('button', { name: 'Car Fire' })).toHaveFocus();
+  });
+
+  it('tells a screen reader the day when focus comes into it, then only the position', async () => {
+    render(<button type="button">Before</button>);
+    renderTimeline();
+    const live = screen.getByRole('region', { name: 'Timeline' }).querySelector('[aria-live]');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Before' }));
+    await userEvent.tab();
+    expect(live).toHaveTextContent('Today, 2 events, 1 of 2');
+    await userEvent.keyboard('{ArrowDown}');
+    expect(live).toHaveTextContent(/^2 of 2$/);
+    await userEvent.keyboard('{ArrowDown}');
+    expect(live).toHaveTextContent('Yesterday, 1 event, 1 of 1');
+    await userEvent.keyboard('{ArrowRight}');
+    expect(live).toHaveTextContent('Monday, November 30, 1 event, 1 of 1');
+
+    // Back from outside, the day is said again.
+    await userEvent.click(screen.getByRole('button', { name: 'Before' }));
+    await userEvent.tab();
+    expect(live).toHaveTextContent('Monday, November 30, 1 event, 1 of 1');
   });
 
   it('comes back to the last event it was on', async () => {

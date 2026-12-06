@@ -9,6 +9,11 @@ export function groupStarts(counts: readonly number[]) {
   return starts;
 }
 
+/** Which group an index is in. */
+export function groupOf(index: number, starts: readonly number[]) {
+  return starts.findLastIndex((start) => start <= index);
+}
+
 /**
  * Where a key moves the focus: up and down go event by event, left and right go day by day
  * to the first event of the day. Undefined for keys the timeline doesn't handle.
@@ -19,7 +24,7 @@ export function nextIndex(
   starts: readonly number[],
   total: number,
 ): number | undefined {
-  const group = starts.findLastIndex((start) => start <= index);
+  const group = groupOf(index, starts);
   switch (key) {
     case 'ArrowDown':
       return Math.min(index + 1, total - 1);

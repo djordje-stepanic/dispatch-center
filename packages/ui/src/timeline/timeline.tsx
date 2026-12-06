@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 
 import { GroupedVirtuoso, type GroupedVirtuosoHandle } from 'react-virtuoso';
 import { Button } from '../button/button';
 import { dayKeyIn, groupByDay, previousDay } from './group-by-day';
-import { groupStarts, nextIndex } from './keyboard';
+import { groupOf, groupStarts, nextIndex } from './keyboard';
 import styles from './timeline.module.css';
 
 type TimelineStatus = 'loading' | 'error' | 'ready';
@@ -13,6 +13,8 @@ export interface TimelineLabels {
   yesterday: string;
   /** Size of a day, e.g. "128 events". */
   count: (count: number) => string;
+  /** Read to screen readers when focus moves, e.g. "3 of 128". */
+  position: (position: number, count: number) => string;
   /** Shown and announced while the events load. */
   loading: string;
   loadError: string;
@@ -105,6 +107,31 @@ export function Timeline<T>({
     items.findIndex((item) => getKey(item) === activeKey),
   );
   const starts = groupStarts(groups.map((group) => group.count));
+  // What a screen reader hears after the event itself.
+  const liveRef = useRef<HTMLDivElement>(null);
+  const announced = useRef<{ group: number; index: number } | null>(null);
+
+  // The day only when focus comes into it, then just the position, so moving inside a day is quick.
+  function announce(index: number) {
+    const group = groupOf(index, starts);
+    const day = groups[group];
+    // The same event can get focus twice in a row (the list hands it over); say it once.
+    if (day === undefined || announced.current?.index === index) {
+      return;
+    }
+    const position = labels.position(index - (starts[group] ?? 0) + 1, day.count);
+    const text =
+      group === announced.current?.group
+        ? position
+        : `${dayLabel(day.day)}, ${labels.count(day.count)}, ${position}`;
+    announced.current = { group, index };
+    // Straight into the DOM, not state: a render here would redraw the list while it is still
+    // scrolling to the event, and the event could lose focus. A new node is read even if the
+    // text is the same as before.
+    const node = document.createElement('span');
+    node.textContent = text;
+    liveRef.current?.replaceChildren(node);
+  }
 
   function focusItem(index: number) {
     const item = items[index];
@@ -166,9 +193,17 @@ export function Timeline<T>({
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) {
             setFocusInside(false);
+            announced.current = null;
           }
         }}
       >
+        {/* Always in the page: screen readers only read live regions that were there before. */}
+        <div
+          ref={liveRef}
+          className={styles.visuallyHidden}
+          aria-live="polite"
+          aria-atomic="true"
+        />
         {view === 'items' && (
           <GroupedVirtuoso
             ref={listRef}
@@ -219,6 +254,7 @@ export function Timeline<T>({
                   data-timeline-index={index}
                   onFocus={() => {
                     setActiveKey(getKey(item));
+                    announce(index);
                   }}
                   onClick={() => {
                     onSelect(item);

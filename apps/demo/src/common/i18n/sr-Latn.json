@@ -6,7 +6,12 @@
       "useDark": "Prebaci na tamnu temu",
       "useLight": "Prebaci na svetlu temu"
     },
-    "opensInNewTab": "(otvara se u novom tabu)"
+    "opensInNewTab": "(otvara se u novom tabu)",
+    "error": {
+      "title": "Nešto nije u redu",
+      "description": "Ovaj deo strane je prestao da radi. Učitajte stranu ponovo.",
+      "reload": "Učitaj stranu ponovo"
+    }
   },
   "incidents": {
     "count_one": "{{count, number}} incident",
@@ -68,6 +73,7 @@
     "count_one": "{{count, number}} događaj",
     "count_few": "{{count, number}} događaja",
     "count_other": "{{count, number}} događaja",
+    "position": "{{position, number}} od {{count, number}}",
     "loading": "Učitavanje događaja…",
     "loadError": "Događaji nisu učitani.",
     "retry": "Pokušaj ponovo",

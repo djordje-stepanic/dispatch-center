@@ -8,6 +8,7 @@ export function useTimelineLabels(): TimelineLabels {
     today: t('timeline.today'),
     yesterday: t('timeline.yesterday'),
     count: (count) => t('timeline.count', { count }),
+    position: (position, count) => t('timeline.position', { position, count }),
     loading: t('timeline.loading'),
     loadError: t('timeline.loadError'),
     retry: t('timeline.retry'),

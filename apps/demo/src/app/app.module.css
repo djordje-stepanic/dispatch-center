@@ -91,6 +91,32 @@
   outline: none;
 }
 
+/* When a part of the page fails: what happened and how to get back. */
+.error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--dc-space-3);
+  max-width: 36rem;
+  padding: var(--dc-space-5);
+  background: var(--dc-color-surface);
+  border: var(--dc-border-width) solid var(--dc-color-border);
+  border-radius: var(--dc-radius-lg);
+  box-shadow: var(--dc-shadow-sm);
+}
+
+.errorTitle {
+  margin: 0;
+  font-size: var(--dc-font-size-xl);
+  font-weight: var(--dc-font-weight-bold);
+  line-height: var(--dc-line-height-tight);
+}
+
+.errorText {
+  margin: 0;
+  color: var(--dc-color-text-muted);
+}
+
 .pageHeader {
   display: flex;
   align-items: flex-start;

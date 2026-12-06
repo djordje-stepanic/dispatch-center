@@ -6,7 +6,12 @@
       "useDark": "Switch to dark theme",
       "useLight": "Switch to light theme"
     },
-    "opensInNewTab": "(opens in a new tab)"
+    "opensInNewTab": "(opens in a new tab)",
+    "error": {
+      "title": "Something went wrong",
+      "description": "This part of the page stopped working. Reload the page to try again.",
+      "reload": "Reload the page"
+    }
   },
   "incidents": {
     "count_one": "{{count, number}} incident",
@@ -65,6 +70,7 @@
     "yesterday": "Yesterday",
     "count_one": "{{count, number}} event",
     "count_other": "{{count, number}} events",
+    "position": "{{position, number}} of {{count, number}}",
     "loading": "Loading events…",
     "loadError": "Couldn't load the events.",
     "retry": "Try again",

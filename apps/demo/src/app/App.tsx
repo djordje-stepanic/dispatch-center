@@ -10,6 +10,7 @@ import {
   type IncidentsStore,
 } from '../features/incidents';
 import styles from './app.module.css';
+import { ErrorBoundary } from './error-boundary';
 import { ExternalLinkIcon } from './icons';
 import { Logo } from './logo';
 import { ThemeSwitch } from './theme-switch';
@@ -55,22 +56,24 @@ export function App({ brand, incidents }: AppProps) {
       </header>
       {/* tabIndex so the skip link moves focus here, not just the scroll position. */}
       <main className={styles.main} id="main" tabIndex={-1}>
-        {/* The header button and the table rows open the same incident panel. */}
-        <IncidentEditor store={incidents}>
-          <div className={styles.pageHeader}>
-            <div className={styles.pageHeading}>
-              <h1 className={styles.pageTitle}>{t('incidents.title')}</h1>
-              <p className={styles.pageDescription}>{t('incidents.description')}</p>
-              <IncidentsSummary store={incidents} />
+        <ErrorBoundary>
+          {/* The header button and the table rows open the same incident panel. */}
+          <IncidentEditor store={incidents}>
+            <div className={styles.pageHeader}>
+              <div className={styles.pageHeading}>
+                <h1 className={styles.pageTitle}>{t('incidents.title')}</h1>
+                <p className={styles.pageDescription}>{t('incidents.description')}</p>
+                <IncidentsSummary store={incidents} />
+              </div>
+              <NewIncidentButton store={incidents} />
             </div>
-            <NewIncidentButton store={incidents} />
-          </div>
-          {/* Side by side on a wide screen, the table above the timeline on smaller ones. */}
-          <div className={styles.workspace}>
-            <IncidentsTable store={incidents} />
-            <IncidentsTimeline store={incidents} className={styles.timeline} />
-          </div>
-        </IncidentEditor>
+            {/* Side by side on a wide screen, the table above the timeline on smaller ones. */}
+            <div className={styles.workspace}>
+              <IncidentsTable store={incidents} />
+              <IncidentsTimeline store={incidents} className={styles.timeline} />
+            </div>
+          </IncidentEditor>
+        </ErrorBoundary>
       </main>
     </div>
   );

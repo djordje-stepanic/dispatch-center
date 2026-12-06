@@ -315,6 +315,20 @@ test('lines up the timeline with the table when they sit side by side', async ({
   expect(Math.abs(event.height - row.height * 1.5)).toBeLessThan(1);
 });
 
+test('tells a screen reader which day and which event has focus', async ({ page }) => {
+  await page.goto('/');
+  await expect(timeline(page).getByRole('heading', { level: 3 }).first()).toBeVisible();
+  const live = timeline(page).locator('[aria-live="polite"]');
+
+  await timeline(page).locator('[data-virtuoso-scroller]').focus();
+  // The day name depends on today's date, so only the shape is checked.
+  await expect(live).toHaveText(/^.+, [\d,]+ events?, 1 of [\d,]+$/);
+  await page.keyboard.press('ArrowDown');
+  await expect(live).toHaveText(/^2 of [\d,]+$/);
+  await page.keyboard.press('End');
+  await expect(live).toHaveText(/^\w+day, November \d+, [\d,]+ events?, ([\d,]+) of \1$/);
+});
+
 test('moves through the timeline with the keyboard and opens an event', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
