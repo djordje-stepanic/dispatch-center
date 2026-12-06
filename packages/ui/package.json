@@ -11,6 +11,26 @@
     "./date-time-picker": "./src/date-time-picker/date-time-picker.tsx",
     "./tokens.css": "./src/theme/tokens.css"
   },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "vite build && node ../../node_modules/typescript-7/bin/tsc -p tsconfig.build.json && cp src/theme/tokens.css dist/tokens.css"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./date-time-picker": {
+        "types": "./dist/date-time-picker/date-time-picker.d.ts",
+        "default": "./dist/date-time-picker.js"
+      },
+      "./style.css": "./dist/style.css",
+      "./tokens.css": "./dist/tokens.css"
+    }
+  },
   "dependencies": {
     "@internationalized/date": "3.12.4",
     "react-aria": "3.54.0",
@@ -22,7 +42,12 @@
     "react-dom": "^19.3.0"
   },
   "devDependencies": {
+    "@babel/core": "8.1.5",
+    "@rolldown/plugin-babel": "0.3.2",
     "@types/react": "19.3.3",
-    "react": "19.3.1"
+    "@vitejs/plugin-react": "6.3.1",
+    "babel-plugin-react-compiler": "1.0.0",
+    "react": "19.3.1",
+    "vite": "8.4.1"
   }
 }

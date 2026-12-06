@@ -27,6 +27,21 @@ body {
 }
 ```
 
+## Build
+
+```bash
+pnpm --filter @dispatch-center/ui build
+```
+
+This writes `dist`: JavaScript with React Compiler already applied, type declarations, `style.css` and `tokens.css`. React, React Aria and react-virtuoso stay out of the bundle, so the app has one copy of each. `pnpm pack` uses `dist`, while the demo in this repo imports the source and needs no build step.
+
+An app that installs the package also loads the component styles once:
+
+```ts
+import '@dispatch-center/ui/tokens.css';
+import '@dispatch-center/ui/style.css';
+```
+
 ## DataGrid
 
 Client-side paging, sorting and filtering for large lists. Only one page is in the DOM, so 100,000 rows cost about the same as 50.

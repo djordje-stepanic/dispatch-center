@@ -45,7 +45,7 @@ The data is [Seattle Real Time Fire 911 Calls](https://data.seattle.gov/d/kzjm-x
 ## Decisions
 
 - **No UI kit.** The components are built on native elements (`<table>`, `<dialog>`, `<select>`), so they stay small and accessible. The date picker is the exception: it uses React Aria, because `datetime-local` looks different in every browser and doesn't follow the app language. It loads only when the form opens.
-- **The library has no state of its own.** Components get data and callbacks through props, and text comes from the app. React is a peer dependency, so the package can be shared between apps or microfrontends.
+- **The library has no state of its own.** Components get data and callbacks through props, and text comes from the app. React is a peer dependency, so the package can be shared between apps or microfrontends. `pnpm --filter @dispatch-center/ui build` makes the package: JavaScript, types and one CSS file. Inside this repo the demo uses the source.
 - **MobX in the app** (store, model and api layers): only the parts that read changed data render again.
 - **Virtual list for the timeline** (react-virtuoso), with sticky day headers. The grid pages instead, as the task asks.
 - **Brands and themes are CSS variables.** A brand is one file with colors, font and name. Light and dark themes pass AA contrast. Brand and language come from `config.json` at runtime, so one build can serve every customer.

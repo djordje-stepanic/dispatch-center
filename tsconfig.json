@@ -2,6 +2,7 @@
   "files": [],
   "references": [
     { "path": "./packages/ui" },
+    { "path": "./packages/ui/tsconfig.node.json" },
     { "path": "./apps/demo" },
     { "path": "./apps/demo/tsconfig.node.json" },
     { "path": "./tsconfig.tools.json" }
