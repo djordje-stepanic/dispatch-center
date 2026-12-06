@@ -152,7 +152,7 @@ Escape, the close button and a tap outside all call `onClose`, so the app decide
 
 ## DateTimePicker
 
-A date and time field with a calendar, in the app's language. It brings React Aria (about 60 KB gzip), so it has its own entry and can be loaded only when a form opens:
+A date and time field with a calendar, in the app's language. It brings React Aria, so it has its own entry and can be loaded only when a form opens:
 
 ```tsx
 const DateTimePicker = lazy(async () => ({
@@ -167,6 +167,8 @@ const DateTimePicker = lazy(async () => ({
 ```
 
 The value is a wall-clock time, `"2026-12-05T08:30"`, so the app decides the time zone.
+
+React Aria ships texts for more than 30 languages. With `@react-aria/optimize-locales-plugin` the app keeps only its own, as the demo does: the picker is then about 60 KB gzip instead of about 77.
 
 ## Brands
 

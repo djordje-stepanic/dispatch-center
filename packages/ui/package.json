@@ -15,7 +15,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "vite build && node ../../node_modules/typescript-7/bin/tsc -p tsconfig.build.json && cp src/theme/tokens.css dist/tokens.css"
+    "build": "vite build && node ../../node_modules/typescript-7/bin/tsc -p tsconfig.build.json"
   },
   "publishConfig": {
     "exports": {
