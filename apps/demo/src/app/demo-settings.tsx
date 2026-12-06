@@ -1,9 +1,7 @@
-import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { brands, type Brand } from '../common/brands';
-import styles from './app.module.css';
-import { Dropdown } from './dropdown';
+import { brands, findBrand, type Brand } from '../common/brands';
 import { SettingsIcon } from './icons';
+import { SelectMenu } from './select-menu';
 
 interface DemoSettingsProps {
   brand: Brand;
@@ -13,29 +11,19 @@ interface DemoSettingsProps {
 // Only for the demo: a real deployment gets its brand from config.json.
 export function DemoSettings({ brand, onBrandChange }: DemoSettingsProps) {
   const { t } = useTranslation();
-  const id = useId();
 
   return (
-    <Dropdown label={t('app.settings.label')} trigger={<SettingsIcon />} iconOnly>
-      <fieldset className={styles.dropdownGroup} aria-describedby={`${id}-brand-hint`}>
-        <legend>{t('app.settings.brand')}</legend>
-        {brands.map((option) => (
-          <label key={option.id} className={styles.dropdownOption}>
-            <input
-              type="radio"
-              name={`${id}-brand`}
-              checked={option.id === brand.id}
-              onChange={() => {
-                onBrandChange(option);
-              }}
-            />
-            {option.name}
-          </label>
-        ))}
-        <p id={`${id}-brand-hint`} className={styles.dropdownHint}>
-          {t('app.settings.brandHint')}
-        </p>
-      </fieldset>
-    </Dropdown>
+    <SelectMenu
+      label={t('app.settings.label')}
+      trigger={<SettingsIcon />}
+      iconOnly
+      title={t('app.settings.brand')}
+      hint={t('app.settings.brandHint')}
+      options={brands.map((option) => ({ value: option.id, content: option.name }))}
+      value={brand.id}
+      onChange={(id) => {
+        onBrandChange(findBrand(id));
+      }}
+    />
   );
 }

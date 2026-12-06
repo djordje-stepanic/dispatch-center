@@ -405,10 +405,14 @@ test('switches the language and the brand, and keeps them after a reload', async
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
   expect(violations).toEqual([]);
-  await page.getByRole('radio', { name: 'Srpski' }).check();
+  await page.getByRole('menuitemradio', { name: 'Srpski' }).click();
   await page.getByRole('button', { name: 'Demo podešavanja' }).click();
-  await page.getByRole('radio', { name: 'Northgate Fire & Rescue' }).check();
-  await page.keyboard.press('Escape');
+  const brandMenu = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(brandMenu.violations).toEqual([]);
+  await page.getByRole('menuitemradio', { name: 'Northgate Fire & Rescue' }).click();
+  await expect(page.getByRole('menu')).toBeHidden();
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Incidenti');
   await expect(page.getByText('1–50 od 100.000')).toBeVisible();

@@ -56,7 +56,7 @@ describe('App', () => {
     renderApp();
 
     await user.click(screen.getByRole('button', { name: 'Language: English' }));
-    await user.click(screen.getByRole('radio', { name: 'Srpski' }));
+    await user.click(screen.getByRole('menuitemradio', { name: 'Srpski' }));
 
     expect(screen.getByRole('heading', { level: 1, name: 'Incidenti' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Jezik: Srpski' })).toBeInTheDocument();
@@ -64,7 +64,7 @@ describe('App', () => {
     expect(savedLocale()).toBe('sr-Latn');
 
     await user.click(screen.getByRole('button', { name: 'Demo podešavanja' }));
-    await user.click(screen.getByRole('radio', { name: 'Northgate Fire & Rescue' }));
+    await user.click(screen.getByRole('menuitemradio', { name: 'Northgate Fire & Rescue' }));
 
     expect(screen.getByText('Northgate Fire & Rescue', { selector: 'span' })).toBeInTheDocument();
     expect(document.title).toBe('Northgate Fire & Rescue');
@@ -79,13 +79,39 @@ describe('App', () => {
 
     await user.click(button);
     expect(button).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByRole('group', { name: 'Brand' })).toBeInTheDocument();
+    expect(screen.getByRole('menu', { name: 'Brand' })).toBeInTheDocument();
 
     await user.keyboard('{Escape}');
 
     expect(button).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.queryByRole('group', { name: 'Brand' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('menu', { name: 'Brand' })).not.toBeInTheDocument();
     expect(button).toHaveFocus();
+  });
+
+  it('works the language menu with the keyboard, as a WAI-ARIA menu button', async () => {
+    const user = userEvent.setup();
+    renderApp();
+    const button = screen.getByRole('button', { name: 'Language: English' });
+    button.focus();
+
+    await user.keyboard('{ArrowDown}');
+    expect(screen.getByRole('menuitemradio', { name: 'English' })).toHaveFocus();
+    expect(screen.getByRole('menuitemradio', { name: 'English' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+
+    await user.keyboard('{ArrowDown}');
+    expect(screen.getByRole('menuitemradio', { name: 'Srpski' })).toHaveFocus();
+    await user.keyboard('{ArrowDown}');
+    expect(screen.getByRole('menuitemradio', { name: 'English' })).toHaveFocus();
+    await user.keyboard('{End}');
+    expect(screen.getByRole('menuitemradio', { name: 'Srpski' })).toHaveFocus();
+
+    await user.keyboard('{Enter}');
+
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Jezik: Srpski' })).toHaveFocus();
   });
 
   it('closes a menu on a click outside, or when another one opens', async () => {
@@ -94,11 +120,11 @@ describe('App', () => {
 
     await user.click(screen.getByRole('button', { name: 'Language: English' }));
     await user.click(screen.getByRole('heading', { level: 1 }));
-    expect(screen.queryByRole('group', { name: 'Language' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('menu', { name: 'Language' })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Language: English' }));
     await user.click(screen.getByRole('button', { name: 'Demo settings' }));
-    expect(screen.queryByRole('group', { name: 'Language' })).not.toBeInTheDocument();
-    expect(screen.getByRole('group', { name: 'Brand' })).toBeInTheDocument();
+    expect(screen.queryByRole('menu', { name: 'Language' })).not.toBeInTheDocument();
+    expect(screen.getByRole('menu', { name: 'Brand' })).toBeInTheDocument();
   });
 });
