@@ -36,6 +36,8 @@ scripts       pnpm fetch-data downloads a fresh snapshot
 - **Timeline:** the newest 10,000 events grouped by day, in a virtual list. An older incident you add or edit stays in it too, so a saved incident is always in both views. Up and down move by event, left and right by day, Home and End jump to the ends. A screen reader hears the day once and then "12 of 83".
 - **Form:** add and edit an incident in a side panel. Errors show next to the fields, are read with them, and focus goes to the first one.
 
+The library has its own [README](packages/ui/README.md) with an example for each component.
+
 The data is [Seattle Real Time Fire 911 Calls](https://data.seattle.gov/d/kzjm-xkqj) (public domain), saved on Dec 5, 2026. A mock API shaped like REST (`GET`, `POST`, `PUT /incidents`) serves it with a short delay, so the loading states are real.
 
 ![Edit form in the second brand and the dark theme](docs/desktop-dark-form.webp)
