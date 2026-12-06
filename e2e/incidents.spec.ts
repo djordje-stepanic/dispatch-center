@@ -258,7 +258,7 @@ test('puts the page back where it was after the side panel closes', async ({ pag
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
 
-test('adds an incident from the side panel', async ({ page }) => {
+test('adds an incident from the side panel', async ({ page, browserName }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(page.getByText(firstPage)).toBeVisible();
@@ -267,10 +267,16 @@ test('adds an incident from the side panel', async ({ page }) => {
   const panel = page.getByRole('dialog', { name: 'New incident' });
   const callType = panel.getByRole('textbox', { name: 'Call type' });
   await expect(callType).toBeFocused();
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-  expect(violations).toEqual([]);
+  // The date picker comes in its own file. Check the form once it is all there.
+  await expect(panel.getByRole('group', { name: 'Time' })).toBeVisible();
+  // Firefox 159 crashes the tab when axe has read ariaLabelledByElements in the date picker and
+  // React then updates the form. Firefox still scans the open picker in the theme tests below.
+  if (browserName !== 'firefox') {
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(violations).toEqual([]);
+  }
 
   await panel.getByRole('button', { name: 'Save' }).click();
   await expect(panel.getByText('Enter the call type')).toBeVisible();
@@ -286,6 +292,32 @@ test('adds an incident from the side panel', async ({ page }) => {
   await expect(table(page).getByRole('row').nth(1)).toContainText('Car Fire');
   await show(page, 'Timeline');
   await expect(timeline(page).getByText('Car Fire').first()).toBeVisible();
+});
+
+test('picks the day from a calendar and types the time', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.getByText(firstPage)).toBeVisible();
+  await page.getByRole('button', { name: 'New incident' }).click();
+  const panel = page.getByRole('dialog', { name: 'New incident' });
+  const time = panel.getByRole('group', { name: 'Time' });
+  const now = await time.textContent();
+
+  await time.getByRole('button', { name: 'Calendar' }).click();
+  const calendar = page.getByRole('application');
+  await expect(calendar).toBeVisible();
+  // Today has focus, and the days after it are not offered.
+  const today = calendar.getByRole('button', { name: /^Today/ });
+  await expect(today).toBeFocused();
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('Enter');
+
+  await expect(calendar).toBeHidden();
+  await expect(time).not.toHaveText(now ?? '');
+  await time.getByRole('spinbutton', { name: /hour/ }).fill('9');
+  await panel.getByRole('textbox', { name: 'Call type' }).fill('Car Fire');
+  await panel.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('status')).toHaveText('Incident added: Car Fire');
 });
 
 test('shows the newest 10,000 events by day and renders only the visible ones', async ({
@@ -456,5 +488,10 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(timeline(page).getByRole('heading', { level: 3 }).first()).toBeVisible();
       await scan();
     }
+    // The date picker draws its own calendar, so its colors are checked in both themes too.
+    await page.getByRole('button', { name: 'New incident' }).click();
+    await page.getByRole('button', { name: 'Calendar' }).click();
+    await expect(page.getByRole('application')).toBeVisible();
+    await scan();
   });
 }

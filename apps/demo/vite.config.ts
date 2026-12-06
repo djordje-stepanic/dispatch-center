@@ -1,4 +1,5 @@
 import babel from '@rolldown/plugin-babel';
+import optimizeLocales from '@react-aria/optimize-locales-plugin';
 import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import browserslist from 'browserslist';
 import { browserslistToTargets } from 'lightningcss';
@@ -32,6 +33,9 @@ export default defineConfig({
     // React Compiler through Babel: the stable 1.0 compiler, not the experimental Rust port.
     // It memoizes components automatically, so we don't hand-write useMemo/useCallback.
     babel({ presets: [reactCompilerPreset()] }),
+    // React Aria ships strings for 30+ languages. Keep the app's two: English and Serbian
+    // (React Aria's Serbian is Latin script).
+    optimizeLocales.vite({ locales: ['en-US', 'sr-SP'] }),
   ],
   css: {
     transformer: 'lightningcss',

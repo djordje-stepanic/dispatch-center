@@ -7,7 +7,7 @@ import type { IncidentFormValues } from '../model/incident-form';
 import { toZonedInput } from '../model/zoned-time';
 import type { IncidentsStore } from '../store/incidents-store';
 import { CheckIcon, PlusIcon } from './icons';
-import { IncidentForm } from './incident-form';
+import { IncidentForm, preloadDateTimePicker } from './incident-form';
 import styles from './incident-editor.module.css';
 
 const noticeTime = 5000;
@@ -48,6 +48,10 @@ export const IncidentEditor = observer(function IncidentEditor({
   // A new key for every opening, so the form starts from the right values.
   const [form, setForm] = useState<OpenForm | null>(null);
   const [notice, setNotice] = useState<{ key: number; text: string } | null>(null);
+
+  useEffect(() => {
+    void preloadDateTimePicker();
+  }, []);
 
   useEffect(() => {
     if (!notice) {

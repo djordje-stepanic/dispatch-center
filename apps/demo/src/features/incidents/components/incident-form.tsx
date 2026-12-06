@@ -1,5 +1,5 @@
 import { Button, Form, FormField, Input, Select } from '@dispatch-center/ui';
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocale } from '../../../common/i18n';
 import {
@@ -16,7 +16,7 @@ import {
   type IncidentFormErrors,
   type IncidentFormValues,
 } from '../model/incident-form';
-import { fromZonedInput } from '../model/zoned-time';
+import { fromZonedInput, toZonedInput } from '../model/zoned-time';
 import styles from './incident-form.module.css';
 
 interface IncidentFormProps {
@@ -27,6 +27,13 @@ interface IncidentFormProps {
   onSave: (draft: IncidentDraft) => Promise<void>;
   onCancel: () => void;
 }
+
+// The date picker brings React Aria (about 60 KB), so it is not in the first download.
+// The editor starts loading it once the page is up, before anyone opens the form.
+export const preloadDateTimePicker = () => import('@dispatch-center/ui/date-time-picker');
+const DateTimePicker = lazy(async () => ({
+  default: (await preloadDateTimePicker()).DateTimePicker,
+}));
 
 type Messages = Partial<Record<IncidentFormError, string>>;
 
@@ -48,6 +55,8 @@ export function IncidentForm({ initial, timeZone, onSave, onCancel }: IncidentFo
   // Errors show after the first save and then follow the typing. "now" is fixed at that save.
   const [checkedAt, setCheckedAt] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
+  // The calendar offers days up to the time the form opened, in the dispatch center's zone.
+  const [openedAt] = useState(() => toZonedInput(Date.now(), timeZone));
   const [saveFailed, setSaveFailed] = useState(false);
 
   const errors = checkedAt === null ? {} : validateIncidentForm(values, timeZone, checkedAt).errors;
@@ -106,7 +115,7 @@ export function IncidentForm({ initial, timeZone, onSave, onCancel }: IncidentFo
   }
 
   return (
-    <Form onSubmit={submit}>
+    <Form onSubmit={submit} className={styles.form}>
       <FormField
         label={t('incidentForm.title')}
         hint={t('incidentForm.titleHint')}
@@ -147,14 +156,21 @@ export function IncidentForm({ initial, timeZone, onSave, onCancel }: IncidentFo
         hint={t('incidentForm.timeHint', { zone })}
         error={errorFor('time')}
         required
+        group
       >
         {(control) => (
-          <Input
-            {...control}
-            type="datetime-local"
-            value={values.time}
-            onChange={(event) => change('time', event.target.value)}
-          />
+          // Same size as the picker, for the moment it may still be loading.
+          <Suspense fallback={<Input {...control} readOnly />}>
+            <DateTimePicker
+              {...control}
+              locale={locale}
+              value={values.time}
+              max={openedAt}
+              onChange={(time) => {
+                change('time', time);
+              }}
+            />
+          </Suspense>
         )}
       </FormField>
       <FormField label={t('incidentForm.address')} error={errorFor('address')}>

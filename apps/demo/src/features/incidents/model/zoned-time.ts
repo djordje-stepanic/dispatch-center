@@ -1,6 +1,6 @@
-// <input type="datetime-local"> works in the device's time zone, but the dispatch center
-// works in its own (Seattle). These convert between a UTC time and the wall-clock text
-// "2026-12-05T08:30" in a given time zone, without a date library.
+// The time field shows a wall clock, and the dispatch center works in its own time zone
+// (Seattle), not the device's. These convert between a UTC time and the wall-clock text
+// "2026-12-05T08:30" in a given time zone.
 
 const formatters = new Map<string, Intl.DateTimeFormat>();
 

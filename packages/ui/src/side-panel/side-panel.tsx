@@ -112,11 +112,22 @@ export function SidePanel({ open, onClose, title, closeLabel, children }: SidePa
       dialog.style.setProperty('--dc-keyboard-inset', `${String(Math.max(0, covered))}px`);
       dialog.style.setProperty('--dc-visible-height', `${String(viewport.height)}px`);
     }
+    // Safari scrolls to a focused input, but not to other focusable parts, like the date
+    // picker's segments. Bring the focused part back into view once the sheet has moved.
+    function keepFocusInView() {
+      update();
+      requestAnimationFrame(() => {
+        const focused = document.activeElement;
+        if (focused && bodyRef.current?.contains(focused)) {
+          focused.scrollIntoView({ block: 'nearest' });
+        }
+      });
+    }
     update();
-    viewport.addEventListener('resize', update);
+    viewport.addEventListener('resize', keepFocusInView);
     viewport.addEventListener('scroll', update);
     return () => {
-      viewport.removeEventListener('resize', update);
+      viewport.removeEventListener('resize', keepFocusInView);
       viewport.removeEventListener('scroll', update);
     };
   }, [open]);

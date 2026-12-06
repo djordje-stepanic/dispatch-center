@@ -74,7 +74,7 @@ describe('IncidentEditor', () => {
 
     const dialog = screen.getByRole('dialog', { name: 'New incident' });
     expect(within(dialog).getByRole('textbox', { name: 'Call type' })).toHaveFocus();
-    expect(within(dialog).getByLabelText('Time')).toHaveAccessibleDescription(
+    expect(await within(dialog).findByRole('group', { name: 'Time' })).toHaveAccessibleDescription(
       /Dispatch center time \(Pacific (Standard|Daylight) Time\)/,
     );
   });
@@ -177,7 +177,9 @@ describe('IncidentEditor', () => {
     const title = within(dialog).getByRole('textbox', { name: 'Call type' });
     expect(title).toHaveValue('Car Fire');
     expect(within(dialog).getByRole('combobox', { name: 'Category' })).toHaveDisplayValue('Fire');
-    expect(within(dialog).getByLabelText('Time')).toHaveValue('2026-12-05T08:30');
+    expect(await within(dialog).findByRole('group', { name: 'Time' })).toHaveTextContent(
+      /12\/05\/2026, \W*08:30\W* AM/,
+    );
     expect(within(dialog).getByRole('textbox', { name: 'Address (optional)' })).toHaveValue(
       '306 6th Ave S',
     );

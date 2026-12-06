@@ -19,6 +19,7 @@
   },
   "devDependencies": {
     "@babel/core": "8.1.5",
+    "@react-aria/optimize-locales-plugin": "2.1.1",
     "@rolldown/plugin-babel": "0.3.2",
     "@types/node": "26.6.11",
     "@types/react": "19.3.3",

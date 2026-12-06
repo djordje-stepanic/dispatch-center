@@ -1,5 +1,7 @@
 // Public API of the component library.
 // Only what is exported here is part of the contract; everything else is internal.
+// The date picker has its own entry, '@dispatch-center/ui/date-time-picker': it brings
+// React Aria, so an app can load it only when a form needs it.
 export { Badge, type BadgeProps, type BadgeTone } from './badge/badge';
 export { Button, type ButtonProps, type ButtonVariant } from './button/button';
 export { DataGrid, type DataGridProps } from './data-grid/data-grid';

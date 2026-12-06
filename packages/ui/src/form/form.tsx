@@ -40,6 +40,8 @@ export function Form({ onSubmit, className, ...props }: FormProps) {
 
 interface FieldControlProps {
   id: string;
+  /** Only for a group: a native control gets its name from <label for>. */
+  'aria-labelledby'?: string;
   'aria-invalid': true | undefined;
   'aria-describedby': string | undefined;
   'aria-required': true | undefined;
@@ -51,13 +53,24 @@ export interface FormFieldProps {
   hint?: string | undefined;
   error?: string | undefined;
   required?: boolean;
+  /** The control is a group of inputs, like the date picker, not one native control. */
+  group?: boolean;
   /** Gets the props that connect the control to the label, hint and error. */
   children: (control: FieldControlProps) => ReactNode;
   className?: string | undefined;
 }
 
-export function FormField({ label, hint, error, required, children, className }: FormFieldProps) {
+export function FormField({
+  label,
+  hint,
+  error,
+  required,
+  group,
+  children,
+  className,
+}: FormFieldProps) {
   const id = useId();
+  const labelId = `${id}-label`;
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
   // Screen readers read the hint and the error when the control gets focus.
@@ -65,9 +78,16 @@ export function FormField({ label, hint, error, required, children, className }:
 
   return (
     <div className={[styles.field, className].filter(Boolean).join(' ')}>
-      <label htmlFor={id} className={styles.label}>
-        {label}
-      </label>
+      {group ? (
+        // A group has no single control for <label for>, so it points to this text instead.
+        <span id={labelId} className={styles.label}>
+          {label}
+        </span>
+      ) : (
+        <label htmlFor={id} className={styles.label}>
+          {label}
+        </label>
+      )}
       {hint && (
         <p id={hintId} className={styles.hint}>
           {hint}
@@ -82,6 +102,7 @@ export function FormField({ label, hint, error, required, children, className }:
       )}
       {children({
         id,
+        ...(group && { 'aria-labelledby': labelId }),
         'aria-invalid': error ? true : undefined,
         'aria-describedby': describedBy,
         'aria-required': required || undefined,

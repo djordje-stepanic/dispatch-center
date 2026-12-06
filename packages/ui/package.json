@@ -8,9 +8,13 @@
   ],
   "exports": {
     ".": "./src/index.ts",
+    "./date-time-picker": "./src/date-time-picker/date-time-picker.tsx",
     "./tokens.css": "./src/theme/tokens.css"
   },
   "dependencies": {
+    "@internationalized/date": "3.12.4",
+    "react-aria": "3.54.0",
+    "react-aria-components": "1.23.0",
     "react-virtuoso": "4.18.24"
   },
   "peerDependencies": {

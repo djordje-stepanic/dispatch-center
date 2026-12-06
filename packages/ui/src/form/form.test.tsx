@@ -123,4 +123,24 @@ describe('Form', () => {
 
     expect(onSave).toHaveBeenCalledWith({ name: 'Ana', email: 'ana@example.com' });
   });
+
+  it('names a native control with <label for> and a group with aria-labelledby', () => {
+    render(
+      <>
+        <FormField label="Name">{(control) => <Input {...control} />}</FormField>
+        <FormField label="Time" group>
+          {(control) => (
+            <div role="group" {...control}>
+              <Input aria-label="Hour" />
+            </div>
+          )}
+        </FormField>
+      </>,
+    );
+
+    const name = screen.getByRole('textbox', { name: 'Name' });
+    expect(name).not.toHaveAttribute('aria-labelledby');
+    expect(screen.getByRole('group', { name: 'Time' })).toBeInTheDocument();
+    expect(screen.getByText('Time').tagName).toBe('SPAN');
+  });
 });

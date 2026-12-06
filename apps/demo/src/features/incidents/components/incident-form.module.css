@@ -28,4 +28,9 @@
   .actions > * {
     flex: 1;
   }
+
+  /* A field scrolled into view stops above those buttons, not under them. */
+  .form :focus {
+    scroll-margin-bottom: 6rem;
+  }
 }
