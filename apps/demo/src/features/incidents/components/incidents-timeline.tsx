@@ -68,7 +68,9 @@ export const IncidentsTimeline = observer(function IncidentsTimeline({
           <h2 className={styles.heading}>{t('incidents.timeline.title')}</h2>
           {store.status === 'ready' && (
             <p className={styles.description}>
-              {t('incidents.timeline.description', { count: store.timeline.length })}
+              {t('incidents.timeline.description', {
+                count: Math.min(store.incidents.length, store.timelineSize),
+              })}
             </p>
           )}
         </>

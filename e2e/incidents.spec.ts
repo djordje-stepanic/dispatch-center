@@ -358,6 +358,30 @@ test('adds an incident from the side panel', async ({ page, browserName }) => {
   await expect(timeline(page).getByText('Car Fire').first()).toBeVisible();
 });
 
+test('keeps an incident older than the timeline in the timeline', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.getByText(firstPage)).toBeVisible();
+  await page.getByRole('button', { name: 'New incident' }).click();
+  const panel = page.getByRole('dialog', { name: 'New incident' });
+
+  // A year back is far past the newest 10,000 events.
+  const year = panel.getByRole('group', { name: 'Time' }).getByRole('spinbutton', { name: /year/ });
+  await year.focus();
+  await page.keyboard.press('ArrowDown');
+  await panel.getByRole('textbox', { name: 'Call type' }).fill('Car Fire');
+  await panel.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('status')).toHaveText('Incident added: Car Fire');
+
+  await show(page, 'Timeline');
+  await letTheListSettle(page);
+  await timeline(page)
+    .locator('[data-virtuoso-scroller]')
+    .evaluate((list) => list.scrollTo({ top: list.scrollHeight }));
+  await expect(timeline(page).getByText('Car Fire')).toBeVisible();
+  await expect(timeline(page).getByRole('heading', { level: 3 }).last()).toHaveText(/2025/);
+});
+
 test('picks the day from a calendar and types the time', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');

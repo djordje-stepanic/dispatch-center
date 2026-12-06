@@ -99,4 +99,14 @@ describe('IncidentsStore', () => {
     await store.add({ ...draft, time: 50 });
     expect(ids(store.timeline)).toEqual(['new', 'c']);
   });
+
+  it('keeps an older incident in the timeline after it is added or edited', async () => {
+    const store = new IncidentsStore(fakeApi(), 2);
+    await store.load();
+
+    await store.add({ ...draft, time: 5 });
+    expect(ids(store.timeline)).toEqual(['c', 'b', 'new']);
+    await store.update('c', { ...draft, time: 1 });
+    expect(ids(store.timeline)).toEqual(['b', 'a', 'new', 'c']);
+  });
 });

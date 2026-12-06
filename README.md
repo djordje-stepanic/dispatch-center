@@ -32,8 +32,8 @@ e2e           end-to-end tests
 scripts       pnpm fetch-data downloads a fresh snapshot
 ```
 
-- **DataGrid:** sorting, pagination, a filter per column, a column picker, and loading, empty and error states with retry. On a phone the filters fold into a button and the table scrolls sideways with the edit column pinned.
-- **Timeline:** the newest 10,000 events grouped by day, in a virtual list. Up and down move by event, left and right by day, Home and End jump to the ends. A screen reader hears the day once and then "12 of 83".
+- **DataGrid:** sorting, pagination, a filter on every column except the time, a column picker, and loading, empty and error states with retry. On a phone the filters fold into a button and the table scrolls sideways with the edit column pinned.
+- **Timeline:** the newest 10,000 events grouped by day, in a virtual list. An older incident you add or edit stays in it too, so a saved incident is always in both views. Up and down move by event, left and right by day, Home and End jump to the ends. A screen reader hears the day once and then "12 of 83".
 - **Form:** add and edit an incident in a side panel. Errors show next to the fields, are read with them, and focus goes to the first one.
 
 The data is [Seattle Real Time Fire 911 Calls](https://data.seattle.gov/d/kzjm-xkqj) (public domain), saved on Dec 5, 2026. A mock API shaped like REST (`GET`, `POST`, `PUT /incidents`) serves it with a short delay, so the loading states are real.
@@ -47,14 +47,14 @@ The data is [Seattle Real Time Fire 911 Calls](https://data.seattle.gov/d/kzjm-x
 - **MobX in the app** (store, model and api layers): only the parts that read changed data render again.
 - **Virtual list for the timeline** (react-virtuoso), with sticky day headers. The grid pages instead, as the task asks.
 - **Brands and themes are CSS variables.** A brand is one file with colors, font and name. Light and dark themes pass AA contrast. Brand and language come from `config.json` at runtime, so one build can serve every customer.
-- **English and Serbian.** Serbian is there to show that plural rules, dates and numbers follow the language. A new language is one JSON file.
+- **English and Serbian.** Serbian is there to show that plural rules, dates and numbers follow the language. A new language is a JSON file and one entry in the list of languages; the type check then asks for its name, flag and translations.
 - **Times in the dispatch center's time zone** (Seattle), not the browser's. Everyone on a shift sees the same time.
 - **Security:** a strict Content Security Policy with Trusted Types, no inline scripts and no `innerHTML`. External links open in a new tab and say so.
 
 ## Quality
 
-- 211 unit and component tests (Vitest, Testing Library) and end-to-end tests in Chrome, Firefox, Safari, iPhone and Pixel, with axe checks in both themes.
-- Checked by hand with real taps on the iOS Simulator (Safari) and an Android emulator (Chrome).
+- 214 unit and component tests (Vitest, Testing Library) and end-to-end tests in Chrome, Firefox, Safari, iPhone and Pixel, with axe checks in both themes.
+- Checked by hand with real taps on the iOS Simulator (Safari), an Android emulator (Chrome) and a real phone.
 - GitHub Actions runs everything on each push and deploys the demo to GitHub Pages.
 
 ## Performance

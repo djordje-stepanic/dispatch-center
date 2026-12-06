@@ -18,6 +18,10 @@ export function useIncidentColumns(
     timeStyle: 'short',
     timeZone,
   });
+  // Category is sorted by the label people see, so the order is alphabetical in every language.
+  const categoryLabels = Object.fromEntries(
+    incidentCategories.map((category) => [category, t(`incidents.categories.${category}`)]),
+  );
 
   return [
     {
@@ -45,6 +49,7 @@ export function useIncidentColumns(
       id: 'category',
       label: t('incidents.columns.category'),
       accessor: (incident) => incident.category,
+      sortValue: (incident) => categoryLabels[incident.category] ?? null,
       cell: (incident) => (
         <Badge tone={categoryTone[incident.category]}>
           {t(`incidents.categories.${incident.category}`)}

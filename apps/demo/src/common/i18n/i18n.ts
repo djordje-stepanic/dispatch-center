@@ -8,7 +8,8 @@ import srLatn from './sr-Latn.json';
 // Fails the type check if a key is missing in Serbian.
 const sr: typeof en = srLatn;
 
-const resources = {
+// One per language, so a new one can't be left without its translations.
+const resources: Record<Locale, { translation: typeof en }> = {
   en: { translation: en },
   'sr-Latn': { translation: sr },
 };

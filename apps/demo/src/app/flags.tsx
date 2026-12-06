@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
 import type { Locale } from '../common/i18n';
 import styles from './app.module.css';
 
@@ -6,15 +6,16 @@ import styles from './app.module.css';
 // language, so the name is what screen readers hear. SVG, because Windows shows flag
 // emoji as two letters. Both in a 4:3 box, cropped to the middle.
 export function LocaleFlag({ locale }: { locale: Locale }) {
+  const { viewBox, Flag } = flags[locale];
   return (
     <svg
       className={styles.flag}
-      viewBox={locale === 'en' ? '0 0 60 30' : '0 0 3 2'}
+      viewBox={viewBox}
       preserveAspectRatio="xMidYMid slice"
       aria-hidden="true"
       focusable="false"
     >
-      {locale === 'en' ? <UnitedKingdom /> : <Serbia />}
+      <Flag />
     </svg>
   );
 }
@@ -46,3 +47,9 @@ function Serbia() {
     </>
   );
 }
+
+// One per language: the type check fails if a new language has no flag.
+const flags: Record<Locale, { viewBox: string; Flag: () => ReactNode }> = {
+  en: { viewBox: '0 0 60 30', Flag: UnitedKingdom },
+  'sr-Latn': { viewBox: '0 0 3 2', Flag: Serbia },
+};

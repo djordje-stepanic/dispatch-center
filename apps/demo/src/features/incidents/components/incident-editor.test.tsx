@@ -165,6 +165,31 @@ describe('IncidentEditor', () => {
     expect(create).not.toHaveBeenCalled();
   });
 
+  it('leaves a newer form open when an earlier save finishes', async () => {
+    let finish: (incident: Incident) => void = () => {};
+    const store = setup(() => new Promise((resolve) => (finish = resolve)));
+    await act(() => store.load());
+    await userEvent.click(screen.getByRole('button', { name: 'New incident' }));
+    await userEvent.type(screen.getByRole('textbox', { name: 'Call type' }), 'Car Fire');
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    // Closed while it saves, then a new form is opened.
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'New incident' }));
+    act(() => {
+      finish({ ...carFire, id: 'NEW-1' });
+    });
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Incident added: Car Fire');
+    // Let the panel finish closing, if it were going to.
+    await act(async () => {});
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Call type' })).toHaveValue('');
+  });
+
   it('edits an incident from its row, starting from the saved values', async () => {
     const update = vi.fn((id: string, draft: Parameters<IncidentsApi['update']>[1]) =>
       Promise.resolve({ ...draft, id, location: null }),

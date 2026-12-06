@@ -1,6 +1,6 @@
 import { Button, SidePanel } from '@dispatch-center/ui';
 import { observer } from 'mobx-react-lite';
-import { createContext, use, useEffect, useState, type ReactNode } from 'react';
+import { createContext, use, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { categorize, type Incident, type IncidentDraft } from '../model/incident';
 import type { IncidentFormValues } from '../model/incident-form';
@@ -47,6 +47,7 @@ export const IncidentEditor = observer(function IncidentEditor({
   const [open, setOpen] = useState(false);
   // A new key for every opening, so the form starts from the right values.
   const [form, setForm] = useState<OpenForm | null>(null);
+  const lastKey = useRef(0);
   const [notice, setNotice] = useState<{ key: number; text: string } | null>(null);
 
   useEffect(() => {
@@ -66,7 +67,8 @@ export const IncidentEditor = observer(function IncidentEditor({
   }, [notice]);
 
   function openForm(id: string | null, initial: IncidentFormValues) {
-    setForm((previous) => ({ key: (previous?.key ?? 0) + 1, id, initial }));
+    lastKey.current += 1;
+    setForm({ key: lastKey.current, id, initial });
     setOpen(true);
   }
 
@@ -89,9 +91,12 @@ export const IncidentEditor = observer(function IncidentEditor({
     },
   };
 
-  async function save(id: string | null, draft: IncidentDraft) {
+  async function save({ key, id }: OpenForm, draft: IncidentDraft) {
     const incident = id === null ? await store.add(draft) : await store.update(id, draft);
-    setOpen(false);
+    // The user may have closed this form and opened another one while it saved.
+    if (key === lastKey.current) {
+      setOpen(false);
+    }
     setNotice((previous) => ({
       key: (previous?.key ?? 0) + 1,
       text: t(id === null ? 'incidents.added' : 'incidents.updated', { title: incident.title }),
@@ -114,7 +119,7 @@ export const IncidentEditor = observer(function IncidentEditor({
             key={form.key}
             initial={form.initial}
             timeZone={store.timeZone}
-            onSave={(draft) => save(form.id, draft)}
+            onSave={(draft) => save(form, draft)}
             onCancel={() => {
               setOpen(false);
             }}

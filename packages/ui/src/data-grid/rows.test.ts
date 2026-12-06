@@ -59,6 +59,16 @@ describe('sortRows', () => {
     expect(ids(sortRows(rows, name, 'ascending', 'sr-Latn'))).toEqual(['d', 'b', 'a', 'c']);
   });
 
+  it('sorts by the sort value when the column has one', () => {
+    const labels: Record<string, string> = {
+      fire: 'Požar',
+      medical: 'Hitna pomoć',
+      alarm: 'Alarm',
+    };
+    const byLabel = { ...kind, sortValue: (row: Row) => labels[row.kind] ?? null };
+    expect(ids(sortRows(rows, byLabel, 'ascending', 'sr-Latn'))).toEqual(['d', 'b', 'a', 'c']);
+  });
+
   it('puts empty values last in both directions', () => {
     expect(ids(sortRows(rows, name, 'descending', 'en')).at(-1)).toBe('c');
   });

@@ -14,23 +14,40 @@ export class IncidentsStore {
 
   // Ignores an older load that finishes after a newer one.
   private loadId = 0;
+  // Incidents added or edited here. They stay in the timeline even when they are older
+  // than its newest events, so a saved incident always shows up in both views.
+  private saved: ReadonlySet<string> = new Set();
 
   constructor(
     private readonly api: IncidentsApi,
-    private readonly timelineSize = 10_000,
+    /** How many of the newest incidents the timeline shows. */
+    readonly timelineSize = 10_000,
   ) {
     // observableRef: MobX tracks the array, not each of the 100k rows.
     // Making every row observable took about 0.5 s; the rows never change in place anyway.
-    makeAutoObservable<this, 'api' | 'timelineSize' | 'loadId'>(
+    makeAutoObservable<this, 'api' | 'loadId' | 'saved'>(
       this,
-      { incidents: observableRef, api: false, timelineSize: false, loadId: false },
+      {
+        incidents: observableRef,
+        saved: observableRef,
+        api: false,
+        timelineSize: false,
+        loadId: false,
+      },
       { autoBind: true },
     );
   }
 
-  /** The newest events, like a live log. Cached until the list changes. */
+  /** The newest events, like a live log, and older ones saved here. Cached until the list changes. */
   get timeline() {
-    return this.incidents.slice(0, this.timelineSize);
+    const newest = this.incidents.slice(0, this.timelineSize);
+    if (this.saved.size === 0) {
+      return newest;
+    }
+    const older = this.incidents
+      .slice(this.timelineSize)
+      .filter((incident) => this.saved.has(incident.id));
+    return older.length === 0 ? newest : [...newest, ...older];
   }
 
   async load() {
@@ -63,6 +80,7 @@ export class IncidentsStore {
     const incident = await this.api.create(draft);
     runInAction(() => {
       this.incidents = insertByTime(this.incidents, incident);
+      this.saved = new Set(this.saved).add(incident.id);
     });
     return incident;
   }
@@ -71,6 +89,7 @@ export class IncidentsStore {
     const incident = await this.api.update(id, draft);
     runInAction(() => {
       this.incidents = replaceById(this.incidents, incident);
+      this.saved = new Set(this.saved).add(incident.id);
     });
     return incident;
   }

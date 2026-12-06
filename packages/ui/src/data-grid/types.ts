@@ -10,6 +10,8 @@ export interface DataGridColumn<T> {
   hideLabel?: boolean;
   /** The raw value. Sorting and filtering use it, so it stays a plain string or number. */
   accessor: (row: T) => CellValue;
+  /** What sorting uses when the raw value is not what people read, e.g. a code with a label. */
+  sortValue?: (row: T) => CellValue;
   /** Custom content for the cell, for example a badge. Defaults to the accessor value.
    *  Rows are reused from page to page, so the content should not keep its own state. */
   cell?: (row: T) => ReactNode;

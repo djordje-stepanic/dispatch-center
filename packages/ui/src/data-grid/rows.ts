@@ -54,7 +54,7 @@ export function sortRows<T>(
   direction: SortState['direction'],
   locale: string,
 ): T[] {
-  const keys = sortKeys(rows.map(column.accessor), locale);
+  const keys = sortKeys(rows.map(column.sortValue ?? column.accessor), locale);
   const sign = direction === 'ascending' ? 1 : -1;
   const indexes = Array.from(rows.keys()).sort((a, b) => {
     const left = keys[a] ?? NaN;
