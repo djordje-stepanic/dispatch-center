@@ -5,8 +5,11 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: var(--dc-space-3);
+  align-content: center;
   align-items: start;
-  padding: var(--dc-space-3) var(--dc-space-4);
+  /* One and a half grid rows with the border, so every second event lines up with every third row. */
+  min-height: calc(var(--dc-row-height) * 1.5 - var(--dc-border-width));
+  padding: var(--dc-space-2) var(--dc-space-3);
 }
 
 .event::before {
@@ -38,7 +41,7 @@
 
 .time {
   min-width: 4.5rem;
-  font-size: var(--dc-font-size-sm);
+  font-size: var(--dc-font-size-md);
   font-variant-numeric: tabular-nums;
   line-height: var(--dc-line-height);
   color: var(--dc-color-text-muted);

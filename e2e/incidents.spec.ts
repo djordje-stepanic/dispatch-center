@@ -1,12 +1,14 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 const firstPage = '1–50 of 100,000';
 const table = (page: Page) => page.getByRole('table', { name: 'Incidents' });
 const timeline = (page: Page) => page.getByRole('region', { name: 'Timeline' });
 
 async function openFilters(page: Page) {
-  // On phones the filters are folded behind a button.
+  // On phones the filters are folded behind a button. Wait for the toolbar before checking,
+  // or a slow first render looks like a wide screen.
+  await expect(page.getByRole('button', { name: 'Columns' })).toBeVisible();
   const toggle = page.getByRole('button', { name: 'Filters' });
   if (await toggle.isVisible()) {
     await toggle.click();
@@ -290,6 +292,27 @@ test('shows the newest 10,000 events by day and renders only the visible ones', 
     .evaluate((list) => list.scrollTo({ top: list.scrollHeight }));
   await expect(days.first()).toHaveText(/^\w+day, November \d+ /);
   expect(await timeline(page).locator('time').count()).toBeLessThan(60);
+});
+
+test('lines up the timeline with the table when they sit side by side', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'On phones the timeline is under the table.');
+  await page.goto('/');
+  await expect(page.getByText(firstPage)).toBeVisible();
+
+  const box = async (locator: Locator) => (await locator.boundingBox()) ?? { y: 0, height: 0 };
+  const header = await box(table(page).locator('thead tr').last());
+  const row = await box(table(page).getByRole('row').nth(1));
+  const day = await box(timeline(page).getByRole('heading', { level: 3 }).first());
+  const event = await box(timeline(page).getByRole('button').first());
+
+  // The first day starts where the column headers start and has the same height.
+  expect(Math.abs(day.y - header.y)).toBeLessThan(1);
+  expect(Math.abs(day.height - header.height)).toBeLessThan(1);
+  // An event is one and a half rows, so their lines meet every third row.
+  expect(Math.abs(event.height - row.height * 1.5)).toBeLessThan(1);
 });
 
 test('moves through the timeline with the keyboard and opens an event', async ({ page }) => {

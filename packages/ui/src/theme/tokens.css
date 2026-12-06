@@ -59,6 +59,10 @@
   --dc-space-6: 2rem;
   --dc-space-7: 3rem;
 
+  /* One row height for the grid rows, the grid header and the timeline days, so the two line up
+     when they sit side by side. */
+  --dc-row-height: 2.75rem;
+
   /* Shape and depth */
   --dc-radius-sm: 0.25rem;
   --dc-radius-md: 0.375rem;

@@ -187,6 +187,8 @@
 /* Wide screens: the timeline is a column next to the table, like a live log beside the list. */
 @media (width >= 64rem) and (height >= 36rem) {
   .workspace {
+    --dc-panel-header-height: 5rem;
+
     flex-direction: row;
   }
 

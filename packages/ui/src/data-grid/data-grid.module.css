@@ -11,7 +11,7 @@
   border: var(--dc-border-width) solid var(--dc-color-border);
   border-radius: var(--dc-radius-lg);
   box-shadow: var(--dc-shadow-sm);
-  --dc-grid-header-height: 2.75rem;
+  --dc-grid-header-height: var(--dc-row-height);
   --dc-grid-edge-shadow: light-dark(rgb(16 24 40 / 0.1), rgb(0 0 0 / 0.5));
 }
 
@@ -132,7 +132,7 @@
 }
 
 .table td {
-  height: 2.75rem;
+  height: var(--dc-row-height);
 }
 
 .sortButton {
@@ -325,6 +325,9 @@ th:not([aria-sort]) .sortButton:is(:hover, :focus-visible) svg {
   flex-wrap: wrap;
   align-items: flex-end;
   gap: var(--dc-space-3);
+  box-sizing: border-box;
+  /* The app sets --dc-panel-header-height when another panel sits next to the grid. */
+  min-height: var(--dc-panel-header-height, auto);
   padding: var(--dc-space-3);
   border-bottom: var(--dc-border-width) solid var(--dc-color-border);
 }
@@ -342,7 +345,8 @@ th:not([aria-sort]) .sortButton:is(:hover, :focus-visible) svg {
 
 .filters {
   display: flex;
-  flex: 1 1 auto;
+  /* From zero, so the filters share the row with the buttons instead of pushing them down. */
+  flex: 1 1 0;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: var(--dc-space-3);
@@ -350,7 +354,7 @@ th:not([aria-sort]) .sortButton:is(:hover, :focus-visible) svg {
 
 .field {
   display: flex;
-  flex: 1 1 10rem;
+  flex: 1 1 9rem;
   flex-direction: column;
   gap: var(--dc-space-1);
   max-width: 16rem;
@@ -397,8 +401,14 @@ th:not([aria-sort]) .sortButton:is(:hover, :focus-visible) svg {
   accent-color: var(--dc-color-accent);
 }
 
-/* Narrow grid (phones, side panels): filters fold behind a button and take the full width. */
-@container (width < 40rem) {
+/* Narrow grid (phones, or next to another panel): filters fold behind a button and take the
+   full width. Wider, they fit in one row, so the toolbar keeps one height. */
+@container (width < 48rem) {
+  /* Only the buttons are left, so they sit in the middle of the bar. */
+  .toolbar {
+    align-content: center;
+  }
+
   .toolbarButtons {
     order: 0;
     width: 100%;
