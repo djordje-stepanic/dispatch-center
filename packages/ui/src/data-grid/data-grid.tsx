@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useDeferredValue, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Button } from '../button/button';
 import { ColGroup, defaultColumnWidth, HeaderRow, pinnedSide } from './header-row';
 import { Toolbar } from './toolbar';
@@ -6,6 +6,8 @@ import { paginate } from './paginate';
 import { Pagination } from './pagination';
 import { filterRows, sortRows, type FilterValues } from './rows';
 import type { DataGridColumn, DataGridLabels, DataGridStatus, SortState } from './types';
+import { useSideScroll } from './use-side-scroll';
+import { useStickyHeader } from './use-sticky-header';
 import styles from './data-grid.module.css';
 
 export interface DataGridProps<T> {
@@ -31,12 +33,6 @@ const defaultPageSizes = [25, 50, 100];
 // Different widths per cell, so the placeholder looks like text and not like a grid of bars.
 const skeletonWidths = ['72%', '48%', '86%', '60%', '78%', '54%', '66%'];
 const skeletonRows = Array.from({ length: 12 }, (_, index) => index);
-
-/** Is the table scrolled away from its start, and is there more of it at the end? */
-function sideways(region: HTMLElement) {
-  const left = Math.abs(region.scrollLeft);
-  return { fromStart: left > 0, moreAtEnd: left < region.scrollWidth - region.clientWidth - 1 };
-}
 
 export function DataGrid<T>({
   rows,
@@ -64,55 +60,12 @@ export function DataGrid<T>({
   const theadRef = useRef<HTMLTableSectionElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
   const stickyInnerRef = useRef<HTMLDivElement>(null);
-  const [stuck, setStuck] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const tableRef = useRef<HTMLTableElement>(null);
-  // For the shadows that show the table goes on to the side.
-  const [scrolledFromStart, setScrolledFromStart] = useState(false);
-  const [moreAtEnd, setMoreAtEnd] = useState(false);
+  const stuck = useStickyHeader(theadRef, stickyRef);
+  const sideScroll = useSideScroll(scrollRef, tableRef);
   // Set when the user pages or sorts, so the first of the new rows is brought into view.
   const revealRef = useRef(false);
-
-  // The header copy shows once the real header scrolls under the app's top bar.
-  useEffect(() => {
-    const thead = theadRef.current;
-    const sticky = stickyRef.current;
-    if (!thead || !sticky) {
-      return;
-    }
-    const top = Number.parseFloat(getComputedStyle(sticky).top) || 0;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry) {
-          setStuck(entry.intersectionRatio < 1 && entry.boundingClientRect.top < top);
-        }
-      },
-      { rootMargin: `-${top}px 0px 0px 0px`, threshold: [0, 1] },
-    );
-    observer.observe(thead);
-    return () => {
-      observer.disconnect();
-    };
-  }, []);
-
-  // The table width changes with the screen and with hidden columns, not only on scroll.
-  useEffect(() => {
-    const region = scrollRef.current;
-    const table = tableRef.current;
-    if (!region || !table) {
-      return;
-    }
-    const observer = new ResizeObserver(() => {
-      const edges = sideways(region);
-      setScrolledFromStart(edges.fromStart);
-      setMoreAtEnd(edges.moreAtEnd);
-    });
-    observer.observe(region);
-    observer.observe(table);
-    return () => {
-      observer.disconnect();
-    };
-  }, []);
 
   // New rows start at the first one. Paging and sorting also scroll the page back to the
   // table when it is above the screen. Filtering doesn't, the filter fields are up there.
@@ -208,8 +161,8 @@ export function DataGrid<T>({
   return (
     <div
       className={[styles.grid, className].filter(Boolean).join(' ')}
-      data-scrolled={scrolledFromStart || undefined}
-      data-more={moreAtEnd || undefined}
+      data-scrolled={sideScroll.scrolledFromStart || undefined}
+      data-more={sideScroll.moreAtEnd || undefined}
     >
       <Toolbar
         columns={columns}
@@ -254,9 +207,7 @@ export function DataGrid<T>({
             if (stickyInnerRef.current) {
               stickyInnerRef.current.scrollLeft = event.currentTarget.scrollLeft;
             }
-            const edges = sideways(event.currentTarget);
-            setScrolledFromStart(edges.fromStart);
-            setMoreAtEnd(edges.moreAtEnd);
+            sideScroll.update(event.currentTarget);
           }}
         >
           <table

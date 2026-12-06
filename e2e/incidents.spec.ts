@@ -374,12 +374,17 @@ test('keeps an incident older than the timeline in the timeline', async ({ page 
   await expect(page.getByRole('status')).toHaveText('Incident added: Car Fire');
 
   await show(page, 'Timeline');
-  await letTheListSettle(page);
-  await timeline(page)
-    .locator('[data-virtuoso-scroller]')
-    .evaluate((list) => list.scrollTo({ top: list.scrollHeight }));
-  await expect(timeline(page).getByText('Car Fire')).toBeVisible();
-  await expect(timeline(page).getByRole('heading', { level: 3 }).last()).toHaveText(/2025/);
+  // The list measures the real heights while it scrolls, so the end can move. Scroll again
+  // until the last day is in view.
+  await expect(async () => {
+    await timeline(page)
+      .locator('[data-virtuoso-scroller]')
+      .evaluate((list) => list.scrollTo({ top: list.scrollHeight }));
+    await expect(timeline(page).getByText('Car Fire')).toBeVisible({ timeout: 500 });
+    await expect(timeline(page).getByRole('heading', { level: 3, name: /2025/ })).toBeVisible({
+      timeout: 500,
+    });
+  }).toPass();
 });
 
 test('picks the day from a calendar and types the time', async ({ page }) => {

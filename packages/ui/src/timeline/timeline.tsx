@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { GroupedVirtuoso, type GroupedVirtuosoHandle } from 'react-virtuoso';
 import { Button } from '../button/button';
 import { dayKeyIn, groupByDay, previousDay } from './group-by-day';
 import { groupOf, groupStarts, nextIndex } from './keyboard';
+import { useFocusRecovery } from './use-focus-recovery';
+import { useNow } from './use-now';
 import styles from './timeline.module.css';
 
 type TimelineStatus = 'loading' | 'error' | 'ready';
@@ -47,20 +49,6 @@ export interface TimelineProps<T> {
 
 const skeletonWidths = ['70%', '52%', '84%', '61%', '76%', '58%'];
 
-// A console stays open overnight, so "Today" has to move on at midnight.
-function useNow() {
-  const [now, setNow] = useState(Date.now);
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setNow(Date.now());
-    }, 60_000);
-    return () => {
-      clearInterval(timer);
-    };
-  }, []);
-  return now;
-}
-
 export function Timeline<T>({
   items,
   getKey,
@@ -102,53 +90,8 @@ export function Timeline<T>({
   const [focusInside, setFocusInside] = useState(false);
   // The list is virtualized, so an event far away is scrolled to first and focused once it renders.
   const focusOnRender = useRef<number | null>(null);
-  // How often the list has scrolled to that event again, so it can never go back and forth.
   const scrollsToTarget = useRef(0);
-
-  // A jump far away scrolls by estimated heights. Once the real ones are measured the list can
-  // move, remove the focused event, and the focus falls to the page. Then the focus goes back
-  // to the event the keys asked for, scrolling to it again if it is no longer drawn (a few
-  // times at most).
-  useEffect(() => {
-    const scroller = scrollerRef.current;
-    if (view !== 'items' || !scroller) {
-      return;
-    }
-    const observer = new MutationObserver(() => {
-      const index = focusOnRender.current;
-      const lost = document.activeElement === null || document.activeElement === document.body;
-      if (index === null || !lost) {
-        return;
-      }
-      const element = scroller.querySelector<HTMLElement>(
-        `[data-timeline-index="${String(index)}"]`,
-      );
-      if (!element) {
-        if (scrollsToTarget.current < 3) {
-          scrollsToTarget.current += 1;
-          listRef.current?.scrollToIndex({ index, align: 'start' });
-        }
-      } else {
-        element.focus({ preventScroll: true });
-      }
-    });
-    observer.observe(scroller, { childList: true, subtree: true });
-    // A click, the mouse wheel or a touch means the user has moved on. The list must not
-    // scroll back to the event while they scroll away from it.
-    const forget = () => {
-      focusOnRender.current = null;
-    };
-    const events = ['pointerdown', 'wheel', 'touchstart'] as const;
-    for (const type of events) {
-      document.addEventListener(type, forget, { capture: true, passive: true });
-    }
-    return () => {
-      observer.disconnect();
-      for (const type of events) {
-        document.removeEventListener(type, forget, { capture: true });
-      }
-    };
-  }, [view]);
+  useFocusRecovery(view === 'items', { scrollerRef, listRef, focusOnRender, scrollsToTarget });
   const activeIndex = Math.max(
     0,
     items.findIndex((item) => getKey(item) === activeKey),
