@@ -42,7 +42,7 @@
     "react-dom": "^19.3.0"
   },
   "devDependencies": {
-    "@babel/core": "7.29.20",
+    "@babel/core": "8.1.5",
     "@rolldown/plugin-babel": "0.3.2",
     "@types/react": "19.3.4",
     "@vitejs/plugin-react": "6.3.1",
