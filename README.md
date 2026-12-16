@@ -44,13 +44,13 @@ The data is [Seattle Real Time Fire 911 Calls](https://data.seattle.gov/d/kzjm-x
 
 ## Decisions
 
-- **No UI kit.** The components are built on native elements (`<table>`, `<dialog>`, `<select>`), so they stay small and accessible. The date picker is the exception: it uses React Aria, because `datetime-local` looks different in every browser and doesn't follow the app language. It is a separate download that starts after the table is on screen, for the form and the time filter.
+- **No UI kit.** The components are built on native elements (`<table>`, `<dialog>`, `<select>`), so they stay small and accessible. The date picker is the exception: it uses React Aria, because `datetime-local` looks different in every browser and doesn't follow the app language. It is a separate file, not part of the first load: it downloads alongside the data, so the form and the time filter have it ready when they open.
 - **The library has no state of its own.** Components get data and callbacks through props, and text comes from the app. React is a peer dependency, so the package can be shared between apps or microfrontends. `pnpm --filter @dispatch-center/ui build` makes the package: JavaScript, types and CSS. Inside this repo the demo uses the source.
 - **MobX in the app** (store, model and api layers): only the parts that read changed data render again.
-- **React Compiler** memoizes the library components. `useMemo` is written by hand in one place: the grid sorts in its own memo, so paging and typing in a filter don't sort 100,000 rows again. The compiler runs on Babel 7, because under Babel 8 it skipped some components without a word; now a component it can't compile fails the build. Components wrapped in MobX `observer` are left to MobX.
+- **React Compiler** memoizes the components. `useMemo` is written by hand in one place: the grid sorts in its own memo, so paging and typing in a filter don't sort 100,000 rows again. The compiler runs on Babel 7, because under Babel 8 it skipped some components without a word; now a component it can't compile fails the build. Components wrapped in MobX `observer` are left to MobX.
 - **Virtual list for the timeline** (react-virtuoso), with sticky day headers. The grid pages instead, as the task asks.
-- **Brands and themes are CSS variables.** A brand is one file with colors, font and name. Light and dark themes pass AA contrast. Brand and language come from `config.json` at runtime, so one build can serve every customer.
-- **English and Serbian.** Serbian is there to show that plural rules, dates and numbers follow the language. A new language is a JSON file and one entry in the list of languages; the type check then asks for its name, flag and translations.
+- **Brands and themes are CSS variables.** A brand is one file with its colors, font, shapes and name; a brand with its own typeface also brings the font files. Light and dark themes pass AA contrast. Brand and language come from `config.json` at runtime, so one build can serve every customer.
+- **English and Serbian.** Serbian is there to show that plural rules, dates and numbers follow the language. A new language is a JSON file and one entry in the list of languages; the type check then asks for its name, flag and translations. The date picker keeps only the languages listed in the Vite config, so the new one goes there too.
 - **Times in the dispatch center's time zone** (Seattle), not the browser's. Everyone on a shift sees the same time.
 - **Security:** a strict Content Security Policy with Trusted Types, no inline scripts and no `innerHTML`. External links open in a new tab and say so.
 
@@ -72,9 +72,9 @@ Production build in Chrome, measured with the Performance API on a laptop:
 | Next page, also on a sorted table | 24 ms      | 32 ms         |
 | Open the form                     | 48 ms      | 96 ms         |
 
-Each number is the median of five runs: for a click, the time until the next frame is painted. Addresses are compared with the rules of the language (`Intl.Collator`), which is why they take longer than times. A key press in a filter doesn't sort again, it only filters.
+Each number is the median of five runs: for a click, the time until the next frame is painted. The Largest Contentful Paint is the page with placeholder rows: the mock API waits 400 ms on purpose, so the rows come at about half a second. Addresses are compared with the rules of the language (`Intl.Collator`), which is why they take longer than times. A key press in a filter doesn't sort again, it only filters.
 
-The first load is about 145 KB of JavaScript (gzip). The date pickers (64 KB) come after the table is on screen. The data is stored by column: 4.5 MB, 1.2 MB over the network.
+The first load is about 148 KB of JavaScript (gzip). The date pickers (65 KB) are a separate file that downloads alongside the data. The data is stored by column: 4.5 MB, 1.2 MB over the network.
 
 ## With a real backend
 

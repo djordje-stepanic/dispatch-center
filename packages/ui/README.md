@@ -176,7 +176,7 @@ The value is a wall-clock time, `"2026-12-05T08:30"`, so the app decides the tim
 
 The same entry has `DateRangePicker` for filters: a field-sized button with the days in the app's language ("Dec 1 – 5, 2026"), a calendar where two taps pick the first and the last day, and a button that clears it. The value is two days, `"2026-12-01/2026-12-05"`, an ISO 8601 interval that fits in a URL.
 
-React Aria ships texts for more than 30 languages. With `@react-aria/optimize-locales-plugin` the app keeps only its own, as the demo does: both pickers are then about 64 KB gzip, about 17 KB less.
+React Aria ships texts for more than 30 languages. With `@react-aria/optimize-locales-plugin` the app keeps only its own, as the demo does: both pickers are then about 65 KB gzip, about 17 KB less.
 
 ## Brands
 
