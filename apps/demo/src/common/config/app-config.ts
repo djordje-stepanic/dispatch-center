@@ -18,6 +18,7 @@ export function parseAppConfig(input: unknown): AppConfig {
   if (!isRecord(input)) {
     return defaultConfig;
   }
+
   return {
     brand: typeof input.brand === 'string' ? input.brand : defaultConfig.brand,
     locale: typeof input.locale === 'string' ? input.locale : defaultConfig.locale,
@@ -27,9 +28,11 @@ export function parseAppConfig(input: unknown): AppConfig {
 export async function loadAppConfig(url = `${import.meta.env.BASE_URL}config.json`) {
   try {
     const response = await fetch(url, { cache: 'no-cache' });
+
     if (!response.ok) {
       return defaultConfig;
     }
+
     return parseAppConfig(await response.json());
   } catch {
     // A bad config should not stop the app.

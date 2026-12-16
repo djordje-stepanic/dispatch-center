@@ -91,6 +91,7 @@ export function Timeline<T>({
   // The list is virtualized, so an event far away is scrolled to first and focused once it renders.
   const focusOnRender = useRef<number | null>(null);
   const scrollsToTarget = useRef(0);
+
   useFocusRecovery(view === 'items', { scrollerRef, listRef, focusOnRender, scrollsToTarget });
   const activeIndex = Math.max(
     0,
@@ -105,38 +106,47 @@ export function Timeline<T>({
   function announce(index: number) {
     const group = groupOf(index, starts);
     const day = groups[group];
+
     // The same event can get focus twice in a row (the list hands it over); say it once.
     if (day === undefined || announced.current?.index === index) {
       return;
     }
+
     const position = labels.position(index - (starts[group] ?? 0) + 1, day.count);
     const text =
       group === announced.current?.group
         ? position
         : `${dayLabel(day.day)}, ${labels.count(day.count)}, ${position}`;
+
     announced.current = { group, index };
     // Straight into the DOM, not state: a render here would redraw the list while it is still
     // scrolling to the event, and the event could lose focus. A new node is read even if the
     // text is the same as before.
     const node = document.createElement('span');
+
     node.textContent = text;
     liveRef.current?.replaceChildren(node);
   }
 
   function focusItem(index: number) {
     const item = items[index];
+
     if (item === undefined) {
       return;
     }
+
     setActiveKey(getKey(item));
     const element = scrollerRef.current?.querySelector<HTMLElement>(
       `[data-timeline-index="${String(index)}"]`,
     );
+
     if (element) {
       // The browser scrolls it into view, below the sticky day (scroll-padding in the CSS).
       element.focus();
+
       return;
     }
+
     focusOnRender.current = index;
     scrollsToTarget.current = 0;
     // At the top, so a jump to another day shows that day's heading.
@@ -147,12 +157,16 @@ export function Timeline<T>({
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       onSelect(item);
+
       return;
     }
+
     const target = nextIndex(event.key, index, starts, items.length);
+
     if (target === undefined) {
       return;
     }
+
     // The keys move the focus, not the scroll position.
     event.preventDefault();
     focusItem(target);
@@ -162,10 +176,13 @@ export function Timeline<T>({
     if (day === today) {
       return labels.today;
     }
+
     if (day === yesterday) {
       return labels.yesterday;
     }
+
     const date = new Date(`${day}T12:00:00Z`);
+
     return (day.startsWith(thisYear) ? dateFormat : dateWithYearFormat).format(date);
   }
 
@@ -185,6 +202,7 @@ export function Timeline<T>({
           if (!event.currentTarget.contains(event.relatedTarget)) {
             setFocusInside(false);
             announced.current = null;
+
             // Only when the focus went somewhere else. Without a new target it can be the list
             // removing the event for a moment, and the event takes the focus back.
             if (event.relatedTarget) {
@@ -226,6 +244,7 @@ export function Timeline<T>({
             // Rendered in a sticky header, so the day stays in view while its events scroll.
             groupContent={(groupIndex) => {
               const group = groups[groupIndex];
+
               return (
                 group && (
                   <h3 className={styles.day}>
@@ -237,9 +256,11 @@ export function Timeline<T>({
             }}
             itemContent={(index) => {
               const item = items[index];
+
               if (item === undefined) {
                 return null;
               }
+
               return (
                 <div
                   ref={(element) => {
@@ -257,6 +278,7 @@ export function Timeline<T>({
                     if (focusOnRender.current !== index) {
                       focusOnRender.current = null;
                     }
+
                     setActiveKey(getKey(item));
                     announce(index);
                   }}
@@ -273,6 +295,7 @@ export function Timeline<T>({
             }}
             computeItemKey={(index) => {
               const item = items[index];
+
               return item === undefined ? index : getKey(item);
             }}
           />

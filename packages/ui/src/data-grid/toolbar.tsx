@@ -39,13 +39,16 @@ export function Toolbar<T>({
     if (!columnsOpen) {
       return;
     }
+
     function closeOnEscape(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         setColumnsOpen(false);
         columnsButton.current?.focus();
       }
     }
+
     document.addEventListener('keydown', closeOnEscape);
+
     return () => document.removeEventListener('keydown', closeOnEscape);
   }, [columnsOpen]);
 
@@ -85,8 +88,10 @@ export function Toolbar<T>({
           if (!column.filter) {
             return null;
           }
+
           const id = `${baseId}-${column.id}`;
           const value = filters[column.id] ?? '';
+
           return (
             <div key={column.id} className={styles.field}>
               <label htmlFor={id}>{column.label}</label>
@@ -127,6 +132,7 @@ export function Toolbar<T>({
           <legend>{labels.columns}</legend>
           {columns.map((column) => {
             const isOnlyVisible = visible.length === 1 && !hidden.has(column.id);
+
             return (
               <label key={column.id} className={styles.columnOption}>
                 <input

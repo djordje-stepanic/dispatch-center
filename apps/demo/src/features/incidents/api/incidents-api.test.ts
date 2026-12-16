@@ -36,6 +36,7 @@ describe('mock incidents API', () => {
 
   it('downloads the snapshot only once', async () => {
     const incidentsApi = api();
+
     await incidentsApi.list();
     await incidentsApi.list();
 
@@ -54,6 +55,7 @@ describe('mock incidents API', () => {
     expect(created).toMatchObject({ title: 'Car Fire', category: 'fire', location: null });
     expect(created.id).not.toBe('');
     const { incidents } = await incidentsApi.list();
+
     expect(incidents.map((item) => item.id)).toEqual(['F2', created.id, 'F1']);
   });
 
@@ -76,6 +78,7 @@ describe('mock incidents API', () => {
       location: { lat: 47.59998, lon: -122.32636 },
     });
     const { incidents } = await incidentsApi.list();
+
     expect(incidents.map((item) => item.id)).toEqual(['F1', 'F2']);
   });
 

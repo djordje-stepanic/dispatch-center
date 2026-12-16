@@ -65,8 +65,10 @@ async function renderLoadedTimeline() {
     update: vi.fn(),
   };
   const store = new IncidentsStore(api);
+
   renderTimeline(store);
   await act(() => store.load());
+
   return store;
 }
 
@@ -123,11 +125,13 @@ describe('IncidentsTimeline', () => {
     await userEvent.keyboard('{Enter}');
 
     const panel = screen.getByRole('dialog', { name: 'Edit incident' });
+
     expect(within(panel).getByRole('textbox', { name: 'Call type' })).toHaveValue('Car Fire');
   });
 
   it('shows the loading state until the data is there', () => {
     const store = new IncidentsStore({ list: vi.fn(), create: vi.fn(), update: vi.fn() });
+
     renderTimeline(store);
 
     expect(screen.getByRole('region', { name: 'Timeline' })).toHaveAttribute('aria-busy', 'true');

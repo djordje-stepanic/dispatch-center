@@ -13,15 +13,18 @@ export function ThemeSwitch() {
 
   function toggle() {
     const next = isDark ? 'light' : 'dark';
+
     function apply() {
       // flushSync: the icon must change inside the transition, together with the colors.
       flushSync(() => setScheme(next));
       applyColorScheme(next);
       saveColorScheme(next);
     }
+
     // Cross-fade in Chrome and Safari 18+. Older browsers, and users who turned motion off,
     // get the new colors at once.
     const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     if ('startViewTransition' in document && !reduceMotion) {
       document.startViewTransition(apply);
     } else {

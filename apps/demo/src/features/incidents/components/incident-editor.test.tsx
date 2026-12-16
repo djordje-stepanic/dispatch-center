@@ -15,11 +15,13 @@ function setup(create: IncidentsApi['create']) {
     update: vi.fn(),
   };
   const store = new IncidentsStore(api);
+
   render(
     <IncidentEditor store={store}>
       <NewIncidentButton store={store} />
     </IncidentEditor>,
   );
+
   return store;
 }
 
@@ -40,12 +42,14 @@ async function setupTable(update: IncidentsApi['update']) {
     update,
   };
   const store = new IncidentsStore(api);
+
   render(
     <IncidentEditor store={store}>
       <IncidentsTable store={store} />
     </IncidentEditor>,
   );
   await act(() => store.load());
+
   return store;
 }
 
@@ -68,11 +72,13 @@ describe('IncidentEditor', () => {
 
   it('opens the form with the call type focused and the time in the dispatch center zone', async () => {
     const store = setup(saved);
+
     await act(() => store.load());
 
     await userEvent.click(screen.getByRole('button', { name: 'New incident' }));
 
     const dialog = screen.getByRole('dialog', { name: 'New incident' });
+
     expect(within(dialog).getByRole('textbox', { name: 'Call type' })).toHaveFocus();
     expect(await within(dialog).findByRole('group', { name: 'Time' })).toHaveAccessibleDescription(
       /Dispatch center time \(Pacific (Standard|Daylight) Time\)/,
@@ -81,12 +87,14 @@ describe('IncidentEditor', () => {
 
   it('shows what is missing and focuses it', async () => {
     const store = setup(saved);
+
     await act(() => store.load());
     await userEvent.click(screen.getByRole('button', { name: 'New incident' }));
 
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     const title = screen.getByRole('textbox', { name: 'Call type' });
+
     expect(title).toHaveFocus();
     expect(title).toHaveAccessibleDescription(/Enter the call type/);
   });
@@ -94,6 +102,7 @@ describe('IncidentEditor', () => {
   it('saves, closes the panel and says so', async () => {
     const create = vi.fn(saved);
     const store = setup(create);
+
     await act(() => store.load());
     await userEvent.click(screen.getByRole('button', { name: 'New incident' }));
 
@@ -118,10 +127,12 @@ describe('IncidentEditor', () => {
   it('fills in the category from the call type until the user picks one', async () => {
     const create = vi.fn(saved);
     const store = setup(create);
+
     await act(() => store.load());
     await userEvent.click(screen.getByRole('button', { name: 'New incident' }));
     const title = screen.getByRole('textbox', { name: 'Call type' });
     const category = screen.getByRole('combobox', { name: 'Category' });
+
     expect(category).toHaveAccessibleDescription(
       'Filled in from the call type. You can change it.',
     );
@@ -141,6 +152,7 @@ describe('IncidentEditor', () => {
   it('keeps the form open with the values when saving fails, and reports the error', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const store = setup(() => Promise.reject(new Error('offline')));
+
     await act(() => store.load());
     await userEvent.click(screen.getByRole('button', { name: 'New incident' }));
     await userEvent.type(screen.getByRole('textbox', { name: 'Call type' }), 'Car Fire');
@@ -156,6 +168,7 @@ describe('IncidentEditor', () => {
   it('cancels without adding anything', async () => {
     const create = vi.fn(saved);
     const store = setup(create);
+
     await act(() => store.load());
     await userEvent.click(screen.getByRole('button', { name: 'New incident' }));
 
@@ -170,6 +183,7 @@ describe('IncidentEditor', () => {
   it('leaves a newer form open when an earlier save finishes', async () => {
     let finish: (incident: Incident) => void = () => {};
     const store = setup(() => new Promise((resolve) => (finish = resolve)));
+
     await act(() => store.load());
     await userEvent.click(screen.getByRole('button', { name: 'New incident' }));
     await userEvent.type(screen.getByRole('textbox', { name: 'Call type' }), 'Car Fire');
@@ -202,6 +216,7 @@ describe('IncidentEditor', () => {
 
     const dialog = screen.getByRole('dialog', { name: 'Edit incident' });
     const title = within(dialog).getByRole('textbox', { name: 'Call type' });
+
     expect(title).toHaveValue('Car Fire');
     expect(within(dialog).getByRole('combobox', { name: 'Category' })).toHaveDisplayValue('Fire');
     expect(await within(dialog).findByRole('group', { name: 'Time' })).toHaveTextContent(
@@ -229,6 +244,7 @@ describe('IncidentEditor', () => {
   it('leaves the incident as it was when the edit is cancelled', async () => {
     const update = vi.fn<IncidentsApi['update']>();
     const store = await setupTable(update);
+
     await userEvent.click(screen.getByRole('button', { name: 'Edit incident F260001' }));
 
     await userEvent.type(screen.getByRole('textbox', { name: 'Call type' }), ' 2');

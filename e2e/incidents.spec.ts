@@ -10,6 +10,7 @@ async function openFilters(page: Page) {
   // or a slow first render looks like a wide screen.
   await expect(page.getByRole('button', { name: 'Columns' })).toBeVisible();
   const toggle = page.getByRole('button', { name: 'Filters' });
+
   if (await toggle.isVisible()) {
     await toggle.click();
   }
@@ -19,6 +20,7 @@ async function openFilters(page: Page) {
 async function show(page: Page, view: 'Table' | 'Timeline') {
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   const tab = page.getByRole('tab', { name: view });
+
   if (await tab.isVisible()) {
     await tab.click();
   }
@@ -31,14 +33,17 @@ async function letTheListSettle(page: Page) {
     () =>
       new Promise<void>((resolve) => {
         let frames = 0;
+
         const next = () => {
           frames += 1;
+
           if (frames > 8) {
             resolve();
           } else {
             requestAnimationFrame(next);
           }
         };
+
         requestAnimationFrame(next);
       }),
   );
@@ -53,6 +58,7 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     document.addEventListener('securitypolicyviolation', (event) => {
       const list = ((window as WithViolations).cspViolations ??= []);
+
       list.push(`${event.effectiveDirective} ${event.blockedURI}`);
     });
   });
@@ -60,6 +66,7 @@ test.beforeEach(async ({ page }) => {
 
 test.afterEach(async ({ page }) => {
   const violations = await page.evaluate(() => (window as WithViolations).cspViolations ?? []);
+
   expect(violations).toEqual([]);
 });
 
@@ -70,21 +77,28 @@ test('runs under a Content Security Policy that blocks inline scripts', async ({
   const ran = await page.evaluate(async () => {
     try {
       const script = document.createElement('script');
+
       script.textContent = 'document.body.dataset.injected = "yes"';
       document.head.append(script);
     } catch {
       // Browsers with Trusted Types refuse the string before the script is added.
     }
+
     await new Promise((resolve) => setTimeout(resolve, 100));
+
     return document.body.dataset.injected === 'yes';
   });
+
   expect(ran).toBe(false);
   // The browser reported it. Clear the list, so the check after the test passes.
   const reported = await page.evaluate(() => {
     const list = (window as WithViolations).cspViolations ?? [];
+
     (window as WithViolations).cspViolations = [];
+
     return list.length;
   });
+
   expect(reported).toBeGreaterThan(0);
 });
 
@@ -113,6 +127,7 @@ test('shows placeholder rows while the data loads', async ({ page }) => {
 
 test('shows an error and loads again on retry', async ({ page }) => {
   let fail = true;
+
   await page.route('**/data/incidents.json', (route) =>
     fail ? route.fulfill({ status: 500 }) : route.continue(),
   );
@@ -180,6 +195,7 @@ test('keeps the column headers under the top bar while the page scrolls', async 
   const headerUnderBar = (x = 40) =>
     page.evaluate((left) => {
       const bar = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
+
       return document.elementFromPoint(left, bar + 12)?.closest('th')?.textContent ?? null;
     }, x);
 
@@ -208,6 +224,7 @@ test('keeps the time in view when the table scrolls sideways', async ({ page, is
     page.evaluate(
       ({ left, top }) => {
         const cell = document.elementFromPoint(left, top)?.closest('td');
+
         return cell ? cell.cellIndex : null;
       },
       { left: x, top: (box?.y ?? 0) + (box?.height ?? 0) / 2 },
@@ -225,6 +242,7 @@ const firstRowBelowBar = (page: Page) =>
   page.evaluate(() => {
     const bar = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
     const row = document.querySelector('[role="region"] tbody tr')?.getBoundingClientRect();
+
     return row && row.bottom <= window.innerHeight ? Math.round(row.top - bar) : null;
   });
 
@@ -241,6 +259,7 @@ test('shows the first of the new rows after going to the next page', async ({ pa
 
   await expect(page.getByText('51–100 of 100,000')).toBeVisible();
   await expect.poll(() => firstRowBelowBar(page)).toBeGreaterThanOrEqual(0);
+
   if (isMobile) {
     // Right under the column headers, not at the top of the page.
     expect(await firstRowBelowBar(page)).toBeLessThan(80);
@@ -258,6 +277,7 @@ test('shows the first rows after sorting from the header under the top bar', asy
 
   // The copy under the bar is for pointer users only, so it has no role to find it by.
   const copy = page.locator('[aria-hidden="true"] th button', { hasText: 'Type' });
+
   await expect(copy).toBeVisible();
   await copy.click();
 
@@ -279,9 +299,11 @@ test('edits an incident from its row', async ({ page }) => {
   await firstRow.getByRole('button', { name: `Edit incident ${incidentNumber}` }).click();
   const panel = page.getByRole('dialog', { name: 'Edit incident' });
   const callType = panel.getByRole('textbox', { name: 'Call type' });
+
   await expect(callType).not.toHaveValue('');
   await callType.fill('Brush Fire');
   const category = panel.getByRole('combobox', { name: 'Category' });
+
   await expect(category).toHaveValue('fire');
   await category.selectOption('Hazard');
   await panel.getByRole('button', { name: 'Save' }).click();
@@ -298,10 +320,12 @@ test('centers the edit button in its column', async ({ page }) => {
   await page.goto('/');
   const cell = table(page).getByRole('row').nth(1).getByRole('cell').last();
   const button = cell.getByRole('button');
+
   await expect(button).toBeVisible();
 
   const [cellBox, buttonBox] = await Promise.all([cell.boundingBox(), button.boundingBox()]);
   const middle = (box: { x: number; width: number } | null) => (box ? box.x + box.width / 2 : 0);
+
   expect(Math.abs(middle(buttonBox) - middle(cellBox))).toBeLessThan(1);
 });
 
@@ -312,6 +336,7 @@ test('puts the page back where it was after the side panel closes', async ({ pag
 
   await page.getByRole('button', { name: 'New incident' }).click();
   const panel = page.getByRole('dialog', { name: 'New incident' });
+
   // What Safari on iOS does when the keyboard opens for the first field.
   await page.evaluate(() => {
     window.scrollTo(0, 600);
@@ -330,15 +355,18 @@ test('adds an incident from the side panel', async ({ page, browserName }) => {
   await page.getByRole('button', { name: 'New incident' }).click();
   const panel = page.getByRole('dialog', { name: 'New incident' });
   const callType = panel.getByRole('textbox', { name: 'Call type' });
+
   await expect(callType).toBeFocused();
   // The date picker comes in its own file. Check the form once it is all there.
   await expect(panel.getByRole('group', { name: 'Time' })).toBeVisible();
+
   // Firefox 159 crashes the tab when axe has read ariaLabelledByElements in the date picker and
   // React then updates the form. Firefox still scans the open picker in the theme tests below.
   if (browserName !== 'firefox') {
     const { violations } = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
       .analyze();
+
     expect(violations).toEqual([]);
   }
 
@@ -367,6 +395,7 @@ test('keeps an incident older than the timeline in the timeline', async ({ page 
 
   // A year back is far past the newest 10,000 events.
   const year = panel.getByRole('group', { name: 'Time' }).getByRole('spinbutton', { name: /year/ });
+
   await year.focus();
   await page.keyboard.press('ArrowDown');
   await panel.getByRole('textbox', { name: 'Call type' }).fill('Car Fire');
@@ -398,9 +427,11 @@ test('picks the day from a calendar and types the time', async ({ page }) => {
 
   await time.getByRole('button', { name: 'Calendar' }).click();
   const calendar = page.getByRole('application');
+
   await expect(calendar).toBeVisible();
   // Today has focus, and the days after it are not offered.
   const today = calendar.getByRole('button', { name: /^Today/ });
+
   await expect(today).toBeFocused();
   await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('Enter');
@@ -420,6 +451,7 @@ test('shows the newest 10,000 events by day and renders only the visible ones', 
   await show(page, 'Timeline');
   await expect(page.getByText('The newest 10,000 events, by day')).toBeVisible();
   const days = timeline(page).getByRole('heading', { level: 3 });
+
   await expect(days.first()).toHaveText(/ \d+ events?$/);
 
   // The oldest day is at the end of the list.
@@ -488,6 +520,7 @@ test('moves through the timeline with the keyboard and opens an event', async ({
   await page.goto('/');
   await show(page, 'Timeline');
   const days = timeline(page).getByRole('heading', { level: 3 });
+
   await expect(days.first()).toBeVisible();
   const focused = timeline(page).locator(':focus');
 
@@ -508,14 +541,17 @@ test('moves through the timeline with the keyboard and opens an event', async ({
   // Right goes to the first event of the next day, and that day shows at the top.
   const [firstDay = '', size = '0'] =
     /^(.+) (\d+) events?$/.exec((await days.first().textContent()) ?? '')?.slice(1) ?? [];
+
   await page.keyboard.press('ArrowRight');
   await expect(focused).toHaveAttribute('data-timeline-index', size);
   await expect(days.first()).not.toHaveText(new RegExp(`^${firstDay} `));
   await expect(focused).toBeInViewport();
 
   const callType = (await focused.locator('p').first().textContent()) ?? '';
+
   await page.keyboard.press('Enter');
   const panel = page.getByRole('dialog', { name: 'Edit incident' });
+
   await expect(panel.getByRole('textbox', { name: 'Call type' })).toHaveValue(callType);
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
@@ -531,12 +567,14 @@ test('switches the language and the brand, and keeps them after a reload', async
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
+
   expect(violations).toEqual([]);
   await page.getByRole('menuitemradio', { name: 'Srpski' }).click();
   await page.getByRole('button', { name: 'Demo podešavanja' }).click();
   const brandMenu = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
+
   expect(brandMenu.violations).toEqual([]);
   await page.getByRole('menuitemradio', { name: 'Northgate Fire & Rescue' }).click();
   await expect(page.getByRole('menu')).toBeHidden();
@@ -554,6 +592,7 @@ test('switches the language and the brand, and keeps them after a reload', async
   const northgate = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
+
   expect(northgate.violations).toEqual([]);
 });
 
@@ -563,6 +602,7 @@ for (const theme of ['light', 'dark'] as const) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
     await expect(page.getByText(firstPage)).toBeVisible();
+
     // The app starts light and remembers the user's choice.
     if (theme === 'dark') {
       await page.getByRole('button', { name: 'Switch to dark theme' }).click();
@@ -573,16 +613,20 @@ for (const theme of ['light', 'dark'] as const) {
       const { violations } = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
         .analyze();
+
       expect(violations).toEqual([]);
     };
+
     await scan();
     // On phones the timeline is in its own tab, so it gets its own check.
     const tab = page.getByRole('tab', { name: 'Timeline' });
+
     if (await tab.isVisible()) {
       await tab.click();
       await expect(timeline(page).getByRole('heading', { level: 3 }).first()).toBeVisible();
       await scan();
     }
+
     // The date picker draws its own calendar, so its colors are checked in both themes too.
     await page.getByRole('button', { name: 'New incident' }).click();
     await page.getByRole('button', { name: 'Calendar' }).click();

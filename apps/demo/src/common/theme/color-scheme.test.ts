@@ -22,6 +22,7 @@ describe('color scheme', () => {
 
   it('sets the attribute the tokens listen to', () => {
     const root = document.createElement('div');
+
     applyColorScheme('dark', root);
     expect(root.dataset.colorScheme).toBe('dark');
   });

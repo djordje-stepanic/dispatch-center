@@ -2,10 +2,12 @@
 export function groupStarts(counts: readonly number[]) {
   const starts: number[] = [];
   let start = 0;
+
   for (const count of counts) {
     starts.push(start);
     start += count;
   }
+
   return starts;
 }
 
@@ -25,6 +27,7 @@ export function nextIndex(
   total: number,
 ): number | undefined {
   const group = groupOf(index, starts);
+
   switch (key) {
     case 'ArrowDown':
       return Math.min(index + 1, total - 1);

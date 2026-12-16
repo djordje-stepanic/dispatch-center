@@ -35,9 +35,11 @@ describe('ThemeSwitch', () => {
     const startViewTransition = vi.fn((update: () => void) => {
       update();
     });
+
     Object.assign(document, { startViewTransition });
     const reduceMotion = (matches: boolean) =>
       vi.spyOn(globalThis, 'matchMedia').mockReturnValue({ matches } as unknown as MediaQueryList);
+
     render(<ThemeSwitch />);
 
     reduceMotion(false);

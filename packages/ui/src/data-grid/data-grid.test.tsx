@@ -86,6 +86,7 @@ describe('DataGrid', () => {
 
   it('moves between pages', async () => {
     const user = userEvent.setup();
+
     renderGrid();
 
     await user.click(screen.getByRole('button', { name: 'Next page' }));
@@ -101,12 +102,15 @@ describe('DataGrid', () => {
 
   it('shows the first of the new rows after paging or sorting, but not after filtering', async () => {
     const user = userEvent.setup();
+
     renderGrid();
     // The user scrolled the rows and the page, so the top of the table is above the screen.
     const region = screen.getByRole('region', { name: 'Things' });
+
     region.scrollTop = 300;
     region.getBoundingClientRect = () => ({ top: -500 }) as DOMRect;
     const scrollIntoView = vi.fn();
+
     region.scrollIntoView = scrollIntoView;
 
     await user.click(screen.getByRole('button', { name: 'Next page' }));
@@ -114,6 +118,7 @@ describe('DataGrid', () => {
     expect(scrollIntoView).toHaveBeenLastCalledWith({ block: 'start' });
 
     const countHeader = screen.getByRole('columnheader', { name: 'Count' });
+
     await user.click(within(countHeader).getByRole('button'));
     await user.selectOptions(screen.getByRole('combobox', { name: 'Rows per page' }), '25');
     expect(scrollIntoView).toHaveBeenCalledTimes(3);
@@ -125,6 +130,7 @@ describe('DataGrid', () => {
 
   it('keeps focus on "Next page" when it reaches the last page', async () => {
     const user = userEvent.setup();
+
     renderGrid({ defaultPageSize: 100, pageSizes: [100] });
     const next = screen.getByRole('button', { name: 'Next page' });
 
@@ -138,6 +144,7 @@ describe('DataGrid', () => {
 
   it('keeps the first visible row when the page size changes', async () => {
     const user = userEvent.setup();
+
     renderGrid({ defaultPageSize: 25 });
 
     await user.click(screen.getByRole('button', { name: 'Next page' }));
@@ -157,6 +164,7 @@ describe('DataGrid', () => {
 
   it('sorts by a column and says so in the header', async () => {
     const user = userEvent.setup();
+
     renderGrid();
     const header = screen.getByRole('columnheader', { name: 'Count' });
 
@@ -171,6 +179,7 @@ describe('DataGrid', () => {
 
   it('filters by a column, goes back to the first page and can clear the filter', async () => {
     const user = userEvent.setup();
+
     renderGrid();
     await user.click(screen.getByRole('button', { name: 'Next page' }));
 
@@ -186,10 +195,12 @@ describe('DataGrid', () => {
 
   it('hides and shows columns from the column list', async () => {
     const user = userEvent.setup();
+
     renderGrid();
 
     await user.click(screen.getByRole('button', { name: 'Columns' }));
     const list = screen.getByRole('group', { name: 'Columns' });
+
     expect(within(list).getByRole('checkbox', { name: 'Secret' })).not.toBeChecked();
 
     await user.click(within(list).getByRole('checkbox', { name: 'Secret' }));
@@ -201,6 +212,7 @@ describe('DataGrid', () => {
 
   it('keeps at least one column', async () => {
     const user = userEvent.setup();
+
     renderGrid();
     await user.click(screen.getByRole('button', { name: 'Columns' }));
     const list = screen.getByRole('group', { name: 'Columns' });
@@ -212,6 +224,7 @@ describe('DataGrid', () => {
 
   it('closes the column list with Escape and returns focus to its button', async () => {
     const user = userEvent.setup();
+
     renderGrid();
     const button = screen.getByRole('button', { name: 'Columns' });
 
@@ -225,6 +238,7 @@ describe('DataGrid', () => {
 
   it('clears the filter of a column that gets hidden', async () => {
     const user = userEvent.setup();
+
     renderGrid();
     await user.type(screen.getByRole('searchbox', { name: 'Name' }), 'row 11');
     expect(await screen.findByText('1–11 of 11')).toBeInTheDocument();
@@ -246,6 +260,7 @@ describe('DataGrid', () => {
   it('shows an error that can be retried', async () => {
     const user = userEvent.setup();
     const onRetry = vi.fn();
+
     renderGrid({ status: 'error', onRetry });
 
     expect(screen.getByRole('alert')).toHaveTextContent('Could not load.');
@@ -262,10 +277,12 @@ describe('DataGrid', () => {
 
   it('offers to clear filters that hide every row', async () => {
     const user = userEvent.setup();
+
     renderGrid();
 
     await user.type(screen.getByRole('searchbox', { name: 'Name' }), 'nothing like this');
     const message = await screen.findByRole('cell');
+
     expect(message).toHaveTextContent('No results match these filters.');
 
     await user.click(within(message).getByRole('button', { name: 'Clear filters' }));
@@ -309,6 +326,7 @@ describe('DataGrid', () => {
     });
 
     const header = screen.getByRole('columnheader', { name: 'Actions' });
+
     expect(header).toHaveAttribute('data-pinned', 'end');
     expect(within(header).getByText('Actions')).toHaveClass(/visuallyHidden/);
   });
@@ -317,6 +335,7 @@ describe('DataGrid', () => {
     const { container } = renderGrid();
     const grid = container.firstElementChild;
     const region = screen.getByRole('region', { name: 'Things' });
+
     Object.defineProperties(region, {
       scrollWidth: { value: 1000 },
       clientWidth: { value: 400 },
@@ -339,6 +358,7 @@ describe('DataGrid', () => {
 
     expect(copy.closest('[aria-hidden="true"]')).not.toBeNull();
     expect(screen.getAllByRole('columnheader')).toHaveLength(2);
+
     for (const button of copy.querySelectorAll('button')) {
       expect(button).toHaveAttribute('tabindex', '-1');
     }

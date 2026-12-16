@@ -11,6 +11,7 @@ function renderPanel(open: boolean, onClose = vi.fn()) {
       </label>
     </SidePanel>,
   );
+
   return { ...view, onClose };
 }
 
@@ -56,6 +57,7 @@ describe('SidePanel', () => {
   it('puts the page back where it was when it closes', async () => {
     const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
     const { rerender } = renderPanel(true);
+
     // Safari on iOS scrolls the page to the field when the keyboard opens.
     vi.spyOn(window, 'scrollY', 'get').mockReturnValue(602);
 
@@ -79,6 +81,7 @@ describe('SidePanel', () => {
     it('moves up by the part of the screen the keyboard covers', () => {
       // Like Safari on iOS: the page keeps its height, the visible part gets smaller.
       const viewport = Object.assign(new EventTarget(), { height: 844, offsetTop: 0 });
+
       vi.stubGlobal('visualViewport', viewport);
       vi.stubGlobal('innerHeight', 844);
       renderPanel(true);

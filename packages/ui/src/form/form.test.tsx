@@ -32,9 +32,11 @@ function ContactForm({ onSave }: { onSave: (values: Values) => void }) {
       onSubmit={() => {
         setSubmitted(true);
         const valid = !Object.values(validate(values)).some(Boolean);
+
         if (valid) {
           onSave(values);
         }
+
         return valid;
       }}
     >
@@ -67,6 +69,7 @@ describe('Form', () => {
     render(<ContactForm onSave={vi.fn()} />);
 
     const email = screen.getByRole('textbox', { name: 'Email' });
+
     expect(email).toHaveAccessibleDescription('We only use it to reply.');
     expect(email).toBeRequired();
     expect(email).not.toBeInvalid();
@@ -81,11 +84,13 @@ describe('Form', () => {
 
   it('shows the errors and moves focus to the first invalid field', async () => {
     const onSave = vi.fn();
+
     render(<ContactForm onSave={onSave} />);
 
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     const name = screen.getByRole('textbox', { name: 'Name' });
+
     expect(name).toHaveFocus();
     expect(name).toBeInvalid();
     expect(name).toHaveAccessibleDescription('Enter a name');
@@ -116,6 +121,7 @@ describe('Form', () => {
 
   it('saves valid values with Enter', async () => {
     const onSave = vi.fn();
+
     render(<ContactForm onSave={onSave} />);
 
     await userEvent.type(screen.getByRole('textbox', { name: 'Name' }), 'Ana');
@@ -139,6 +145,7 @@ describe('Form', () => {
     );
 
     const name = screen.getByRole('textbox', { name: 'Name' });
+
     expect(name).not.toHaveAttribute('aria-labelledby');
     expect(screen.getByRole('group', { name: 'Time' })).toBeInTheDocument();
     expect(screen.getByText('Time').tagName).toBe('SPAN');

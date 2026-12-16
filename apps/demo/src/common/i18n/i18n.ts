@@ -33,6 +33,7 @@ const storageKey = 'dc-locale';
 // The user's choice wins over the language in the config.
 export function savedLocale(): Locale | null {
   const saved = readSetting(storageKey);
+
   return saved === null ? null : toLocale(saved);
 }
 
@@ -43,5 +44,6 @@ export async function changeLocale(locale: Locale) {
 
 export function useLocale(): Locale {
   const { i18n } = useTranslation();
+
   return toLocale(i18n.language);
 }

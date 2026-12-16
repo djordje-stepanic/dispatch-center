@@ -4,6 +4,7 @@ import { useMediaQuery } from '../common/media';
 import styles from './app.module.css';
 
 const views = ['table', 'timeline'] as const;
+
 type View = (typeof views)[number];
 
 // The same width where app.module.css stops stacking the panels on a phone.
@@ -32,9 +33,11 @@ export function Workspace({ table, timeline }: WorkspaceProps) {
       Home: views[0],
       End: views[views.length - 1],
     }[event.key];
+
     if (next === undefined) {
       return;
     }
+
     event.preventDefault();
     setView(next);
     document.getElementById(tabId(next))?.focus();

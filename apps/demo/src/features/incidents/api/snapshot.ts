@@ -26,7 +26,9 @@ function decodePlace(value: unknown) {
   if (!Array.isArray(value) || typeof value[0] !== 'string') {
     throw new SnapshotError('Invalid place');
   }
+
   const [address, lat, lon] = value as [string, unknown, unknown];
+
   return {
     address,
     location: isNumber(lat) && isNumber(lon) ? { lat, lon } : null,
@@ -38,6 +40,7 @@ export function decodeSnapshot(input: unknown): IncidentSnapshot {
   if (!isRecord(input) || !isRecord(input.incidents)) {
     throw new SnapshotError('Not an incident snapshot');
   }
+
   const { fetchedAt, timeZone, types, places } = input;
   const { id, type, place, time } = input.incidents;
 
@@ -53,6 +56,7 @@ export function decodeSnapshot(input: unknown): IncidentSnapshot {
   ) {
     throw new SnapshotError('Snapshot has missing or invalid columns');
   }
+
   if (type.length !== id.length || place.length !== id.length || time.length !== id.length) {
     throw new SnapshotError('Snapshot columns have different lengths');
   }
@@ -62,12 +66,14 @@ export function decodeSnapshot(input: unknown): IncidentSnapshot {
   const decodedPlaces = places.map(decodePlace);
 
   const incidents: Incident[] = [];
+
   for (const [row, incidentId] of id.entries()) {
     const typeIndex = type[row] ?? -1;
     const title = types[typeIndex];
     const category = categories[typeIndex];
     const where = decodedPlaces[place[row] ?? -1];
     const seconds = time[row];
+
     if (
       title === undefined ||
       category === undefined ||
@@ -76,6 +82,7 @@ export function decodeSnapshot(input: unknown): IncidentSnapshot {
     ) {
       throw new SnapshotError(`Invalid reference in row ${row}`);
     }
+
     incidents.push({
       id: incidentId,
       title,

@@ -28,6 +28,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
 function ErrorMessage() {
   const { t } = useTranslation();
+
   return (
     <div className={styles.error} role="alert">
       <h1 className={styles.errorTitle}>{t('app.error.title')}</h1>

@@ -12,6 +12,7 @@ import { applyColorScheme, readColorScheme } from './common/theme';
 import { createMockIncidentsApi, IncidentsStore } from './features/incidents';
 
 const rootElement = document.getElementById('root');
+
 if (!rootElement) {
   throw new Error('Root element #root not found in index.html');
 }
@@ -23,11 +24,13 @@ applyColorScheme(readColorScheme());
 const incidents = new IncidentsStore(
   createMockIncidentsApi({ snapshotUrl: `${import.meta.env.BASE_URL}data/incidents.json` }),
 );
+
 void incidents.load();
 
 const config = await loadAppConfig();
 // What the user picked last time, otherwise what the deployment is configured for.
 const brand = findBrand(savedBrandId() ?? config.brand);
+
 applyBrand(brand);
 await initI18n(savedLocale() ?? toLocale(config.locale));
 

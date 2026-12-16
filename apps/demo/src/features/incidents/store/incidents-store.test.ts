@@ -39,6 +39,7 @@ describe('IncidentsStore', () => {
   it('shows an error when loading fails', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const store = new IncidentsStore(fakeApi({ list: () => Promise.reject(new Error('offline')) }));
+
     await store.load();
 
     expect(store.status).toBe('error');
@@ -54,6 +55,7 @@ describe('IncidentsStore', () => {
     const store = new IncidentsStore(fakeApi({ list }));
 
     const first = store.load();
+
     await store.load();
     finishFirst({ incidents: [incident('old', 1)], timeZone: 'UTC' });
     await first;
@@ -63,6 +65,7 @@ describe('IncidentsStore', () => {
 
   it('adds an incident in time order and in a new array', async () => {
     const store = new IncidentsStore(fakeApi());
+
     await store.load();
     const before = store.incidents;
 
@@ -74,6 +77,7 @@ describe('IncidentsStore', () => {
 
   it('moves an updated incident to its new time', async () => {
     const store = new IncidentsStore(fakeApi());
+
     await store.load();
 
     await store.update('a', { ...draft, time: 40 });
@@ -85,6 +89,7 @@ describe('IncidentsStore', () => {
     const store = new IncidentsStore(
       fakeApi({ create: () => Promise.reject(new Error('Server error')) }),
     );
+
     await store.load();
 
     await expect(store.add(draft)).rejects.toThrow('Server error');
@@ -93,6 +98,7 @@ describe('IncidentsStore', () => {
 
   it('keeps the newest incidents in the timeline', async () => {
     const store = new IncidentsStore(fakeApi(), 2);
+
     await store.load();
 
     expect(ids(store.timeline)).toEqual(['c', 'b']);
@@ -102,6 +108,7 @@ describe('IncidentsStore', () => {
 
   it('keeps an older incident in the timeline after it is added or edited', async () => {
     const store = new IncidentsStore(fakeApi(), 2);
+
     await store.load();
 
     await store.add({ ...draft, time: 5 });

@@ -7,6 +7,7 @@ import styles from './app.module.css';
 // emoji as two letters. Both in a 4:3 box, cropped to the middle.
 export function LocaleFlag({ locale }: { locale: Locale }) {
   const { viewBox, Flag } = flags[locale];
+
   return (
     <svg
       className={styles.flag}
@@ -23,6 +24,7 @@ export function LocaleFlag({ locale }: { locale: Locale }) {
 function UnitedKingdom() {
   // Each flag on the page needs its own clip path id.
   const id = useId();
+
   return (
     <>
       <clipPath id={id}>

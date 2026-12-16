@@ -19,10 +19,12 @@ export function Form({ onSubmit, className, ...props }: FormProps) {
     event.preventDefault();
     const form = event.currentTarget;
     let valid = true;
+
     // The errors must be on screen before focus can move to the first one.
     flushSync(() => {
       valid = onSubmit();
     });
+
     if (!valid) {
       form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
     }

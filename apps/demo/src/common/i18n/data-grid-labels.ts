@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 // The grid's texts in the current language. Shared by every table in the app.
 export function useDataGridLabels(): DataGridLabels {
   const { t } = useTranslation();
+
   return {
     rowsPerPage: t('grid.rowsPerPage'),
     range: (first, last, total) => t('grid.range', { first, last, total }),

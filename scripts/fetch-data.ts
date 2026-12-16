@@ -18,27 +18,34 @@ async function fetchPage(offset: number, limit: number): Promise<SourceRow[]> {
     $offset: String(offset),
   });
   const response = await fetch(`${endpoint}?${params}`);
+
   if (!response.ok) {
     throw new Error(`Seattle Open Data API: ${response.status} ${response.statusText}`);
   }
+
   return (await response.json()) as SourceRow[];
 }
 
 let rows: SourceRow[] = [];
+
 while (rows.length < toFetch) {
   const page = await fetchPage(rows.length, Math.min(pageSize, toFetch - rows.length));
+
   if (page.length === 0) {
     break;
   }
+
   rows = rows.concat(page);
   console.log(`Fetched ${rows.length.toLocaleString('en')} rows`);
 }
 
 const snapshot = buildSnapshot(rows, new Date(), wanted);
+
 if (snapshot.incidents.id.length < wanted) {
   // Keep the snapshot in the repo rather than replace it with a short one.
   throw new Error(`Only ${snapshot.incidents.id.length} incidents, expected ${wanted}`);
 }
+
 await mkdir(new URL('.', output), { recursive: true });
 await writeFile(output, JSON.stringify(snapshot));
 

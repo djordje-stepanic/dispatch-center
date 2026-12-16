@@ -18,16 +18,20 @@ export function dayKeyIn(timeZone: string) {
     day: '2-digit',
   });
   const cache = new Map<number, string>();
+
   return (time: number) => {
     const bucket = Math.floor(time / quarterHour);
     let day = cache.get(bucket);
+
     if (day === undefined) {
       const parts = Object.fromEntries(
         format.formatToParts(bucket * quarterHour).map((part) => [part.type, part.value]),
       );
+
       day = `${String(parts.year)}-${String(parts.month)}-${String(parts.day)}`;
       cache.set(bucket, day);
     }
+
     return day;
   };
 }
@@ -35,6 +39,7 @@ export function dayKeyIn(timeZone: string) {
 /** The day before, e.g. "2026-12-04" for "2026-12-05". */
 export function previousDay(day: string) {
   const [year = 0, month = 1, date = 1] = day.split('-').map(Number);
+
   return new Date(Date.UTC(year, month - 1, date - 1)).toISOString().slice(0, 10);
 }
 
@@ -50,14 +55,18 @@ export function groupByDay<T>(
   const dayOf = dayKeyIn(timeZone);
   const groups: DayGroup[] = [];
   let current: DayGroup | undefined;
+
   for (const item of items) {
     const day = dayOf(getTime(item));
+
     if (current?.day === day) {
       current.count += 1;
       continue;
     }
+
     current = { day, count: 1 };
     groups.push(current);
   }
+
   return groups;
 }

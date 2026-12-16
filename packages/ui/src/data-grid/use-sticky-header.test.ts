@@ -9,8 +9,10 @@ const disconnect = vi.fn();
 class FakeIntersectionObserver {
   constructor(callback: IntersectionObserverCallback, init?: IntersectionObserverInit) {
     options = init;
+
     report = (top, ratio) => {
       const entry = { intersectionRatio: ratio, boundingClientRect: { top } };
+
       callback([entry as IntersectionObserverEntry], this as unknown as IntersectionObserver);
     };
   }
@@ -21,9 +23,11 @@ class FakeIntersectionObserver {
 function setup() {
   const thead = document.createElement('thead');
   const sticky = document.createElement('div');
+
   // The height of the app's top bar.
   sticky.style.top = '48px';
   document.body.append(sticky);
+
   return renderHook(() => useStickyHeader({ current: thead }, { current: sticky }));
 }
 
@@ -46,6 +50,7 @@ describe('useStickyHeader', () => {
 
   it('is true only while the header is under the top bar', () => {
     const { result } = setup();
+
     expect(result.current).toBe(false);
 
     act(() => {
@@ -71,6 +76,7 @@ describe('useStickyHeader', () => {
 
   it('stops watching when the grid goes away', () => {
     const { unmount } = setup();
+
     unmount();
 
     expect(disconnect).toHaveBeenCalledOnce();

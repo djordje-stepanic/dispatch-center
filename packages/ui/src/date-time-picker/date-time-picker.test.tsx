@@ -19,6 +19,7 @@ function Picker({
   onChange?: (value: string) => void;
 }) {
   const [value, setValue] = useState(initial);
+
   return (
     <FormField label="Time" hint="Dispatch center time" error={error} required group>
       {(control) => (
@@ -42,6 +43,7 @@ describe('DateTimePicker', () => {
     render(<Picker />);
 
     const group = screen.getByRole('group', { name: 'Time' });
+
     expect(group).toHaveTextContent(/12\/05\/2026, \W*08:30\W* AM/);
     expect(group).toHaveAccessibleDescription(/Dispatch center time/);
   });
@@ -56,9 +58,11 @@ describe('DateTimePicker', () => {
 
   it('changes the value with the keyboard, one part at a time', async () => {
     const onChange = vi.fn();
+
     render(<Picker onChange={onChange} />);
 
     const day = screen.getByRole('spinbutton', { name: /day/i });
+
     await userEvent.click(day);
     await userEvent.keyboard('{ArrowUp}');
 
@@ -70,10 +74,12 @@ describe('DateTimePicker', () => {
 
   it('picks a day from the calendar and keeps the time', async () => {
     const onChange = vi.fn();
+
     render(<Picker onChange={onChange} max="2026-12-20T00:00" />);
 
     await userEvent.click(screen.getByRole('button', { name: /calendar/i }));
     const calendar = screen.getByRole('application');
+
     expect(within(calendar).getByRole('heading')).toHaveTextContent('December 2026');
     await userEvent.click(within(calendar).getByRole('button', { name: /December 3, 2026/ }));
 
@@ -112,7 +118,9 @@ describe('DateTimePicker', () => {
     render(<Picker error="Enter a time" />);
 
     const parts = screen.getAllByRole('spinbutton');
+
     expect(parts.length).toBeGreaterThan(0);
+
     for (const part of parts) {
       expect(part).toHaveAttribute('aria-invalid', 'true');
     }

@@ -10,9 +10,11 @@ export function useStickyHeader(
   useEffect(() => {
     const thead = theadRef.current;
     const sticky = stickyRef.current;
+
     if (!thead || !sticky) {
       return;
     }
+
     const top = Number.parseFloat(getComputedStyle(sticky).top) || 0;
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -22,7 +24,9 @@ export function useStickyHeader(
       },
       { rootMargin: `-${top}px 0px 0px 0px`, threshold: [0, 1] },
     );
+
     observer.observe(thead);
+
     return () => {
       observer.disconnect();
     };

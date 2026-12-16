@@ -11,6 +11,7 @@ const brand = findBrand('default');
 
 function renderApp() {
   const incidents = new IncidentsStore(createMockIncidentsApi({ snapshotUrl: '/data.json' }));
+
   render(<App initialBrand={brand} incidents={incidents} />);
 }
 
@@ -53,6 +54,7 @@ describe('App', () => {
 
   it('changes the language from its menu and the brand from the demo settings, and remembers them', async () => {
     const user = userEvent.setup();
+
     renderApp();
 
     await user.click(screen.getByRole('button', { name: 'Language: English' }));
@@ -74,6 +76,7 @@ describe('App', () => {
 
   it('closes a menu with Escape and puts focus back on its button', async () => {
     const user = userEvent.setup();
+
     renderApp();
     const button = screen.getByRole('button', { name: 'Demo settings' });
 
@@ -90,8 +93,10 @@ describe('App', () => {
 
   it('works the language menu with the keyboard, as a WAI-ARIA menu button', async () => {
     const user = userEvent.setup();
+
     renderApp();
     const button = screen.getByRole('button', { name: 'Language: English' });
+
     button.focus();
 
     await user.keyboard('{ArrowDown}');
@@ -116,6 +121,7 @@ describe('App', () => {
 
   it('closes a menu on a click outside, or when another one opens', async () => {
     const user = userEvent.setup();
+
     renderApp();
 
     await user.click(screen.getByRole('button', { name: 'Language: English' }));

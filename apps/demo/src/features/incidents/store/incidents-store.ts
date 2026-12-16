@@ -42,23 +42,30 @@ export class IncidentsStore {
   /** The newest events, like a live log, and older ones saved here. Cached until the list changes. */
   get timeline() {
     const newest = this.incidents.slice(0, this.timelineSize);
+
     if (this.saved.size === 0) {
       return newest;
     }
+
     const older = this.incidents
       .slice(this.timelineSize)
       .filter((incident) => this.saved.has(incident.id));
+
     return older.length === 0 ? newest : [...newest, ...older];
   }
 
   async load() {
     const id = ++this.loadId;
+
     this.status = 'loading';
+
     try {
       const { incidents, timeZone } = await this.api.list();
+
       if (id !== this.loadId) {
         return;
       }
+
       runInAction(() => {
         this.incidents = incidents;
         this.timeZone = timeZone;
@@ -68,6 +75,7 @@ export class IncidentsStore {
       if (id !== this.loadId) {
         return;
       }
+
       runInAction(() => {
         this.status = 'error';
       });
@@ -79,19 +87,23 @@ export class IncidentsStore {
   // so the form can stay open and show what went wrong.
   async add(draft: IncidentDraft) {
     const incident = await this.api.create(draft);
+
     runInAction(() => {
       this.incidents = insertByTime(this.incidents, incident);
       this.saved = new Set(this.saved).add(incident.id);
     });
+
     return incident;
   }
 
   async update(id: string, draft: IncidentDraft) {
     const incident = await this.api.update(id, draft);
+
     runInAction(() => {
       this.incidents = replaceById(this.incidents, incident);
       this.saved = new Set(this.saved).add(incident.id);
     });
+
     return incident;
   }
 }

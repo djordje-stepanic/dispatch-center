@@ -31,28 +31,34 @@ const seattleTimeZone = 'America/Los_Angeles';
 export function seattleTimeToUtc(local: string, notAfter = Infinity): number {
   const dateTime = Temporal.PlainDateTime.from(local);
   const later = dateTime.toZonedDateTime(seattleTimeZone, { disambiguation: 'later' });
+
   if (later.epochMilliseconds <= notAfter) {
     return later.epochMilliseconds;
   }
+
   return dateTime.toZonedDateTime(seattleTimeZone, { disambiguation: 'earlier' }).epochMilliseconds;
 }
 
 function coordinates(row: SourceRow): [number, number] | [null, null] {
   const lat = Number(row.latitude);
   const lon = Number(row.longitude);
+
   if (!row.latitude || !row.longitude || !Number.isFinite(lat) || !Number.isFinite(lon)) {
     return [null, null];
   }
+
   return [Math.round(lat * 1e5) / 1e5, Math.round(lon * 1e5) / 1e5];
 }
 
 function indexOf(lookup: Map<string, number>, key: string, add: () => void): number {
   let index = lookup.get(key);
+
   if (index === undefined) {
     index = lookup.size;
     lookup.set(key, index);
     add();
   }
+
   return index;
 }
 
@@ -70,7 +76,9 @@ export function buildSnapshot(rows: SourceRow[], fetchedAt: Date, limit = Infini
     if (incidents.id.length >= limit) {
       break;
     }
+
     const type = row.type?.trim() || 'Unknown';
+
     // "TEST - MIS TEST" rows are the city's own system tests, not real calls.
     if (
       !row.incident_number ||
@@ -80,6 +88,7 @@ export function buildSnapshot(rows: SourceRow[], fetchedAt: Date, limit = Infini
     ) {
       continue;
     }
+
     seen.add(row.incident_number);
 
     const [lat, lon] = coordinates(row);
@@ -91,11 +100,13 @@ export function buildSnapshot(rows: SourceRow[], fetchedAt: Date, limit = Infini
     );
     // Some rows have no coordinates; take them from another call to the same address.
     const known = places[place];
+
     if (known && known[1] === null && lat !== null) {
       places[place] = [known[0], lat, lon];
     }
 
     const time = seattleTimeToUtc(row.datetime, previousTime);
+
     previousTime = time;
 
     incidents.id.push(row.incident_number);

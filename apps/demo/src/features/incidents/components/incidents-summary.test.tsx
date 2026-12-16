@@ -31,6 +31,7 @@ describe('IncidentsSummary', () => {
     const store = new IncidentsStore(
       fakeApi(() => Promise.resolve({ incidents: [incident], timeZone: 'UTC' })),
     );
+
     render(<IncidentsSummary store={store} />);
     const loading = store.load();
 
@@ -45,6 +46,7 @@ describe('IncidentsSummary', () => {
   it('says when loading failed', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const store = new IncidentsStore(fakeApi(() => Promise.reject(new Error('offline'))));
+
     render(<IncidentsSummary store={store} />);
 
     await act(() => store.load());

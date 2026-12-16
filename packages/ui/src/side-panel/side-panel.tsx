@@ -28,33 +28,40 @@ export function SidePanel({ open, onClose, title, closeLabel, children }: SidePa
 
   useEffect(() => {
     const dialog = dialogRef.current;
+
     if (!dialog) {
       return;
     }
+
     // The app decides when the panel closes, so it can finish an animation or keep it open.
     function cancel(event: Event) {
       event.preventDefault();
       onCloseRef.current();
     }
+
     // A click on the dialog itself is a click on the backdrop: the content fills the dialog.
     function clickOutside(event: MouseEvent) {
       if (event.target === dialog) {
         onCloseRef.current();
       }
     }
+
     // The browser can still close the dialog on its own, e.g. a second Escape in Chrome.
     function closed() {
       onCloseRef.current();
       // Safari on iOS scrolls the page behind the panel to the focused field when the keyboard
       // opens. Put the page back, so the user sees the same rows as before.
       const { x, y } = pageScrollRef.current;
+
       if (window.scrollX !== x || window.scrollY !== y) {
         window.scrollTo({ left: x, top: y, behavior: 'instant' });
       }
     }
+
     dialog.addEventListener('cancel', cancel);
     dialog.addEventListener('click', clickOutside);
     dialog.addEventListener('close', closed);
+
     return () => {
       dialog.removeEventListener('cancel', cancel);
       dialog.removeEventListener('click', clickOutside);
@@ -64,25 +71,32 @@ export function SidePanel({ open, onClose, title, closeLabel, children }: SidePa
 
   useEffect(() => {
     const dialog = dialogRef.current;
+
     if (!dialog) {
       return;
     }
+
     if (open) {
       delete dialog.dataset.closing;
+
       if (!dialog.open) {
         pageScrollRef.current = { x: window.scrollX, y: window.scrollY };
         dialog.showModal();
         // Start in the content, e.g. the first form field, not on the close button.
         bodyRef.current?.querySelector<HTMLElement>('input, select, textarea')?.focus();
       }
+
       return;
     }
+
     if (!dialog.open) {
       return;
     }
+
     // Let the panel slide out before it leaves the screen.
     dialog.dataset.closing = '';
     let current = true;
+
     void Promise.allSettled(dialog.getAnimations().map((animation) => animation.finished)).then(
       () => {
         if (current) {
@@ -91,6 +105,7 @@ export function SidePanel({ open, onClose, title, closeLabel, children }: SidePa
         }
       },
     );
+
     return () => {
       current = false;
     };
@@ -101,31 +116,39 @@ export function SidePanel({ open, onClose, title, closeLabel, children }: SidePa
   useEffect(() => {
     const dialog = dialogRef.current;
     const viewport = window.visualViewport;
+
     if (!open || !dialog || !viewport) {
       return;
     }
+
     function update() {
       if (!dialog || !viewport) {
         return;
       }
+
       const covered = window.innerHeight - viewport.height - viewport.offsetTop;
+
       dialog.style.setProperty('--dc-keyboard-inset', `${String(Math.max(0, covered))}px`);
       dialog.style.setProperty('--dc-visible-height', `${String(viewport.height)}px`);
     }
+
     // Safari scrolls to a focused input, but not to other focusable parts, like the date
     // picker's segments. Bring the focused part back into view once the sheet has moved.
     function keepFocusInView() {
       update();
       requestAnimationFrame(() => {
         const focused = document.activeElement;
+
         if (focused && bodyRef.current?.contains(focused)) {
           focused.scrollIntoView({ block: 'nearest' });
         }
       });
     }
+
     update();
     viewport.addEventListener('resize', keepFocusInView);
     viewport.addEventListener('scroll', update);
+
     return () => {
       viewport.removeEventListener('resize', keepFocusInView);
       viewport.removeEventListener('scroll', update);

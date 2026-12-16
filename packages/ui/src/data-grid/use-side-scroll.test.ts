@@ -20,16 +20,19 @@ class FakeResizeObserver {
 
 function region(scrollLeft: number, scrollWidth: number, clientWidth: number) {
   const element = document.createElement('div');
+
   Object.defineProperties(element, {
     scrollLeft: { value: scrollLeft, writable: true },
     scrollWidth: { value: scrollWidth },
     clientWidth: { value: clientWidth },
   });
+
   return element;
 }
 
 function setup(scroll: HTMLDivElement) {
   const table = document.createElement('table');
+
   return { table, ...renderHook(() => useSideScroll({ current: scroll }, { current: table })) };
 }
 
@@ -99,6 +102,7 @@ describe('useSideScroll', () => {
   it('watches both the scroll area and the table, and stops when the grid goes away', () => {
     const scroll = region(0, 1000, 400);
     const { table, unmount } = setup(scroll);
+
     expect(observed).toEqual([scroll, table]);
 
     unmount();

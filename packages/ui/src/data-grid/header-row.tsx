@@ -7,9 +7,11 @@ export const defaultColumnWidth = '10rem';
 /** Only the first and the last visible column can stay in place, the others scroll under them. */
 export function pinnedSide<T>(columns: readonly DataGridColumn<T>[], index: number) {
   const pinned = columns[index]?.pinned;
+
   if ((pinned === 'start' && index === 0) || (pinned === 'end' && index === columns.length - 1)) {
     return pinned;
   }
+
   return undefined;
 }
 
@@ -38,6 +40,7 @@ export function HeaderRow<T>({ columns, sort, onSort, copy = false }: HeaderRowP
     <tr>
       {columns.map((column, index) => {
         const direction = sort?.columnId === column.id ? sort.direction : undefined;
+
         return (
           <th
             key={column.id}

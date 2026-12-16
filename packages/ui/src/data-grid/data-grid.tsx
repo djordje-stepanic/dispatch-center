@@ -72,15 +72,20 @@ export function DataGrid<T>({
   useLayoutEffect(() => {
     const region = scrollRef.current;
     const sticky = stickyRef.current;
+
     if (!region || !sticky) {
       return;
     }
+
     region.scrollTop = 0;
+
     if (!revealRef.current) {
       return;
     }
+
     revealRef.current = false;
     const top = Number.parseFloat(getComputedStyle(sticky).top) || 0;
+
     if (region.getBoundingClientRect().top < top) {
       region.scrollIntoView({ block: 'start' });
     }
@@ -126,12 +131,16 @@ export function DataGrid<T>({
 
   function toggleColumn(columnId: string) {
     const next = new Set(hidden);
+
     if (next.delete(columnId)) {
       setHidden(next);
+
       return;
     }
+
     next.add(columnId);
     setHidden(next);
+
     // A hidden column must not keep filtering the rows without anyone seeing why.
     if (filters[columnId]) {
       changeFilter(columnId, '');
@@ -141,6 +150,7 @@ export function DataGrid<T>({
   function toggleSort(columnId: string) {
     const direction =
       sort?.columnId === columnId && sort.direction === 'ascending' ? 'descending' : 'ascending';
+
     setSort({ columnId, direction });
     setPage(0);
     revealRef.current = true;
@@ -207,6 +217,7 @@ export function DataGrid<T>({
             if (stickyInnerRef.current) {
               stickyInnerRef.current.scrollLeft = event.currentTarget.scrollLeft;
             }
+
             sideScroll.update(event.currentTarget);
           }}
         >

@@ -36,9 +36,11 @@ export function createMockIncidentsApi({ snapshotUrl, latency = 400 }: MockOptio
 
   async function loadSnapshot(): Promise<IncidentList> {
     const response = await fetch(snapshotUrl);
+
     if (!response.ok) {
       throw new ApiError(`Could not load incidents (HTTP ${response.status})`);
     }
+
     return decodeSnapshot(await response.json());
   }
 
@@ -48,32 +50,41 @@ export function createMockIncidentsApi({ snapshotUrl, latency = 400 }: MockOptio
       server = undefined;
       throw error;
     });
+
     return server;
   }
 
   return {
     async list() {
       const [{ incidents, timeZone }] = await Promise.all([data(), wait(latency)]);
+
       return { incidents, timeZone };
     },
 
     async create(draft) {
       const [current] = await Promise.all([data(), wait(latency)]);
+
       created += 1;
       const incident: Incident = { ...draft, id: `NEW-${String(created)}`, location: null };
+
       current.incidents = insertByTime(current.incidents, incident);
+
       return incident;
     },
 
     async update(id, draft) {
       const [current] = await Promise.all([data(), wait(latency)]);
       const saved = current.incidents.find((item) => item.id === id);
+
       if (!saved) {
         throw new ApiError(`Incident ${id} not found`);
       }
+
       // Fields the form doesn't show, like the location, stay as they were.
       const incident = { ...saved, ...draft };
+
       current.incidents = replaceById(current.incidents, incident);
+
       return incident;
     },
   };

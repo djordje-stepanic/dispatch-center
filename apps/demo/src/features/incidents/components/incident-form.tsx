@@ -73,10 +73,13 @@ export function IncidentForm({ initial, timeZone, onSave, onCancel }: IncidentFo
     },
     address: { tooLong: t('incidentForm.errors.tooLong', { max: maxAddressLength }) },
   };
+
   const errorFor = (field: keyof IncidentFormErrors) => {
     const error = errors[field];
+
     return error && messages[field][error];
   };
+
   // While the time field is empty, name the zone for the time the form started with.
   const zoneTime = fromZonedInput(values.time, timeZone) ?? fromZonedInput(initial.time, timeZone);
   const zone = zoneName(timeZone, locale, zoneTime ?? 0);
@@ -97,6 +100,7 @@ export function IncidentForm({ initial, timeZone, onSave, onCancel }: IncidentFo
   async function save(draft: IncidentDraft) {
     setSaving(true);
     setSaveFailed(false);
+
     try {
       await onSave(draft);
     } catch (error) {
@@ -108,11 +112,14 @@ export function IncidentForm({ initial, timeZone, onSave, onCancel }: IncidentFo
 
   function submit() {
     const now = Date.now();
+
     setCheckedAt(now);
     const { draft } = validateIncidentForm(values, timeZone, now);
+
     if (draft && !saving) {
       void save(draft);
     }
+
     return draft !== null;
   }
 

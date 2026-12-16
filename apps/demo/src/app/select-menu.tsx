@@ -58,10 +58,12 @@ export function SelectMenu<T extends string>({
     if (!open) {
       return;
     }
+
     const list = items();
     const start = startAtLast.current
       ? list.at(-1)
       : (list.find((item) => item.getAttribute('aria-checked') === 'true') ?? list[0]);
+
     start?.focus();
 
     function closeOnEscape(event: globalThis.KeyboardEvent) {
@@ -70,6 +72,7 @@ export function SelectMenu<T extends string>({
         button.current?.focus();
       }
     }
+
     // Not blur: Safari doesn't focus a button on click, so blur would fire on every click
     // inside the menu.
     function closeOutside(event: Event) {
@@ -77,9 +80,11 @@ export function SelectMenu<T extends string>({
         setOpen(false);
       }
     }
+
     document.addEventListener('keydown', closeOnEscape);
     document.addEventListener('pointerdown', closeOutside);
     document.addEventListener('focusin', closeOutside);
+
     return () => {
       document.removeEventListener('keydown', closeOnEscape);
       document.removeEventListener('pointerdown', closeOutside);
@@ -105,9 +110,11 @@ export function SelectMenu<T extends string>({
       End: list.length - 1,
     };
     const next = moves[event.key];
+
     if (next === undefined) {
       return;
     }
+
     event.preventDefault();
     // The arrows wrap around, as in a native menu.
     list[(next + list.length) % list.length]?.focus();
@@ -148,6 +155,7 @@ export function SelectMenu<T extends string>({
           >
             {options.map((option) => {
               const checked = option.value === value;
+
               return (
                 <button
                   key={option.value}
@@ -161,6 +169,7 @@ export function SelectMenu<T extends string>({
                     if (!checked) {
                       onChange(option.value);
                     }
+
                     close();
                   }}
                 >

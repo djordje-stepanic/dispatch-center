@@ -33,6 +33,7 @@ describe('Button', () => {
 
   it('passes clicks and other props through', async () => {
     const onClick = vi.fn();
+
     render(
       <Button aria-label="Close" className="extra" onClick={onClick}>
         ×
@@ -48,6 +49,7 @@ describe('Button', () => {
 
   it('does not react when disabled', async () => {
     const onClick = vi.fn();
+
     render(
       <Button disabled onClick={onClick}>
         Save

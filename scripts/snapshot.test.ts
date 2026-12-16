@@ -14,6 +14,7 @@ describe('seattleTimeToUtc', () => {
       '2026-11-01T09:30:00.000Z',
     );
     const newerRow = Date.parse('2026-11-01T09:10:00Z');
+
     expect(new Date(seattleTimeToUtc('2026-11-01T01:30:00', newerRow)).toISOString()).toBe(
       '2026-11-01T08:30:00.000Z',
     );

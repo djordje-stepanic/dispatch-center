@@ -3,6 +3,7 @@ import { useEffect, useState, type RefObject } from 'react';
 /** Is the table scrolled away from its start, and is there more of it at the end? */
 function sideways(region: HTMLElement) {
   const left = Math.abs(region.scrollLeft);
+
   return { fromStart: left > 0, moreAtEnd: left < region.scrollWidth - region.clientWidth - 1 };
 }
 
@@ -16,6 +17,7 @@ export function useSideScroll(
 
   function update(region: HTMLElement) {
     const edges = sideways(region);
+
     setScrolledFromStart(edges.fromStart);
     setMoreAtEnd(edges.moreAtEnd);
   }
@@ -24,16 +26,21 @@ export function useSideScroll(
   useEffect(() => {
     const region = scrollRef.current;
     const table = tableRef.current;
+
     if (!region || !table) {
       return;
     }
+
     const observer = new ResizeObserver(() => {
       const edges = sideways(region);
+
       setScrolledFromStart(edges.fromStart);
       setMoreAtEnd(edges.moreAtEnd);
     });
+
     observer.observe(region);
     observer.observe(table);
+
     return () => {
       observer.disconnect();
     };

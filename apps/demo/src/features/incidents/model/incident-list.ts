@@ -8,19 +8,23 @@ function insertIndex(list: readonly Incident[], time: number) {
   // Binary search, so adding to 100k rows doesn't sort them again.
   let low = 0;
   let high = list.length;
+
   while (low < high) {
     const middle = (low + high) >>> 1;
+
     if ((list[middle]?.time ?? 0) >= time) {
       low = middle + 1;
     } else {
       high = middle;
     }
   }
+
   return low;
 }
 
 export function insertByTime(list: readonly Incident[], incident: Incident): Incident[] {
   const index = insertIndex(list, incident.time);
+
   return [...list.slice(0, index), incident, ...list.slice(index)];
 }
 

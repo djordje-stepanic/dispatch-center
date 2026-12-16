@@ -22,9 +22,11 @@ const EditorContext = createContext<Editor | null>(null);
 /** Opens the incident panel from anywhere inside IncidentEditor, like a table row. */
 export function useIncidentEditor() {
   const editor = use(EditorContext);
+
   if (!editor) {
     throw new Error('useIncidentEditor() needs an <IncidentEditor> around it');
   }
+
   return editor;
 }
 
@@ -58,9 +60,11 @@ export const IncidentEditor = observer(function IncidentEditor({
     if (!notice) {
       return;
     }
+
     const timer = setTimeout(() => {
       setNotice(null);
     }, noticeTime);
+
     return () => {
       clearTimeout(timer);
     };
@@ -93,10 +97,12 @@ export const IncidentEditor = observer(function IncidentEditor({
 
   async function save({ key, id }: OpenForm, draft: IncidentDraft) {
     const incident = id === null ? await store.add(draft) : await store.update(id, draft);
+
     // The user may have closed this form and opened another one while it saved.
     if (key === lastKey.current) {
       setOpen(false);
     }
+
     setNotice((previous) => ({
       key: (previous?.key ?? 0) + 1,
       text: t(id === null ? 'incidents.added' : 'incidents.updated', { title: incident.title }),

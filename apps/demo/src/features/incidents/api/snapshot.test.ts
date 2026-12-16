@@ -52,11 +52,13 @@ describe('decodeSnapshot', () => {
 
   it('rejects columns of different lengths', () => {
     const broken = { ...snapshot, incidents: { ...snapshot.incidents, time: [1796485920] } };
+
     expect(() => decodeSnapshot(broken)).toThrow('different lengths');
   });
 
   it('rejects a row that points to a missing type or address', () => {
     const broken = { ...snapshot, incidents: { ...snapshot.incidents, place: [0, 7] } };
+
     expect(() => decodeSnapshot(broken)).toThrow('row 1');
   });
 });

@@ -20,6 +20,7 @@ function onPhone(matches: boolean) {
 // Stands in for the table: state that must survive a switch.
 function Counter() {
   const [count, setCount] = useState(0);
+
   return (
     <button
       type="button"
@@ -57,9 +58,11 @@ describe('Workspace', () => {
   it('shows one at a time as tabs on a phone, and keeps the state of the hidden one', async () => {
     onPhone(true);
     const user = userEvent.setup();
+
     renderWorkspace();
 
     const tableTab = screen.getByRole('tab', { name: 'Table' });
+
     expect(screen.getByRole('tablist', { name: 'View' })).toBeInTheDocument();
     expect(tableTab).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('tabpanel', { name: 'Table' })).toBeVisible();
@@ -79,6 +82,7 @@ describe('Workspace', () => {
   it('moves between the tabs with the arrows, Home and End, as one Tab stop', async () => {
     onPhone(true);
     const user = userEvent.setup();
+
     renderWorkspace();
 
     await user.tab();

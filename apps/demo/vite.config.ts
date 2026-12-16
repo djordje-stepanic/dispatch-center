@@ -12,6 +12,7 @@ const browsers = browserslist(undefined, { path: import.meta.dirname });
 const targets = browserslistToTargets(browsers);
 // Same browsers for JavaScript syntax: the oldest version of each, e.g. "safari16.4".
 const oldest = new Map<string, number>();
+
 for (const [name = '', version = ''] of browsers.map((browser) => browser.split(' '))) {
   const key = {
     chrome: 'chrome',
@@ -21,10 +22,12 @@ for (const [name = '', version = ''] of browsers.map((browser) => browser.split(
     ios_saf: 'ios',
   }[name];
   const number = Number.parseFloat(version);
+
   if (key && number < (oldest.get(key) ?? Infinity)) {
     oldest.set(key, number);
   }
 }
+
 const jsTargets = [...oldest].map(([name, version]) => `${name}${version}`);
 
 // Everything comes from our own origin: no inline scripts or styles, no HTML from strings

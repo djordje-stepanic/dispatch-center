@@ -35,6 +35,7 @@ async function renderLoadedTable() {
     update: vi.fn(),
   };
   const store = new IncidentsStore(api);
+
   renderTable(store);
   await act(() => store.load());
 }
@@ -52,6 +53,7 @@ describe('IncidentsTable', () => {
 
   it('shows the loading state until the data is there', () => {
     const store = new IncidentsStore({ list: vi.fn(), create: vi.fn(), update: vi.fn() });
+
     renderTable(store);
 
     expect(screen.getByRole('table', { name: 'Incidents' })).toHaveAttribute('aria-busy', 'true');
@@ -65,6 +67,7 @@ describe('IncidentsTable', () => {
       .mockRejectedValueOnce(new Error('offline'))
       .mockResolvedValueOnce({ incidents: [incident], timeZone: 'UTC' });
     const store = new IncidentsStore({ list, create: vi.fn(), update: vi.fn() });
+
     renderTable(store);
     await act(() => store.load());
 

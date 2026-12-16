@@ -25,11 +25,13 @@ export function applyBrand(
       root.style.removeProperty(name);
     }
   }
+
   for (const [name, value] of Object.entries(brand.tokens)) {
     if (typeof value === 'string') {
       root.style.setProperty(name, value);
     } else {
       const [light, dark] = value;
+
       root.style.setProperty(
         name,
         supportsLightDark
@@ -38,6 +40,7 @@ export function applyBrand(
       );
     }
   }
+
   root.dataset.brand = brand.id;
   document.title = brand.name;
 }

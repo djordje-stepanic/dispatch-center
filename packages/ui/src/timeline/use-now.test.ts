@@ -14,6 +14,7 @@ describe('useNow', () => {
 
   it('moves on every minute, so the day changes after midnight', () => {
     const { result } = renderHook(() => useNow());
+
     expect(new Date(result.current).getDate()).toBe(1);
 
     act(() => {
@@ -25,6 +26,7 @@ describe('useNow', () => {
 
   it('stops the timer when the component goes away', () => {
     const { unmount } = renderHook(() => useNow());
+
     unmount();
 
     expect(vi.getTimerCount()).toBe(0);

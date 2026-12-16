@@ -21,18 +21,23 @@ export function useFocusRecovery(
   // times at most).
   useEffect(() => {
     const scroller = scrollerRef.current;
+
     if (!active || !scroller) {
       return;
     }
+
     const observer = new MutationObserver(() => {
       const index = focusOnRender.current;
       const lost = document.activeElement === null || document.activeElement === document.body;
+
       if (index === null || !lost) {
         return;
       }
+
       const element = scroller.querySelector<HTMLElement>(
         `[data-timeline-index="${String(index)}"]`,
       );
+
       if (!element) {
         if (scrollsToTarget.current < 3) {
           scrollsToTarget.current += 1;
@@ -42,18 +47,24 @@ export function useFocusRecovery(
         element.focus({ preventScroll: true });
       }
     });
+
     observer.observe(scroller, { childList: true, subtree: true });
+
     // A click, the mouse wheel or a touch means the user has moved on. The list must not
     // scroll back to the event while they scroll away from it.
     const forget = () => {
       focusOnRender.current = null;
     };
+
     const events = ['pointerdown', 'wheel', 'touchstart'] as const;
+
     for (const type of events) {
       document.addEventListener(type, forget, { capture: true, passive: true });
     }
+
     return () => {
       observer.disconnect();
+
       for (const type of events) {
         document.removeEventListener(type, forget, { capture: true });
       }

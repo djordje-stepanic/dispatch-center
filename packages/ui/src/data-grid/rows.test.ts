@@ -66,6 +66,7 @@ describe('sortRows', () => {
       alarm: 'Alarm',
     };
     const byLabel = { ...kind, sortValue: (row: Row) => labels[row.kind] ?? null };
+
     expect(ids(sortRows(rows, byLabel, 'ascending', 'sr-Latn'))).toEqual(['d', 'b', 'a', 'c']);
   });
 

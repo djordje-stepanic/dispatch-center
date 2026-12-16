@@ -45,6 +45,7 @@ export function validateIncidentForm(
   };
 
   const valid = !Object.values(errors).some(Boolean);
+
   return {
     errors,
     draft: valid && time !== null ? { title, category: values.category, address, time } : null,

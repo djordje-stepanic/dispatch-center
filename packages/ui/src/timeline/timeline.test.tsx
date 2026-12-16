@@ -161,6 +161,7 @@ describe('Timeline', () => {
   it('opens an event with Enter, Space or a click', async () => {
     vi.useRealTimers();
     const onSelect = vi.fn();
+
     renderTimeline({ onSelect });
     const brushFire = screen.getByRole('button', { name: 'Brush Fire' });
 
@@ -182,6 +183,7 @@ describe('Timeline', () => {
   it('shows the error and loads again on retry', async () => {
     vi.useRealTimers();
     const onRetry = vi.fn();
+
     renderTimeline({ status: 'error', onRetry });
 
     expect(screen.getByRole('alert')).toHaveTextContent('Could not load the events.');
