@@ -13,6 +13,9 @@ export type {
   CellValue,
   DataGridColumn,
   DataGridFilter,
+  DataGridFilterField,
   DataGridLabels,
+  DataGridView,
+  FilterValues,
   SortState,
 } from './data-grid/types';

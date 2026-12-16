@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { FormField } from '../form/form';
-import { DateTimePicker } from './date-time-picker';
+import { DateRangePicker, DateTimePicker } from './date-time-picker';
 
 function Picker({
   initial = '2026-12-05T08:30',
@@ -124,5 +124,97 @@ describe('DateTimePicker', () => {
     for (const part of parts) {
       expect(part).toHaveAttribute('aria-invalid', 'true');
     }
+  });
+});
+
+function RangePicker({
+  initial = '2026-12-01/2026-12-05',
+  locale,
+  onChange = () => {},
+}: {
+  initial?: string;
+  locale?: string;
+  onChange?: (value: string) => void;
+}) {
+  const [value, setValue] = useState(initial);
+
+  return (
+    <>
+      <span id="range-label">Time</span>
+      <DateRangePicker
+        aria-labelledby="range-label"
+        value={value}
+        max="2026-12-20"
+        placeholder="Any day"
+        clearLabel="Clear dates"
+        {...(locale && { locale })}
+        onChange={(next) => {
+          setValue(next);
+          onChange(next);
+        }}
+      />
+    </>
+  );
+}
+
+describe('DateRangePicker', () => {
+  it('shows the days short and in the words of the language, named by the field label', () => {
+    const { unmount } = render(<RangePicker />);
+
+    expect(screen.getByRole('button', { name: /^Time Dec 1\s–\s5, 2026$/ })).toBeInTheDocument();
+    unmount();
+
+    render(<RangePicker locale="sr-Latn" initial="2026-11-28/2026-12-05" />);
+    expect(
+      screen.getByRole('button', { name: /^Time 28\.\s11\.\s2026\.\s–\s5\.\s12\.\s2026\.$/ }),
+    ).toBeInTheDocument();
+  });
+
+  it('says when no days are picked, and has nothing to clear then', () => {
+    render(<RangePicker initial="" />);
+
+    expect(screen.getByRole('button', { name: 'Time Any day' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Clear dates' })).not.toBeInTheDocument();
+  });
+
+  it('picks a range from the calendar with two taps and closes it', async () => {
+    const onChange = vi.fn();
+
+    render(<RangePicker onChange={onChange} />);
+
+    await userEvent.click(screen.getByRole('button', { name: /^Time/ }));
+    const calendar = screen.getByRole('application');
+
+    await userEvent.click(within(calendar).getByRole('button', { name: /December 8, 2026/ }));
+    await userEvent.click(within(calendar).getByRole('button', { name: /December 10, 2026/ }));
+
+    expect(onChange).toHaveBeenLastCalledWith('2026-12-08/2026-12-10');
+    expect(screen.queryByRole('application')).not.toBeInTheDocument();
+    // Focus goes back to the field once the calendar has closed.
+    await vi.waitFor(() => {
+      expect(screen.getByRole('button', { name: /^Time Dec 8\s–\s10, 2026$/ })).toHaveFocus();
+    });
+  });
+
+  it('does not offer days after the latest one', async () => {
+    render(<RangePicker />);
+
+    await userEvent.click(screen.getByRole('button', { name: /^Time/ }));
+
+    expect(
+      within(screen.getByRole('application')).getByRole('button', { name: /December 21, 2026/ }),
+    ).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('empties the field with its clear button and keeps focus in the field', async () => {
+    const onChange = vi.fn();
+
+    render(<RangePicker onChange={onChange} />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Clear dates' }));
+
+    expect(onChange).toHaveBeenLastCalledWith('');
+    expect(screen.queryByRole('button', { name: 'Clear dates' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Time Any day' })).toHaveFocus();
   });
 });

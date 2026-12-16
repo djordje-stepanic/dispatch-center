@@ -36,6 +36,57 @@
 }
 
 /* Each part gets 24 px of room, the WCAG 2.2 target size: its height, plus the separators beside it. */
+/* A field-sized button with the picked days and a calendar icon, and the clear button after it. */
+.rangeField {
+  padding: 0;
+}
+
+.rangeButton {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--dc-space-2);
+  min-width: 0;
+  height: 100%;
+  padding: 0 var(--dc-space-3);
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  background: none;
+  border: 0;
+  border-radius: var(--dc-control-radius);
+  cursor: pointer;
+}
+
+.rangeButton svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-left: auto;
+  color: var(--dc-color-text-muted);
+}
+
+.rangeButton[data-focus-visible] {
+  outline: 2px solid var(--dc-color-focus);
+  outline-offset: -2px;
+}
+
+.rangeText {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.rangeText[data-placeholder] {
+  color: var(--dc-color-text-muted);
+}
+
+/* With the clear button there, the calendar icon moves closer to it. The clear button keeps
+   the usual target size, larger on touch screens. */
+.rangeField:has(> .open) .rangeButton {
+  padding-right: var(--dc-space-1);
+}
+
 .segment {
   padding: 0.25rem 0.125rem;
   border-radius: var(--dc-radius-sm);
@@ -176,6 +227,18 @@
   color: var(--dc-color-on-accent);
   background: var(--dc-color-accent);
   box-shadow: none;
+}
+
+/* In a range only the first and last day are solid; the days between get a light band. */
+.rangeCalendar .cell[data-selected] {
+  color: var(--dc-color-text);
+  background: var(--dc-color-accent-soft);
+}
+
+.rangeCalendar .cell[data-selection-start],
+.rangeCalendar .cell[data-selection-end] {
+  color: var(--dc-color-on-accent);
+  background: var(--dc-color-accent);
 }
 
 .cell[data-disabled],

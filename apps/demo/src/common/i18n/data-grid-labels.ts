@@ -12,6 +12,8 @@ export function useDataGridLabels(): DataGridLabels {
     previousPage: t('grid.previousPage'),
     nextPage: t('grid.nextPage'),
     lastPage: t('grid.lastPage'),
+    page: t('grid.page'),
+    pageCount: (total) => t('grid.pageCount', { total }),
     filters: t('grid.filters'),
     all: t('grid.all'),
     clearFilters: t('grid.clearFilters'),

@@ -9,7 +9,8 @@ async function openFilters(page: Page) {
   // On phones the filters are folded behind a button. Wait for the toolbar before checking,
   // or a slow first render looks like a wide screen.
   await expect(page.getByRole('button', { name: 'Columns' })).toBeVisible();
-  const toggle = page.getByRole('button', { name: 'Filters' });
+  // From the start of the name: "Clear filters" has the word too.
+  const toggle = page.getByRole('button', { name: /^Filters/ });
 
   if (await toggle.isVisible()) {
     await toggle.click();
@@ -151,6 +152,35 @@ test('moves between pages', async ({ page }) => {
   await expect(page.getByText('51–100 of 100,000')).toBeVisible();
 });
 
+test('jumps to a page typed in the page field', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByText(firstPage)).toBeVisible();
+
+  const field = page.getByRole('textbox', { name: 'Page' });
+
+  await field.fill('11');
+  await field.press('Enter');
+
+  await expect(page.getByText('501–550 of 100,000')).toBeVisible();
+  await expect(field).toHaveValue('11');
+});
+
+test('keeps a column of data next to the edit buttons', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByText(firstPage)).toBeVisible();
+  await page.getByRole('button', { name: 'Columns' }).click();
+  const list = page.getByRole('group', { name: 'Columns' });
+
+  await expect(list.getByRole('checkbox', { name: 'Actions' })).toHaveCount(0);
+
+  for (const name of ['Time', 'Type', 'Category', 'Address']) {
+    await list.getByRole('checkbox', { name }).uncheck();
+  }
+
+  await expect(list.getByRole('checkbox', { name: 'Incident #' })).toBeDisabled();
+  await expect(page.getByRole('columnheader', { name: 'Incident #' })).toBeVisible();
+});
+
 test('sorts by a column', async ({ page }) => {
   await page.goto('/');
 
@@ -170,6 +200,60 @@ test('filters the rows and clears the filters from the empty view', async ({ pag
 
   await table(page).getByRole('button', { name: 'Clear filters' }).click();
   await expect(page.getByText(firstPage)).toBeVisible();
+});
+
+test('filters by days picked in a calendar, on the dispatch center clock', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  // A day from a link, so the calendar opens in December 2026, the month of the data.
+  await page.goto('/?time=2026-12-01/2026-12-01');
+  await expect(page.getByText('1–50 of 298')).toBeVisible();
+  await openFilters(page);
+  await page.getByRole('button', { name: 'Time Dec 1, 2026' }).click();
+  const calendar = page.getByRole('application');
+
+  await calendar.getByRole('button', { name: /December 3, 2026/ }).click();
+  await calendar.getByRole('button', { name: /December 4, 2026/ }).click();
+
+  await expect(calendar).toBeHidden();
+  // 321 and 330 calls on those two days in Seattle, whatever the time zone of the browser.
+  await expect(page.getByText('1–50 of 651')).toBeVisible();
+  await expect(page).toHaveURL(/\?time=2026-12-03\/2026-12-04$/);
+
+  await expect(page.getByRole('button', { name: /^Time Dec 3\s–\s4, 2026$/ })).toBeFocused();
+  await page.getByRole('button', { name: 'Clear dates' }).click();
+  await expect(page.getByText(firstPage)).toBeVisible();
+});
+
+test('shows the whole time, even the longest one', async ({ page }) => {
+  // Late on a day with two digits: "Nov 28, 2026 at 11:58 PM" is the longest in Safari.
+  await page.goto('/?time=2026-11-28/2026-11-28');
+  await expect(table(page).getByRole('row').nth(1)).toBeVisible();
+  const cut = await table(page)
+    .locator('td:has(> time)')
+    .evaluateAll((cells) =>
+      cells.filter((cell) => cell.scrollWidth > cell.clientWidth).map((cell) => cell.textContent),
+    );
+
+  expect(cut).toEqual([]);
+});
+
+test('keeps filters, sort and page in the URL, so a link or a reload opens the same rows', async ({
+  page,
+}) => {
+  await page.goto('/?category=fire&sort=address&page=3');
+  await openFilters(page);
+
+  await expect(page.getByRole('combobox', { name: 'Category' })).toHaveValue('fire');
+  await expect(page.getByRole('columnheader', { name: 'Address' })).toHaveAttribute(
+    'aria-sort',
+    'ascending',
+  );
+  await expect(page.getByText(/^101–150 of /)).toBeVisible();
+
+  await page.getByRole('button', { name: 'Next page' }).click();
+  await expect(page).toHaveURL(/page=4/);
+  await page.reload();
+  await expect(page.getByText(/^151–200 of /)).toBeVisible();
 });
 
 test('lets a vertical swipe on the rows scroll the page', async ({ page, isMobile }) => {
@@ -416,32 +500,39 @@ test('keeps an incident older than the timeline in the timeline', async ({ page 
   }).toPass();
 });
 
-test('picks the day from a calendar and types the time', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
-  await expect(page.getByText(firstPage)).toBeVisible();
-  await page.getByRole('button', { name: 'New incident' }).click();
-  const panel = page.getByRole('dialog', { name: 'New incident' });
-  const time = panel.getByRole('group', { name: 'Time' });
-  const now = await time.textContent();
+test.describe('in Seattle', () => {
+  // The calendar's "today" is the browser's, and the form offers days up to now in Seattle.
+  // From midnight here to midnight there (CI runs in UTC) they are different days, so the
+  // browser is put in Seattle, like a dispatcher's.
+  test.use({ timezoneId: 'America/Los_Angeles' });
 
-  await time.getByRole('button', { name: 'Calendar' }).click();
-  const calendar = page.getByRole('application');
+  test('picks the day from a calendar and types the time', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await expect(page.getByText(firstPage)).toBeVisible();
+    await page.getByRole('button', { name: 'New incident' }).click();
+    const panel = page.getByRole('dialog', { name: 'New incident' });
+    const time = panel.getByRole('group', { name: 'Time' });
+    const now = await time.textContent();
 
-  await expect(calendar).toBeVisible();
-  // Today has focus, and the days after it are not offered.
-  const today = calendar.getByRole('button', { name: /^Today/ });
+    await time.getByRole('button', { name: 'Calendar' }).click();
+    const calendar = page.getByRole('application');
 
-  await expect(today).toBeFocused();
-  await page.keyboard.press('ArrowLeft');
-  await page.keyboard.press('Enter');
+    await expect(calendar).toBeVisible();
+    // Today has focus, and the days after it are not offered.
+    const today = calendar.getByRole('button', { name: /^Today/ });
 
-  await expect(calendar).toBeHidden();
-  await expect(time).not.toHaveText(now ?? '');
-  await time.getByRole('spinbutton', { name: /hour/ }).fill('9');
-  await panel.getByRole('textbox', { name: 'Call type' }).fill('Car Fire');
-  await panel.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByRole('status')).toHaveText('Incident added: Car Fire');
+    await expect(today).toBeFocused();
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('Enter');
+
+    await expect(calendar).toBeHidden();
+    await expect(time).not.toHaveText(now ?? '');
+    await time.getByRole('spinbutton', { name: /hour/ }).fill('9');
+    await panel.getByRole('textbox', { name: 'Call type' }).fill('Car Fire');
+    await panel.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByRole('status')).toHaveText('Incident added: Car Fire');
+  });
 });
 
 test('shows the newest 10,000 events by day and renders only the visible ones', async ({
@@ -629,7 +720,10 @@ for (const theme of ['light', 'dark'] as const) {
 
     // The date picker draws its own calendar, so its colors are checked in both themes too.
     await page.getByRole('button', { name: 'New incident' }).click();
-    await page.getByRole('button', { name: 'Calendar' }).click();
+    await page
+      .getByRole('dialog', { name: 'New incident' })
+      .getByRole('button', { name: 'Calendar' })
+      .click();
     await expect(page.getByRole('application')).toBeVisible();
     await scan();
   });

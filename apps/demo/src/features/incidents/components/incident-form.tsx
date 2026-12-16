@@ -29,7 +29,7 @@ interface IncidentFormProps {
   onCancel: () => void;
 }
 
-// The date picker brings React Aria (about 60 KB), so it is not in the first download.
+// The date picker brings React Aria (about 64 KB), so it is not in the first download.
 // The editor starts loading it once the page is up, before anyone opens the form.
 export const preloadDateTimePicker = () => import('@dispatch-center/ui/date-time-picker');
 const DateTimePicker = lazy(async () => ({

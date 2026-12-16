@@ -53,6 +53,9 @@
     "added": "Incident dodat: {{title}}",
     "edit": "Izmeni incident {{id}}",
     "updated": "Incident izmenjen: {{title}}",
+    "saveFailed": "Nije sačuvano: {{title}}. Pokušaj ponovo.",
+    "clearDates": "Obriši datume",
+    "anyDay": "Bilo koji dan",
     "timeline": {
       "title": "Vremenska linija",
       "description_one": "Najnoviji {{count, number}} događaj, po danima",
@@ -67,6 +70,8 @@
     "previousPage": "Prethodna strana",
     "nextPage": "Sledeća strana",
     "lastPage": "Poslednja strana",
+    "page": "Strana",
+    "pageCount": "od {{total, number}}",
     "filters": "Filteri",
     "all": "Sve",
     "clearFilters": "Obriši filtere",

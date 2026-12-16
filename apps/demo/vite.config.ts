@@ -75,8 +75,10 @@ export default defineConfig({
     csp,
     react(),
     // React Compiler through Babel: the stable 1.0 compiler, not the experimental Rust port.
-    // It memoizes components automatically, so we don't hand-write useMemo/useCallback.
-    babel({ presets: [reactCompilerPreset()] }),
+    // It memoizes components automatically, so useMemo and useCallback are rarely written by
+    // hand. It needs Babel 7: under Babel 8 it skipped some components without a word, so a
+    // component it can't compile now fails the build.
+    babel({ presets: [reactCompilerPreset({ panicThreshold: 'all_errors' })] }),
     // React Aria ships strings for 30+ languages. Keep the app's two: English and Serbian
     // (React Aria's Serbian is Latin script).
     optimizeLocales.vite({ locales: ['en-US', 'sr-SP'] }),

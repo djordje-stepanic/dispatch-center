@@ -76,7 +76,8 @@ export function FormField({
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
   // Screen readers read the hint and the error when the control gets focus.
-  const describedBy = [hint && hintId, error && errorId].filter(Boolean).join(' ') || undefined;
+  const described = [hint ? hintId : '', error ? errorId : ''].filter(Boolean);
+  const describedBy = described.length > 0 ? described.join(' ') : undefined;
 
   return (
     <div className={[styles.field, className].filter(Boolean).join(' ')}>

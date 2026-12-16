@@ -25,6 +25,12 @@
   animation: notice-in var(--dc-duration-slow) var(--dc-easing);
 }
 
+/* A save that failed after its panel was closed. */
+.notice[data-tone='failed'] {
+  color: var(--dc-color-surface);
+  background: var(--dc-color-danger);
+}
+
 @keyframes notice-in {
   from {
     opacity: 0;

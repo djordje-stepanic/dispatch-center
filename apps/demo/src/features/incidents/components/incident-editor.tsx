@@ -6,7 +6,7 @@ import { categorize, type Incident, type IncidentDraft } from '../model/incident
 import type { IncidentFormValues } from '../model/incident-form';
 import { toZonedInput } from '../model/zoned-time';
 import type { IncidentsStore } from '../store/incidents-store';
-import { CheckIcon, PlusIcon } from './icons';
+import { AlertIcon, CheckIcon, PlusIcon } from './icons';
 import { IncidentForm, preloadDateTimePicker } from './incident-form';
 import styles from './incident-editor.module.css';
 
@@ -50,7 +50,13 @@ export const IncidentEditor = observer(function IncidentEditor({
   // A new key for every opening, so the form starts from the right values.
   const [form, setForm] = useState<OpenForm | null>(null);
   const lastKey = useRef(0);
-  const [notice, setNotice] = useState<{ key: number; text: string } | null>(null);
+  // Key of the form on screen, null while the panel is closed.
+  const openKey = useRef<number | null>(null);
+  const [notice, setNotice] = useState<{
+    key: number;
+    text: string;
+    tone: 'done' | 'failed';
+  } | null>(null);
 
   useEffect(() => {
     void preloadDateTimePicker();
@@ -73,7 +79,17 @@ export const IncidentEditor = observer(function IncidentEditor({
   function openForm(id: string | null, initial: IncidentFormValues) {
     lastKey.current += 1;
     setForm({ key: lastKey.current, id, initial });
+    openKey.current = lastKey.current;
     setOpen(true);
+  }
+
+  function close() {
+    openKey.current = null;
+    setOpen(false);
+  }
+
+  function showNotice(tone: 'done' | 'failed', text: string) {
+    setNotice((previous) => ({ key: (previous?.key ?? 0) + 1, text, tone }));
   }
 
   const editor: Editor = {
@@ -96,17 +112,29 @@ export const IncidentEditor = observer(function IncidentEditor({
   };
 
   async function save({ key, id }: OpenForm, draft: IncidentDraft) {
-    const incident = id === null ? await store.add(draft) : await store.update(id, draft);
+    let incident: Incident;
+
+    try {
+      incident = id === null ? await store.add(draft) : await store.update(id, draft);
+    } catch (error) {
+      // The form shows the error next to its buttons, but only while it is on screen.
+      // If the user closed it while it saved, the message goes where everyone sees it.
+      if (openKey.current !== key) {
+        showNotice('failed', t('incidents.saveFailed', { title: draft.title }));
+      }
+
+      throw error;
+    }
 
     // The user may have closed this form and opened another one while it saved.
     if (key === lastKey.current) {
-      setOpen(false);
+      close();
     }
 
-    setNotice((previous) => ({
-      key: (previous?.key ?? 0) + 1,
-      text: t(id === null ? 'incidents.added' : 'incidents.updated', { title: incident.title }),
-    }));
+    showNotice(
+      'done',
+      t(id === null ? 'incidents.added' : 'incidents.updated', { title: incident.title }),
+    );
   }
 
   return (
@@ -114,9 +142,7 @@ export const IncidentEditor = observer(function IncidentEditor({
       {children}
       <SidePanel
         open={open}
-        onClose={() => {
-          setOpen(false);
-        }}
+        onClose={close}
         title={form?.id ? t('incidentForm.editTitle') : t('incidentForm.newTitle')}
         closeLabel={t('incidentForm.close')}
       >
@@ -126,17 +152,15 @@ export const IncidentEditor = observer(function IncidentEditor({
             initial={form.initial}
             timeZone={store.timeZone}
             onSave={(draft) => save(form, draft)}
-            onCancel={() => {
-              setOpen(false);
-            }}
+            onCancel={close}
           />
         )}
       </SidePanel>
       {/* Always in the page, so screen readers announce the message when it appears. */}
       <div className={styles.noticeArea} role="status">
         {notice && (
-          <p key={notice.key} className={styles.notice}>
-            <CheckIcon />
+          <p key={notice.key} className={styles.notice} data-tone={notice.tone}>
+            {notice.tone === 'done' ? <CheckIcon /> : <AlertIcon />}
             {notice.text}
           </p>
         )}

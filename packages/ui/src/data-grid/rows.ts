@@ -1,6 +1,4 @@
-import type { CellValue, DataGridColumn, SortState } from './types';
-
-export type FilterValues = Readonly<Record<string, string>>;
+import type { CellValue, DataGridColumn, FilterValues, SortState } from './types';
 
 const asText = (value: CellValue) => (value === null ? '' : String(value).toLowerCase());
 
@@ -14,6 +12,12 @@ export function filterRows<T>(
 
     if (!column.filter || !value) {
       return [];
+    }
+
+    if (column.filter.type === 'custom') {
+      const matches = column.filter.match(value);
+
+      return matches ? [matches] : [];
     }
 
     // Text filters look for the text anywhere, select filters need the exact value.

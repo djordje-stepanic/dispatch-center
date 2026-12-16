@@ -49,6 +49,10 @@ export interface TimelineProps<T> {
 
 const skeletonWidths = ['70%', '52%', '84%', '61%', '76%', '58%'];
 
+// Read once: a default that calls a function in the props list stops React Compiler
+// from memoizing the component.
+const deviceTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
 export function Timeline<T>({
   items,
   getKey,
@@ -59,7 +63,7 @@ export function Timeline<T>({
   labels,
   header,
   locale = 'en',
-  timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone,
+  timeZone = deviceTimeZone,
   status = 'ready',
   onRetry,
   className,

@@ -1,9 +1,11 @@
 import { Badge, Button, type DataGridColumn } from '@dispatch-center/ui';
 import { useTranslation } from 'react-i18next';
 import { useLocale } from '../../../common/i18n';
+import { dayRangeBounds } from '../model/day-range';
 import { incidentCategories, type Incident } from '../model/incident';
 import { categoryTone } from './category-tone';
 import { PencilIcon } from './icons';
+import { TimeRangeFilter } from './time-range-filter';
 
 /** Times are shown in the dispatch center's time zone, the way operators there read them. */
 export function useIncidentColumns(
@@ -35,8 +37,21 @@ export function useIncidentColumns(
           {timeFormat.format(incident.time)}
         </time>
       ),
-      // Safari writes "Dec 5, 2026 at 7:52 AM", a bit longer than Chrome.
-      width: '11.5rem',
+      // Whole days on the dispatch center's clock, the same days the cells show.
+      filter: {
+        type: 'custom',
+        render: (field) => <TimeRangeFilter field={field} timeZone={timeZone} />,
+        match: (value) => {
+          const bounds = dayRangeBounds(value, timeZone);
+
+          return bounds
+            ? (incident) => incident.time >= bounds.start && incident.time < bounds.end
+            : null;
+        },
+      },
+      // Room for the longest time in Safari, "Dec 12, 2026 at 11:51 PM", which is longer than
+      // Chrome's. With less, the pinned column on an iPhone cut off the PM.
+      width: '12.5rem',
     },
     {
       id: 'type',
@@ -84,6 +99,8 @@ export function useIncidentColumns(
       id: 'actions',
       label: t('incidents.columns.actions'),
       hideLabel: true,
+      // Always there: a table of edit buttons with no data next to them makes no sense.
+      hideable: false,
       accessor: () => null,
       cell: (incident) => (
         <Button

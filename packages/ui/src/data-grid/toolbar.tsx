@@ -2,8 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from '../button/button';
 import { Input, Select } from '../field/field';
 import { ColumnsIcon, FilterIcon } from '../icons';
-import type { FilterValues } from './rows';
-import type { DataGridColumn, DataGridLabels } from './types';
+import type { DataGridColumn, DataGridLabels, FilterValues } from './types';
 import styles from './data-grid.module.css';
 
 interface ToolbarProps<T> {
@@ -32,6 +31,10 @@ export function Toolbar<T>({
   const [columnsOpen, setColumnsOpen] = useState(false);
 
   const visible = columns.filter((column) => !hidden.has(column.id));
+  // Only data columns can be hidden, and at least one of them stays. A table of nothing but
+  // row buttons has nothing to act on.
+  const hideable = columns.filter((column) => column.hideable !== false);
+  const visibleHideable = hideable.filter((column) => !hidden.has(column.id));
   const activeFilters = visible.filter((column) => filters[column.id]?.trim()).length;
 
   // Escape closes the column list and puts focus back on its button, like a menu.
@@ -92,6 +95,24 @@ export function Toolbar<T>({
           const id = `${baseId}-${column.id}`;
           const value = filters[column.id] ?? '';
 
+          if (column.filter.type === 'custom') {
+            const labelId = `${id}-label`;
+
+            return (
+              <div key={column.id} className={styles.field} data-wide>
+                {/* Not a <label for>: a button named by it and by aria-labelledby would read
+                    the label twice. The control points here with aria-labelledby. */}
+                <span id={labelId}>{column.label}</span>
+                {column.filter.render({
+                  id,
+                  labelId,
+                  value,
+                  onChange: (next) => onFilterChange(column.id, next),
+                })}
+              </div>
+            );
+          }
+
           return (
             <div key={column.id} className={styles.field}>
               <label htmlFor={id}>{column.label}</label>
@@ -130,15 +151,15 @@ export function Toolbar<T>({
       {columnsOpen && (
         <fieldset id={`${baseId}-columns`} className={styles.columnsPanel}>
           <legend>{labels.columns}</legend>
-          {columns.map((column) => {
-            const isOnlyVisible = visible.length === 1 && !hidden.has(column.id);
+          {hideable.map((column) => {
+            const isOnlyVisible = visibleHideable.length === 1 && !hidden.has(column.id);
 
             return (
               <label key={column.id} className={styles.columnOption}>
                 <input
                   type="checkbox"
                   checked={!hidden.has(column.id)}
-                  // The table always keeps at least one column.
+                  // The table always keeps at least one column of data.
                   disabled={isOnlyVisible}
                   onChange={() => onToggleColumn(column.id)}
                 />

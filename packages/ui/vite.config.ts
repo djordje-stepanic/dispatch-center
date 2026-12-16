@@ -24,8 +24,9 @@ export default defineConfig({
   plugins: [
     tokens,
     react(),
-    // The components rely on React Compiler for memoization, so the build runs it too.
-    babel({ presets: [reactCompilerPreset()] }),
+    // The components rely on React Compiler for memoization, so the build runs it too, and
+    // fails if it can't compile one.
+    babel({ presets: [reactCompilerPreset({ panicThreshold: 'all_errors' })] }),
   ],
   build: {
     lib: {

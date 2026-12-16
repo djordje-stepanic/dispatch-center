@@ -1,8 +1,9 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { DataGrid } from './data-grid';
-import type { DataGridColumn, DataGridLabels } from './types';
+import type { DataGridColumn, DataGridLabels, DataGridView } from './types';
 
 interface Row {
   id: string;
@@ -29,6 +30,8 @@ const labels: DataGridLabels = {
   previousPage: 'Previous page',
   nextPage: 'Next page',
   lastPage: 'Last page',
+  page: 'Page',
+  pageCount: (count) => `of ${count}`,
   filters: 'Filters',
   all: 'All',
   clearFilters: 'Clear filters',
@@ -98,6 +101,59 @@ describe('DataGrid', () => {
 
     await user.click(screen.getByRole('button', { name: 'First page' }));
     expect(firstCell()).toHaveTextContent('Row 1');
+  });
+
+  it('jumps to the page typed in the page field, on Enter', async () => {
+    const user = userEvent.setup();
+
+    renderGrid({ defaultPageSize: 25, pageSizes: [25] });
+    const field = screen.getByRole('textbox', { name: 'Page' });
+
+    expect(field).toHaveValue('1');
+    expect(field).toHaveAccessibleDescription('of 5');
+
+    await user.click(field);
+    await user.keyboard('4');
+    // Nothing moves while the user types.
+    expect(firstCell()).toHaveTextContent('Row 1');
+    await user.keyboard('{Enter}');
+
+    expect(firstCell()).toHaveTextContent('Row 76');
+    expect(screen.getByText('76–100 of 120')).toBeInTheDocument();
+
+    // The arrows update the field.
+    await user.click(screen.getByRole('button', { name: 'Next page' }));
+    expect(field).toHaveValue('5');
+  });
+
+  it('keeps the page field in range and ignores what is not a number', async () => {
+    const user = userEvent.setup();
+
+    renderGrid({ defaultPageSize: 25, pageSizes: [25] });
+    const field = screen.getByRole('textbox', { name: 'Page' });
+
+    await user.click(field);
+    await user.keyboard('99{Enter}');
+    expect(screen.getByText('101–120 of 120')).toBeInTheDocument();
+    expect(field).toHaveValue('5');
+
+    await user.clear(field);
+    await user.type(field, 'x');
+    expect(field).toHaveValue('');
+    // Leaving an empty field shows the current page again.
+    await user.tab();
+    expect(field).toHaveValue('5');
+
+    await user.click(field);
+    await user.keyboard('2{Escape}');
+    expect(field).toHaveValue('5');
+    expect(screen.getByText('101–120 of 120')).toBeInTheDocument();
+
+    // Leaving the field with a page in it goes there, like Enter.
+    await user.clear(field);
+    await user.type(field, '2');
+    await user.tab();
+    expect(screen.getByText('26–50 of 120')).toBeInTheDocument();
   });
 
   it('shows the first of the new rows after paging or sorting, but not after filtering', async () => {
@@ -177,6 +233,24 @@ describe('DataGrid', () => {
     expect(firstCell()).toHaveTextContent('Row 120');
   });
 
+  it('sorts once, not again for each page or key press', async () => {
+    const user = userEvent.setup();
+    const sortValue = vi.fn((row: Row) => -row.count);
+    const sortable = columns.map((column) =>
+      column.id === 'count' ? { ...column, sortValue } : column,
+    );
+
+    renderGrid({ columns: sortable, defaultSort: { columnId: 'count', direction: 'ascending' } });
+    expect(firstCell()).toHaveTextContent('Row 120');
+    const calls = sortValue.mock.calls.length;
+
+    await user.click(screen.getByRole('button', { name: 'Next page' }));
+    await user.type(screen.getByRole('searchbox', { name: 'Name' }), 'row 1');
+
+    expect(await screen.findByText('1–32 of 32')).toBeInTheDocument();
+    expect(sortValue).toHaveBeenCalledTimes(calls);
+  });
+
   it('filters by a column, goes back to the first page and can clear the filter', async () => {
     const user = userEvent.setup();
 
@@ -220,6 +294,42 @@ describe('DataGrid', () => {
     await user.click(within(list).getByRole('checkbox', { name: 'Count' }));
 
     expect(within(list).getByRole('checkbox', { name: 'Name' })).toBeDisabled();
+  });
+
+  it('keeps any one column of data, not a column of buttons alone', async () => {
+    const user = userEvent.setup();
+
+    renderGrid({
+      columns: [
+        ...columns,
+        {
+          id: 'actions',
+          label: 'Actions',
+          hideLabel: true,
+          hideable: false,
+          accessor: () => null,
+          cell: (row) => <button type="button">Edit {row.name}</button>,
+        },
+      ],
+    });
+    await user.click(screen.getByRole('button', { name: 'Columns' }));
+    const list = screen.getByRole('group', { name: 'Columns' });
+
+    // Always shown, so it is not in the list.
+    expect(within(list).queryByRole('checkbox', { name: 'Actions' })).not.toBeInTheDocument();
+
+    // Any column can be the last one with data.
+    await user.click(within(list).getByRole('checkbox', { name: 'Name' }));
+    expect(within(list).getByRole('checkbox', { name: 'Count' })).toBeDisabled();
+    await user.click(within(list).getByRole('checkbox', { name: 'Secret' }));
+    expect(within(list).getByRole('checkbox', { name: 'Count' })).toBeEnabled();
+    await user.click(within(list).getByRole('checkbox', { name: 'Count' }));
+    expect(within(list).getByRole('checkbox', { name: 'Secret' })).toBeDisabled();
+
+    expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
+      'Secret',
+      'Actions',
+    ]);
   });
 
   it('closes the column list with Escape and returns focus to its button', async () => {
@@ -374,5 +484,94 @@ describe('DataGrid', () => {
       'aria-sort',
       'ascending',
     );
+  });
+
+  it('lets the app own the view: it opens where the app says and reports each change', async () => {
+    const user = userEvent.setup();
+    const onViewChange = vi.fn();
+
+    function Owned() {
+      const [view, setView] = useState<DataGridView>({
+        filters: { name: 'Row 1' },
+        sort: { columnId: 'count', direction: 'descending' },
+        page: 1,
+        pageSize: 25,
+      });
+
+      return (
+        <DataGrid
+          rows={rows}
+          columns={columns}
+          label="Things"
+          labels={labels}
+          view={view}
+          onViewChange={(next) => {
+            setView(next);
+            onViewChange(next);
+          }}
+        />
+      );
+    }
+
+    render(<Owned />);
+
+    // "Row 1" matches Row 1, 10–19 and 100–120: 32 rows, the second page of 25 starts at Row 15.
+    expect(screen.getByRole('searchbox', { name: 'Name' })).toHaveValue('Row 1');
+    expect(screen.getByText('26–32 of 32')).toBeInTheDocument();
+    expect(firstCell()).toHaveTextContent('Row 15');
+
+    await user.click(screen.getByRole('button', { name: 'Previous page' }));
+
+    expect(onViewChange).toHaveBeenLastCalledWith({
+      filters: { name: 'Row 1' },
+      sort: { columnId: 'count', direction: 'descending' },
+      page: 0,
+      pageSize: 25,
+    });
+    expect(firstCell()).toHaveTextContent('Row 120');
+  });
+
+  it('filters with a field the app draws, asking the app once per value, not per row', async () => {
+    const user = userEvent.setup();
+    const match = vi.fn((value: string) => {
+      const min = Number(value);
+
+      return Number.isNaN(min) ? null : (row: Row) => row.count >= min;
+    });
+
+    renderGrid({
+      columns: [
+        { id: 'name', label: 'Name', accessor: (row) => row.name },
+        {
+          id: 'count',
+          label: 'At least',
+          accessor: (row) => row.count,
+          filter: {
+            type: 'custom',
+            render: (field) => (
+              <input
+                id={field.id}
+                aria-labelledby={field.labelId}
+                value={field.value}
+                onChange={(event) => {
+                  field.onChange(event.target.value);
+                }}
+              />
+            ),
+            match,
+          },
+        },
+      ],
+    });
+
+    await user.type(screen.getByLabelText('At least'), '101');
+
+    expect(await screen.findByText('1–20 of 20')).toBeInTheDocument();
+    expect(match).toHaveBeenLastCalledWith('101');
+    expect(match.mock.calls.length).toBeLessThan(20);
+    // A value the app can't read doesn't hide anything.
+    await user.clear(screen.getByLabelText('At least'));
+    await user.type(screen.getByLabelText('At least'), 'x');
+    expect(await screen.findByText('1–50 of 120')).toBeInTheDocument();
   });
 });

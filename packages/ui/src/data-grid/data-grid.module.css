@@ -323,7 +323,23 @@ th:not([aria-sort]) .sortButton:is(:hover, :focus-visible) svg {
 
 .pageButtons {
   display: flex;
+  align-items: center;
   gap: var(--dc-space-1);
+}
+
+.pageJump {
+  display: flex;
+  align-items: center;
+  gap: var(--dc-space-2);
+  margin: 0 var(--dc-space-1);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Two classes, so the field's own full width can't win when the CSS files load in another order. */
+.pageJump .pageInput {
+  padding: 0 var(--dc-space-3);
+  text-align: center;
 }
 
 .toolbar {
@@ -360,13 +376,21 @@ th:not([aria-sort]) .sortButton:is(:hover, :focus-visible) svg {
 
 .field {
   display: flex;
-  flex: 1 1 9rem;
+  flex: 1 1 7rem;
   flex-direction: column;
+  /* Long values end in "…" instead of pushing the row wider. */
+  min-width: 0;
   gap: var(--dc-space-1);
   max-width: 16rem;
   font-size: var(--dc-font-size-xs);
   font-weight: var(--dc-font-weight-medium);
   color: var(--dc-color-text-muted);
+}
+
+/* A date range needs room for two dates, "Nov 28 – Dec 5, 2026". */
+.field[data-wide] {
+  flex: 1 1 14rem;
+  max-width: 17rem;
 }
 
 .columnsPanel {
@@ -407,9 +431,10 @@ th:not([aria-sort]) .sortButton:is(:hover, :focus-visible) svg {
   accent-color: var(--dc-color-accent);
 }
 
-/* Narrow grid (phones, or next to another panel): filters fold behind a button and take the
-   full width. Wider, they fit in one row, so the toolbar keeps one height. */
-@container (width < 48rem) {
+/* Narrow grid (phones, tablets, or next to another panel on a laptop): filters fold behind a
+   button and take the full width. Wider, all five fit in one row, so the toolbar keeps one
+   height and lines up with a panel beside it. */
+@container (width < 62rem) {
   /* Only the buttons are left, so they sit in the middle of the bar. */
   .toolbar {
     align-content: center;
@@ -433,9 +458,52 @@ th:not([aria-sort]) .sortButton:is(:hover, :focus-visible) svg {
     animation: dc-reveal var(--dc-duration-normal) var(--dc-easing);
   }
 
-  .field {
-    flex-basis: 100%;
+  /* Opened, they wrap two or three to a row, so the rows still have room on a laptop. */
+  .field,
+  .field[data-wide] {
+    flex: 1 1 12rem;
     max-width: none;
+  }
+
+  .field[data-wide] {
+    flex-basis: 16rem;
+  }
+}
+
+/* Phone width: the page buttons get a row of their own, spread to its ends. The "Page" label
+   is still read by screen readers, the field and "of 2,000" say the rest. */
+@container (width < 36rem) {
+  /* One filter per row on a phone. */
+  .field,
+  .field[data-wide] {
+    flex-basis: 100%;
+  }
+
+  .pageButtons {
+    flex-basis: 100%;
+    justify-content: space-between;
+    gap: 0;
+  }
+
+  .pageJump {
+    gap: var(--dc-space-1);
+    margin: 0;
+  }
+
+  .pageJump label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* The narrowest phones: the page field replaces "first" and "last" (type 1, or the last page). */
+@container (width < 20rem) {
+  .pageEdge {
+    display: none;
   }
 }
 

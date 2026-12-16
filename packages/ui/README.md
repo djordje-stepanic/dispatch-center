@@ -33,7 +33,7 @@ body {
 pnpm --filter @dispatch-center/ui build
 ```
 
-This writes `dist`: JavaScript with React Compiler already applied, type declarations, `style.css` and `tokens.css`. React, React Aria and react-virtuoso stay out of the bundle, so the app has one copy of each. `pnpm pack` uses `dist`, while the demo in this repo imports the source and needs no build step.
+This writes `dist`: JavaScript with React Compiler already applied, type declarations, `style.css` and `tokens.css`. React, React Aria and react-virtuoso stay out of the bundle. React is a peer dependency, so there is always one copy; React Aria and react-virtuoso are regular dependencies, so the package manager installs them once when the app uses the same versions. `pnpm pack` uses `dist`, while the demo in this repo imports the source and needs no build step.
 
 The package is `private`, so it can't go to the public npm by mistake. To share it between teams, it would go to a private registry, such as Azure Artifacts: remove `private` and set `publishConfig.registry`.
 
@@ -88,9 +88,13 @@ const columns: DataGridColumn<Incident>[] = [
 ```
 
 - `accessor` gives the raw value (string, number or null). Sorting and filtering use it; `cell` only changes what is shown.
+- The rows are sorted once and kept until `rows`, the sort or `locale` change, so paging and typing in a filter don't sort again. Keep `columns` stable between renders (React Compiler does that for a hook that builds them); a new array each render means a new sort each render.
 - `status` is `'loading'`, `'error'` or `'ready'`. The grid shows placeholder rows, an error with "Try again", or an empty state.
-- Columns can be hidden by default (`hidden: true`) and shown again from the column picker.
+- Columns can be hidden by default (`hidden: true`) and shown again from the column picker. At least one column of data always stays. A column of row buttons sets `hideable: false`: it is always shown and is not in the picker, so the table never ends up with buttons and no data.
+- Besides the arrows, a page field ("Page [11] of 2,000") goes straight to a page. It moves on Enter or when the field loses focus, not on every key, and keeps the number in range.
 - `pinned` keeps a column in view while the table scrolls sideways on a small screen.
+- A filter is `text`, `select` or `custom`. A custom filter draws its own field and gets the value as text; `match` is called once per value and returns the test for a row, so 100,000 rows are not parsed 100,000 times. The demo uses it for a range of days on the dispatch center's clock.
+- Without `view`, the grid keeps filters, sort and page itself. With `view` and `onViewChange` the app owns them (controlled), for example to keep them in the URL or to send them to a server. Every change comes as one whole view.
 
 ## Timeline
 
@@ -170,7 +174,9 @@ const DateTimePicker = lazy(async () => ({
 
 The value is a wall-clock time, `"2026-12-05T08:30"`, so the app decides the time zone.
 
-React Aria ships texts for more than 30 languages. With `@react-aria/optimize-locales-plugin` the app keeps only its own, as the demo does: the picker is then about 60 KB gzip instead of about 77.
+The same entry has `DateRangePicker` for filters: a field-sized button with the days in the app's language ("Dec 1 – 5, 2026"), a calendar where two taps pick the first and the last day, and a button that clears it. The value is two days, `"2026-12-01/2026-12-05"`, an ISO 8601 interval that fits in a URL.
+
+React Aria ships texts for more than 30 languages. With `@react-aria/optimize-locales-plugin` the app keeps only its own, as the demo does: both pickers are then about 64 KB gzip, about 17 KB less.
 
 ## Brands
 

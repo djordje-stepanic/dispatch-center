@@ -4,10 +4,16 @@ import { ColGroup, defaultColumnWidth, HeaderRow, pinnedSide } from './header-ro
 import { Toolbar } from './toolbar';
 import { paginate } from './paginate';
 import { Pagination } from './pagination';
-import { filterRows, sortRows, type FilterValues } from './rows';
-import type { DataGridColumn, DataGridLabels, DataGridStatus, SortState } from './types';
+import type {
+  DataGridColumn,
+  DataGridLabels,
+  DataGridStatus,
+  DataGridView,
+  SortState,
+} from './types';
 import { useSideScroll } from './use-side-scroll';
 import { useStickyHeader } from './use-sticky-header';
+import { useViewRows } from './use-view-rows';
 import styles from './data-grid.module.css';
 
 export interface DataGridProps<T> {
@@ -20,6 +26,13 @@ export interface DataGridProps<T> {
   /** Should be one of pageSizes. */
   defaultPageSize?: number;
   defaultSort?: SortState;
+  /**
+   * Filters, sort and page, when the app owns them (controlled), e.g. to keep them in the URL.
+   * Without it the grid keeps them itself, starting from defaultSort and defaultPageSize.
+   */
+  view?: DataGridView;
+  /** Every change the user makes to the view, in both modes. */
+  onViewChange?: (view: DataGridView) => void;
   /** For sorting text by the rules of the language. */
   locale?: string;
   /** The data comes from the app, so the app says when it is loading or failed. */
@@ -42,18 +55,29 @@ export function DataGrid<T>({
   pageSizes = defaultPageSizes,
   defaultPageSize = 50,
   defaultSort,
+  view: controlledView,
+  onViewChange,
   locale = 'en',
   status = 'ready',
   onRetry,
   className,
 }: DataGridProps<T>) {
   const captionId = useId();
-  const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(defaultPageSize);
-  const [sort, setSort] = useState(defaultSort);
-  const [filters, setFilters] = useState<FilterValues>({});
+  const [ownView, setOwnView] = useState<DataGridView>({
+    filters: {},
+    sort: defaultSort,
+    page: 0,
+    pageSize: defaultPageSize,
+  });
+  const current = controlledView ?? ownView;
+  const { filters, sort, page, pageSize } = current;
   const [hidden, setHidden] = useState<ReadonlySet<string>>(
-    () => new Set(columns.filter((column) => column.hidden).map((column) => column.id)),
+    () =>
+      new Set(
+        columns
+          .filter((column) => column.hidden && column.hideable !== false)
+          .map((column) => column.id),
+      ),
   );
   // Typing updates the field right away; the 100k rows are filtered when React has time.
   const deferredFilters = useDeferredValue(filters);
@@ -98,35 +122,41 @@ export function DataGrid<T>({
       ? (visibleColumns[index]?.width ?? defaultColumnWidth)
       : '0px';
   const scrollPadding = `0 ${pinnedWidth(visibleColumns.length - 1)} 0 ${pinnedWidth(0)}`;
-  const sortColumn = columns.find((column) => column.id === sort?.columnId);
-  // Filter first, so there are fewer rows to sort.
-  const filtered = filterRows(rows, columns, deferredFilters);
-  const sorted =
-    sort && sortColumn ? sortRows(filtered, sortColumn, sort.direction, locale) : filtered;
-  const pageWindow = paginate(sorted.length, page, pageSize);
+  // Sorted first, then filtered: a key press only filters (a few ms for 100k rows).
+  const filtered = useViewRows(rows, columns, sort, deferredFilters, locale);
+  const pageWindow = paginate(filtered.length, page, pageSize);
   // Only one page is rendered, so 100k rows cost the same as 50.
-  const pageRows = sorted.slice(pageWindow.start, pageWindow.end);
+  const pageRows = filtered.slice(pageWindow.start, pageWindow.end);
   const hasFilters = Object.values(filters).some(Boolean);
-  const view = status === 'ready' ? (sorted.length > 0 ? 'rows' : 'empty') : status;
+  const view = status === 'ready' ? (filtered.length > 0 ? 'rows' : 'empty') : status;
   const rangeText =
     status === 'loading'
       ? labels.loading
       : status === 'error'
         ? ''
         : labels.range(
-            sorted.length === 0 ? 0 : pageWindow.start + 1,
+            filtered.length === 0 ? 0 : pageWindow.start + 1,
             pageWindow.end,
-            sorted.length,
+            filtered.length,
           );
 
+  // One change, one call: the app gets the whole new view, never a half-updated one.
+  function changeView(change: Partial<DataGridView>) {
+    const next = { ...current, ...change };
+
+    if (!controlledView) {
+      setOwnView(next);
+    }
+
+    onViewChange?.(next);
+  }
+
   function changeFilter(columnId: string, value: string) {
-    setFilters({ ...filters, [columnId]: value });
-    setPage(0);
+    changeView({ filters: { ...filters, [columnId]: value }, page: 0 });
   }
 
   function clearFilters() {
-    setFilters({});
-    setPage(0);
+    changeView({ filters: {}, page: 0 });
   }
 
   function toggleColumn(columnId: string) {
@@ -151,20 +181,18 @@ export function DataGrid<T>({
     const direction =
       sort?.columnId === columnId && sort.direction === 'ascending' ? 'descending' : 'ascending';
 
-    setSort({ columnId, direction });
-    setPage(0);
+    changeView({ sort: { columnId, direction }, page: 0 });
     revealRef.current = true;
   }
 
   function changePage(target: number) {
-    setPage(target);
+    changeView({ page: target });
     revealRef.current = true;
   }
 
   function changePageSize(size: number) {
     // Keep the first visible row on screen.
-    setPage(Math.floor(pageWindow.start / size));
-    setPageSize(size);
+    changeView({ page: Math.floor(pageWindow.start / size), pageSize: size });
     revealRef.current = true;
   }
 

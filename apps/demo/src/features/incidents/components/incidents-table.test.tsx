@@ -49,6 +49,7 @@ describe('IncidentsTable', () => {
 
   afterEach(async () => {
     await i18next.changeLanguage('en');
+    window.history.replaceState(null, '', '/');
   });
 
   it('shows the loading state until the data is there', () => {
@@ -98,5 +99,38 @@ describe('IncidentsTable', () => {
     expect(cells()[0]).toHaveTextContent('5. 12. 2026. 08:30');
     expect(cells()[2]).toHaveTextContent('Požar');
     expect(screen.getByText('1–1 od 1')).toBeInTheDocument();
+  });
+
+  it('opens with the filters in the URL and puts changes back there, keeping other parameters', async () => {
+    const user = userEvent.setup();
+
+    window.history.replaceState(null, '', '/?brand=northgate&type=car');
+    await renderLoadedTable();
+
+    expect(screen.getByRole('searchbox', { name: 'Type' })).toHaveValue('car');
+    await user.type(screen.getByRole('searchbox', { name: 'Address' }), '6th');
+
+    await vi.waitFor(() => {
+      expect(window.location.search).toBe('?brand=northgate&type=car&address=6th');
+    });
+    expect(screen.getByText('Car Fire')).toBeInTheDocument();
+  });
+
+  it('filters by whole days on the dispatch center clock', async () => {
+    // 08:30 in Seattle on December 5 is already 16:30 UTC; the day is the Seattle one.
+    window.history.replaceState(null, '', '/?time=2026-12-05/2026-12-05');
+    await renderLoadedTable();
+    expect(await screen.findByText('Car Fire')).toBeInTheDocument();
+    // The picker loads on its own, after the table.
+    expect(
+      await screen.findByRole('button', { name: 'Time Dec 5, 2026' }, { timeout: 5000 }),
+    ).toBeInTheDocument();
+  });
+
+  it('shows nothing for days without incidents, with a way back', async () => {
+    window.history.replaceState(null, '', '/?time=2026-12-06/2026-12-07');
+    await renderLoadedTable();
+
+    expect(screen.getByText('No results match these filters.')).toBeInTheDocument();
   });
 });

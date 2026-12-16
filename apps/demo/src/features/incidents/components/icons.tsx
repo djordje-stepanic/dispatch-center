@@ -27,6 +27,13 @@ export const CheckIcon = () => (
   </Icon>
 );
 
+export const AlertIcon = () => (
+  <Icon>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7.5v5M12 16.5h.01" />
+  </Icon>
+);
+
 export const PencilIcon = () => (
   <Icon>
     <path d="M14.5 5.5 18.5 9.5M4 20l1-4.5L16 4.5a2.1 2.1 0 0 1 3 3L8 18.5 4 20Z" />

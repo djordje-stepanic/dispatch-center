@@ -165,6 +165,34 @@ describe('IncidentEditor', () => {
     expect(log).toHaveBeenCalledWith('[save incident]', new Error('offline'));
   });
 
+  it('says so when a save fails after the panel was closed', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    let fail: (error: Error) => void = () => {};
+    const store = setup(() => new Promise((_, reject) => (fail = reject)));
+
+    await act(() => store.load());
+    await userEvent.click(screen.getByRole('button', { name: 'New incident' }));
+    await userEvent.type(screen.getByRole('textbox', { name: 'Call type' }), 'Car Fire');
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    // Closed while it saves, then the save fails.
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    act(() => {
+      fail(new Error('offline'));
+    });
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Not saved: Car Fire. Please try again.',
+    );
+    expect(store.incidents).toHaveLength(0);
+    await waitFor(() => {
+      expect(log).toHaveBeenCalledWith('[save incident]', new Error('offline'));
+    });
+  });
+
   it('cancels without adding anything', async () => {
     const create = vi.fn(saved);
     const store = setup(create);

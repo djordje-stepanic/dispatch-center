@@ -52,6 +52,9 @@
     "added": "Incident added: {{title}}",
     "edit": "Edit incident {{id}}",
     "updated": "Incident updated: {{title}}",
+    "saveFailed": "Not saved: {{title}}. Please try again.",
+    "clearDates": "Clear dates",
+    "anyDay": "Any day",
     "timeline": {
       "title": "Timeline",
       "description_one": "The newest {{count, number}} event, by day",
@@ -65,6 +68,8 @@
     "previousPage": "Previous page",
     "nextPage": "Next page",
     "lastPage": "Last page",
+    "page": "Page",
+    "pageCount": "of {{total, number}}",
     "filters": "Filters",
     "all": "All",
     "clearFilters": "Clear filters",
