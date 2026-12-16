@@ -16,6 +16,9 @@ updates:
       # Type checking already runs on TypeScript 7 ("typescript-7").
       - dependency-name: typescript
         update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      # React Compiler 1.0 skips some components under Babel 8, so Babel stays on 7.
+      - dependency-name: '@babel/core'
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: github-actions
     directory: /
